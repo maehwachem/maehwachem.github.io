@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>출석 관리</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: only light;
+        --accent: #f28c28;
+        --soft: #eeebe7;
+        --bg: #f7f3eb;
+        --card: #fff;
+        --ink: #352a35;
+        --sub: #70636d;
+        --line: #ded5d7;
+        --brand: #553d50;
+        --ok: #059669;
+        --okbg: #ecfdf5;
+        --warn: #b45309;
+        --warnbg: #fffbeb;
+        --bad: #e11d48;
+        --badbg: #fff1f2;
+        --ex: #0369a1;
+        --exbg: #f0f9ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Noto Sans KR", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 14px;
+      }
+      header {
+        background: var(--brand);
+        color: #fff;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+        background: #3e2e3b;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      nav button {
+        background: none;
+        border: 0;
+        color: #e6dce4;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      nav button.on {
+        background: #fff;
+        color: var(--brand);
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--ink);
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+      .btn {
+        font: inherit;
+        font-weight: 600;
+        padding: 8px 13px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .btn.p {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+      }
+      .btn.d {
+        color: var(--bad);
+      }
+      .btn.s {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .kpi {
+        border-radius: 12px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+      .kpi b {
+        display: block;
+        font-size: 22px;
+      }
+      .kpi span {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        font-size: 12px;
+        color: var(--sub);
+        background: #f8fafc;
+        position: sticky;
+        top: 0;
+      }
+      .tbl {
+        overflow: auto;
+        max-height: 65vh;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .tag {
+        padding: 3px 8px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .t-present {
+        background: var(--okbg);
+        color: var(--ok);
+      }
+      .t-late {
+        background: var(--warnbg);
+        color: var(--warn);
+      }
+      .t-excused {
+        background: var(--exbg);
+        color: var(--ex);
+      }
+      .t-missing {
+        background: var(--badbg);
+        color: var(--bad);
+      }
+      .mono {
+        font-family: ui-monospace, monospace;
+      }
+      .sub {
+        color: var(--sub);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .hidden {
+        display: none !important;
+      }
+      #login {
+        max-width: 360px;
+        margin: 60px auto;
+      }
+      #login input {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      .field label {
+        display: block;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--brand);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        opacity: 0;
+        transition: 0.2s;
+        pointer-events: none;
+        z-index: 20;
+      }
+      #toast.on {
+        opacity: 1;
+      }
+      @media (max-width: 720px) {
+        .kpis {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .registration-qr {width: 200px; max-width: 100%; margin: 12px auto; background: white;}
+      .registration-qr svg {display: block; width: 100%; height: auto;}
+      #editFields .slip {text-align: center;}
+      @page {size: A4; margin: 10mm;}
+      /* 등록 QR 안내문 인쇄 */
+      #printArea {
+        display: none;
+      }
+      @media print {
+        .registration-qr {width: 40mm; margin: 3mm auto;}
+        .slip {text-align: center;}
+        .slip p {margin: 2mm 0;}
+        .slip small {overflow-wrap: anywhere;}
+        body > *:not(#printArea) {
+          display: none !important;
+        }
+        #printArea {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0;
+        }
+        .slip {
+          border: 1px dashed #999;
+          padding: 14px;
+          min-height: 88mm;
+          box-sizing: border-box;
+          color: #111;
+          background: white;
+          page-break-inside: avoid;
+          font-size: 12px;
+        }
+        .slip b {
+          font-size: 15px;
+        }
+        .slip .code {
+          font-size: 16px;
+          font-family: monospace;
+          letter-spacing: 2px;
+          margin: 6px 0;
+        }
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      .t-absent {
+        background: #fff1f2;
+        color: #be123c;
+      }
+      .t-unconfirmed {
+        background: #f1f5f9;
+        color: #475569;
+      }
+      .t-out {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .t-early {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px;
+        width: min(94vw, 520px);
+        max-height: 90vh;
+      }
+      dialog::backdrop {
+        background: var(--brand)80;
+      }
+      dialog input,
+      dialog select,
+      dialog textarea {
+        width: 100%;
+      }
+      dialog textarea {
+        min-height: 80px;
+      }
+      dialog .row button {
+        flex: 1;
+      }
+      .notice {
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--soft);
+        line-height: 1.6;
+        margin: 8px 0;
+      }
+      .history {
+        white-space: normal;
+        line-height: 1.7;
+      }
+      .error {
+        color: #be123c;
+      }
+      label {
+        cursor: pointer;
+      }
+      .kpis {
+        margin-bottom: 14px;
+      }
+      .session-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin:14px 0; }
+      .session-card { text-align:left; padding:16px; font:inherit; border:1px solid var(--line); border-radius:12px; background:white; cursor:pointer; }
+      .session-card[aria-pressed="true"] { border-color:var(--brand); background:var(--soft); }
+      .session-card strong,.session-card small { display:block; margin-bottom:7px; }
+      .session-card small { color:var(--sub); }
+      .member-picker { max-height:280px; overflow:auto; border:1px solid var(--line); border-radius:10px; }
+      .member-picker label { display:flex; align-items:center; gap:8px; padding:8px; margin:0; font-weight:400; }
+      .member-picker input[type=checkbox], .weekday-picker input { width:auto; }
+      .member-picker input[type=date] { width:135px; padding:4px; font-size:12px; }
+      .weekday-picker { display:flex; gap:10px; flex-wrap:wrap; }
+      .weekday-picker label { display:flex; align-items:center; gap:4px; }
+      .session-roster { display:grid; gap:8px; }
+      .session-student { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border:1px solid var(--line); border-radius:10px; flex-wrap:wrap; }
+      .session-student .sub { display:block; margin-top:4px; }
+      .session-roster .row { gap:5px; }
+      #sContent[aria-busy="true"] { opacity:.5; pointer-events:none; }
+      #sDetail { scroll-margin-top:110px; }
+      #previewBox {
+        max-height: 350px;
+        overflow: auto;
+      }
+      #dashboardTimeValues {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+      #dashboardTimeValues > span {display:block;border-left:3px solid var(--line);padding-left:12px}
+      #dashboardTimeValues small {display:block;font-size:13px;color:var(--sub)}
+      #dashboardTimeValues strong {display:block;font-size:23px;line-height:1.7;color:var(--ink)}
+      @media(max-width:720px){#dashboardTimeValues{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardTimeValues strong{font-size:21px}}
+      .dashboard-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:8px 0 18px; }
+      .dashboard-heading h2 { font-size:24px; margin-bottom:4px; }
+      .dashboard-heading p { margin:0; }
+      button.kpi { font:inherit; text-align:left; cursor:pointer; color:var(--ink); }
+      button.kpi:hover, button.kpi[aria-pressed="true"] { border-color:var(--brand); background:var(--soft); }
+      button:focus-visible, a:focus-visible { outline:3px solid var(--brand); outline-offset:3px; }
+      .kpi small { display:block; color:var(--sub); margin-top:5px; font-size:11px; }
+      .dashboard-panels { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      .dashboard-panels .card { min-width:0; }
+      .dashboard-alert { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+      .dashboard-alert small.error { color:var(--bad); }
+      .dashboard-alert:last-child { border-bottom:0; }
+      .dashboard-alert strong, .dashboard-alert small { display:block; }
+      .dashboard-alert small { color:var(--sub); margin-top:4px; }
+      .dashboard-meter { width:100%; accent-color:var(--brand); height:12px; margin:12px 0; }
+      #dLoadState { margin:0 0 14px; }
+      #dLoadState:empty { display:none; }
+      #dayContent[aria-busy="true"] { opacity:.5; pointer-events:none; }
+      #listHeading { scroll-margin-top:110px; }
+      @media (max-width:720px) {
+        .dashboard-panels { grid-template-columns:1fr; gap:0; }
+        .dashboard-heading { align-items:flex-start; }
+        .dashboard-heading h2 { font-size:21px; }
+        nav { max-width:100%; overflow-x:auto; }
+        nav button { white-space:nowrap; padding:7px 9px; }
+        #dSearch { flex:1; min-width:130px; }
+      }
+    .btn.p{background:var(--accent);border-color:var(--accent);color:var(--ink)}nav button.on{background:var(--accent);color:var(--ink)}
+</style>
+  </head>
+  <body>
+    <header>
+      <h1>NFC·QR 출석 관리</h1>
+      <nav id="nav" class="hidden">
+        <button data-tab="today" class="on">등하교 대시보드</button
+        ><button data-tab="sessions">수업 출석</button
+        ><button data-tab="roster">학생 명단</button
+        ><button data-tab="calendar">출석 대상일</button
+        ><button data-tab="settings">설정</button>
+      </nav>
+      <button class="btn s hidden" id="btnLogout">로그아웃</button>
+    </header>
+    <div id="login" class="card">
+      <h2>교사 로그인</h2>
+      <input
+        id="lEmail"
+        type="email"
+        placeholder="이메일"
+        autocomplete="username"
+        aria-label="이메일"
+      /><input
+        id="lPw"
+        type="password"
+        placeholder="비밀번호"
+        autocomplete="current-password"
+        aria-label="비밀번호"
+      /><button class="btn p" style="width: 100%" id="btnLogin">로그인</button>
+      <p class="sub" id="loginMsg">등록된 교사 계정으로 로그인해 주세요.</p>
+    </div>
+    <main id="app" class="hidden">
+      <section id="tab-today">
+        <div class="dashboard-heading">
+          <div><h2>등하교 대시보드</h2><p class="sub" id="dashboardDate">날짜와 반을 선택해 출석을 확인하세요.</p></div>
+          <div class="row"><a class="btn" href="qr.html" target="_blank" rel="noopener" style="text-decoration:none">출결용 QR 보기</a><button class="btn" id="btnToday">오늘 보기</button></div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <label>날짜 <input type="date" id="dDate" /></label
+            ><select id="dClass" aria-label="반"></select
+            ><select id="dStatus" aria-label="출석 상태">
+              <option value="">전체 상태</option>
+              <option value="eligible">출석 대상만</option>
+              <option value="unconfirmed">미확인</option>
+              <option value="present">출석</option>
+              <option value="late">지각</option>
+              <option value="excused">인정</option>
+              <option value="absent">결석 확정</option>
+              <option value="out">외출 중</option>
+              <option value="early">조퇴</option>
+              <option value="home">하교</option>
+              <option value="overdue">복귀 지연</option></select
+            ><input id="dSearch" placeholder="이름·학번 검색" aria-label="이름·학번 검색" /><button
+              class="btn"
+              id="btnRefresh"
+            >
+              새로고침</button
+            ><span class="sub" id="dUpdated"></span>
+          </div>
+        </div>
+        <div class="card" id="dashboardTiming" aria-label="현재 등하교 기준시간">
+          <div class="row" style="justify-content:space-between"><h2 style="margin:0">등하교 기준시간</h2><button type="button" class="btn s" id="btnTimeSettings">설정에서 수정</button></div>
+          <p id="dashboardTimeValues" class="sub" role="status">기준시간을 불러오는 중입니다.</p>
+          <p class="sub">현재 설정 · 모든 학년 공통 · 한국 시각. 정상 등교 기준의 다음 분부터 지각입니다. 변경은 상단 ‘설정 → 등하교 시간’에서 합니다. 수업별 시간은 ‘수업 출석’에서 따로 설정합니다. 과거 기록은 다시 판정하지 않습니다.</p>
+        </div>
+        <p id="dLoadState" class="error" role="status"></p>
+        <div id="dayContent">
+        <div id="kpis" class="kpis" aria-label="상태별 학생 보기"></div>
+        <div class="dashboard-panels">
+          <div class="card">
+            <h2>출석 확인 진행</h2>
+            <div id="dashboardProgress"></div>
+            <p class="sub">이 집계는 등교 출석입니다. 교시·시간별 출석은 상단 ‘수업 출석’에서 수업을 선택해 확인하세요. 등교 지각이어도 수업 출석은 해당 수업 시간으로 따로 판정합니다. 이름 검색과 목록 필터는 위 집계에 영향을 주지 않습니다.</p>
+          </div>
+          <div class="card">
+            <h2>먼저 확인할 학생</h2>
+            <div id="dashboardAlerts"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <h2 id="listHeading" tabindex="-1" style="margin:0">학생별 출석 현황</h2>
+            <button class="btn" id="btnManual">휴대폰 없이 출석 처리</button>
+          </div>
+          <p class="sub" id="listSummary"></p>
+          <div class="tbl">
+            <table>
+              <thead>
+                <tr>
+                  <th>반-번호</th>
+                  <th>학번 · 이름</th>
+                  <th>등교 기록</th>
+                  <th>현재 상태</th>
+                  <th>원래 태그 시각</th>
+                  <th>처리</th>
+                </tr>
+              </thead>
+              <tbody id="todayBody"></tbody>
+            </table>
+          </div>
+          <p class="sub">
+            미확인은 아직 확인하지 않은 상태입니다. 결석은 교사가 확정합니다.
+            하교·조퇴·외출·복귀는 등교 기록과 별도로 남으며, 등교 재태그로 이동 상태가
+            바뀌지 않습니다. 수동 출석은 태그 시각이 공란입니다.
+          </p>
+          <p id="eligibilityNote" class="sub"></p>
+        </div>
+        </div>
+        <div class="card">
+          <h2>기간 내보내기</h2>
+          <div class="row">
+            <input type="date" id="eFrom" aria-label="내보내기 시작일" /> ~
+            <input type="date" id="eTo" aria-label="내보내기 종료일" /><button
+              class="btn p"
+              id="btnExport"
+            >
+              CSV 받기
+            </button>
+          </div>
+          <p class="sub">
+            출석 대상일과 학생 재적 기간을 기준으로 미확인을 포함합니다. 등교
+            기록과 이동 상태를 별도 열로 저장합니다.
+          </p>
+        </div>
+      </section>
+      <section id="tab-sessions" class="hidden">
+        <div class="dashboard-heading"><div><h2>수업·교시별 출석</h2><p class="sub">등교 출석과 따로, 하루에도 여러 번 확인합니다.</p></div></div>
+        <div class="card"><div class="row">
+          <label>날짜 <input type="date" id="sDate"></label>
+          <button class="btn" id="sToday">오늘</button><button class="btn" id="sRefresh">새로고침</button>
+          <button class="btn p" id="sExtra">이 날짜만 수업 추가</button><span class="sub" id="sUpdated"></span>
+        </div><p class="sub">시간표에 등록한 오늘 수업은 화면을 열면 자동으로 준비됩니다. 과거의 미생성 회차는 자동으로 만들지 않습니다.</p></div>
+        <p id="sMessage" role="status"></p>
+        <div id="sContent">
+          <div id="sCards" class="session-cards" aria-label="수업 선택"></div>
+          <div id="sDetail" class="card hidden" tabindex="-1">
+            <h2 id="sTitle"></h2><p id="sInfo" class="sub"></p>
+            <div class="row" id="sTools"><button class="btn" id="sEdit">이 회차 설정</button><button class="btn" id="sState">마감·휴강</button><button class="btn" id="sAddMember">이 회차 학생 추가</button><button class="btn" id="sHistory">회차 이력</button></div>
+            <div class="row" style="margin:14px 0"><input id="sSearch" placeholder="이름·학번 검색" aria-label="수업 학생 검색"><select id="sFilter" aria-label="수업 출석 상태"><option value="">대상 전체</option><option value="unconfirmed">미확인</option><option value="present">출석</option><option value="late">지각</option><option value="excused">인정</option><option value="absent">결석 확정</option><option value="removed">대상 제외 기록</option></select></div>
+            <p id="sCount" class="sub"></p><div id="sRows" class="session-roster"></div>
+            <p class="sub">휴대폰 없는 학생은 ‘교사 확인’에서 상태와 사유를 저장하세요. 등교·하교·외출·조퇴 표시는 참고 정보이며 수업 출석을 자동 변경하지 않습니다.</p>
+          </div>
+          <details class="card" id="sTemplates"><summary><strong>반복 시간표 설정</strong></summary><p class="sub">수업명·교시·요일·시간·수강생·수강 기간을 설정합니다. 수정은 아직 만들어지지 않은 회차에만 적용됩니다.</p><button class="btn p" id="sNewTemplate">시간표 추가</button><div id="sTemplateList"></div></details>
+        </div>
+        <div class="card"><h2>수업 기록 내보내기</h2><div class="row"><input type="date" id="sFrom" aria-label="수업 기록 시작일"> ~ <input type="date" id="sTo" aria-label="수업 기록 종료일"><button class="btn" id="sExport">수업 기록 CSV 받기</button></div><p class="sub">최대 62일. 등교 기록과 별도이며 휴강·대상 제외 기록도 구분하여 보존합니다.</p></div>
+      </section>
+      <section id="tab-roster" class="hidden">
+        <div class="card">
+          <div class="row">
+            <h2>학생 명단</h2>
+            <label
+              >학년도
+              <input
+                type="number"
+                id="rYear"
+                min="2020"
+                max="2100"
+                style="width: 100px" /></label
+            ><button class="btn" id="btnRosterRefresh">불러오기</button
+            ><button class="btn" id="btnRosterExport">시트용 명단 CSV</button><button class="btn" id="btnRejectedHistory">가입 거절 이력</button>
+          </div>
+          <p class="notice">
+            구글 시트를 명단 원본으로 사용하세요. 학번은 학년도별로 관리하고,
+            학생 식별자는 진급 때도 유지합니다. 누락된 학생은 자동 삭제되지
+            않습니다. 새 학년도 명단은 2월 중 미리 적용하세요. 3월 1일부터 해당 학년도 명단이 있어야 출석할 수 있습니다.
+          </p>
+          <details>
+            <summary>명단 붙여넣기 또는 개별 수정</summary>
+            <p class="sub">
+              두 열: 학번, 이름. 기존 이름 변경·진급은 시트의 학생 식별자를
+              유지하세요. 아래 목록의 수정 버튼으로 재적 기간과 상태도 바꿀 수
+              있습니다.
+            </p>
+            <textarea
+              id="rPaste"
+              placeholder="30101&#9;김민준&#10;30102&#9;이서연"
+              aria-label="명단 붙여넣기"
+            ></textarea
+            ><button class="btn p" id="btnImport">변경 미리보기</button
+            ><span id="importMsg" class="sub"></span>
+          </details>
+          <div id="previewBox" class="hidden"></div>
+          <button class="btn p hidden" id="btnApplyRoster">
+            미리본 명단 적용
+          </button>
+        </div>
+        <div class="card">
+          <div class="row">
+            <select id="rClass" aria-label="명단 반"></select
+            ><input id="rSearch" placeholder="이름·학번 검색" /><label
+              ><input type="checkbox" id="rSelfOnly" /> 승인 대기만</label
+            ><span id="rCount" class="sub"></span
+            ><button class="btn" id="btnPrint">등록 QR 안내문 인쇄</button>
+          </div>
+          <div class="tbl">
+            <table>
+              <thead>
+                <tr>
+                  <th>학번 · 이름</th>
+                  <th>재적 기간 · 상태</th>
+                  <th>등록코드</th>
+                  <th>휴대폰</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="rosterBody"></tbody>
+            </table>
+          </div>
+          <p class="sub">
+            전출·졸업·비활성 처리 시 마지막 출석 대상일을 종료일로
+            지정하세요(종료일 포함). 기록은 보존됩니다. 휴대폰 양도·교체 때는
+            기기 초기화를 사용하세요.
+          </p>
+        </div>
+      </section>
+      <section id="tab-calendar" class="hidden">
+        <div class="card">
+          <h2>출석 대상일 설정</h2>
+          <p class="notice">
+            기본은 월~금 등교, 토·일 제외입니다. 방학·공휴일·재량휴업일은
+            아래에서 제외해 주세요. 학년별 설정이 전체 설정보다 우선합니다.
+          </p>
+          <div class="row">
+            <label>시작 <input type="date" id="cFrom" /></label
+            ><label>종료 <input type="date" id="cTo" /></label
+            ><select id="cGrade" aria-label="대상 학년">
+              <option value="0">전체 학년</option>
+              <option value="1">1학년</option>
+              <option value="2">2학년</option>
+              <option value="3">3학년</option></select
+            ><select id="cSchool" aria-label="대상일 여부">
+              <option value="false">출석 대상에서 제외</option>
+              <option value="true">출석 대상일로 지정</option></select
+            ><input
+              id="cNote"
+              placeholder="예: 겨울방학"
+              maxlength="200"
+            /><button class="btn p" id="btnCalendar">기간 적용</button>
+          </div>
+          <p class="sub">
+            지정한 범위의 모든 날에 적용됩니다. 기존 출석 기록은 지워지지
+            않으며, 대상일에서 빠진 기록은 CSV에 대상 외로 표시됩니다.
+          </p>
+          <div id="calendarList"></div>
+        </div>
+      </section>
+      <!-- 설정 -->
+      <section id="tab-settings" class="hidden">
+        <div class="grid2">
+          <div class="card">
+            <h2>등하교 시간</h2>
+            <div class="field">
+              <label>화면에 표시할 이름 (비워도 됨)</label
+              ><input
+                id="sSchool"
+                maxlength="40"
+                placeholder="예: OO고 3학년, 자습실"
+              />
+            </div>
+            <div class="field">
+              <label for="sOpen">등교 접수 시작</label><input type="time" id="sOpen" />
+            </div>
+            <div class="field">
+              <label for="sDeadline">정상 등교 기준 (해당 분까지 출석)</label
+              ><input type="time" id="sDeadline" />
+            </div>
+            <div class="field">
+              <label for="sClose">등교 접수 종료</label><input type="time" id="sClose" />
+            </div>
+            <div class="field"><label for="sDeparture">하교 기준시간 (비워 두면 학생 하교 기록 중지)</label><input type="time" id="sDeparture" /></div>
+            <p class="sub">등교는 접수 시작부터 종료까지 기록하며 정상 등교 기준의 다음 분부터 지각입니다. 하교는 하교 기준시간부터 기록합니다. 기준시간 전의 외출·조퇴는 교사 허가 후 별도 기록합니다. 하교 기준시간은 등교 접수 종료와 다릅니다.</p>
+          </div>
+          <div class="card">
+            <h2>학교 위치 확인</h2>
+            <div class="field">
+              <label
+                ><input type="checkbox" id="sGeo" /> 학교 반경 안에서만 출석
+                허용</label
+              >
+            </div>
+            <div class="row field">
+              <input id="sLat" placeholder="위도" style="width: 120px" />
+              <input id="sLng" placeholder="경도" style="width: 120px" />
+              <button class="btn" id="btnHere">📍 지금 위치로</button>
+            </div>
+            <div class="field">
+              <label>허용 반경 (m)</label
+              ><input
+                type="number"
+                id="sRadius"
+                min="50"
+                max="2000"
+                style="width: 100px"
+              />
+            </div>
+            <p class="sub">
+              공통 NFC 주소는 즐겨찾기해 두면 학교 밖에서도 열 수 있어요. 이
+              옵션을 켜면 휴대폰 위치로 한 번 더 확인합니다. 학생은 첫 출석 때
+              위치 권한을 허용해야 해요. (위치 조작 앱까지 막지는 못합니다)
+            </p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>명단 외 추가 등록</h2>
+          <div class="field">
+            <label
+              ><input type="checkbox" id="sSelf" /> 명단에 없는 학생도 스스로
+              등록할 수 있게 열기</label
+            >
+          </div>
+          <div class="row field">
+            <input
+              id="sSignupCode"
+              placeholder="추가 등록 코드 (4자 이상)"
+              style="width: 200px"
+              maxlength="20"
+            />
+            <button class="btn" id="btnGenSignup">랜덤 생성</button>
+          </div>
+          <p class="sub">
+            <b>꺼져 있으면</b> 명단에 있는 학생만 개인 등록코드로 등록할 수
+            있어요.<br />
+            <b>켜면</b> 명단에 없는 학번은 위의 <b>공통 추가 등록 코드</b>로
+            등록할 수 있어요. 명단에 있는 학번은 계속 개인 코드가 필요해서, 공통
+            코드로 남의 학번을 가로챌 수는 없어요.<br />
+            추가로 들어온 학생은 명단에
+            <span class="tag t-late">추가</span> 표시가 붙어요. 확인 후
+            <b>명단 확정</b>에서 출석 시작일을 확인하세요. 잘못된 자가가입은 <b>가입 거절</b>로 학번과 기기 연결을 해제할 수 있습니다. 필요한 기간에만 켜 두고 끄는 걸 권해요.
+          </p>
+        </div>
+        <div class="card">
+          <button class="btn p" id="btnSaveSettings">설정 저장</button>
+        </div>
+
+        <div class="card">
+          <h2>NFC·QR 공통 출결 주소</h2>
+          <div class="row">
+            <input
+              id="nfcUrl"
+              readonly
+              style="flex: 1; min-width: 240px"
+              class="mono"
+            />
+            <button class="btn" id="btnCopyUrl">복사</button>
+            <a class="btn" href="qr.html" target="_blank" rel="noopener" style="text-decoration:none">출결용 QR 보기·인쇄</a>
+            <button class="btn p" id="btnWriteNfc">
+              📲 이 폰으로 스티커에 쓰기 (안드로이드 크롬)
+            </button>
+          </div>
+          <p class="sub">
+            NFC 스티커와 공통 출결 QR은 같은 주소를 사용합니다. 기존 NFC 스티커의 주소와 QR 아래 주소가 같은지 확인하세요. 주소가 다르면 기존 기기 등록이 이어지지 않을 수 있습니다. QR은 휴대폰·태블릿 카메라로 읽고 등록한 기기의 같은 브라우저에서 엽니다. 개인 등록 QR과 달리 이 QR은 교실에 게시할 수 있습니다.<br />아이폰에서 스티커를 쓸 때는 무료 앱 NFC Tools
+            → 쓰기 → 레코드 추가 → URL로 기록하세요. NTAG213이면 충분합니다.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>구글 시트 연결</h2>
+          <p>
+            <a
+              href="https://docs.google.com/spreadsheets/d/1QZ-PLG2YyWPba8yL7zMiEbSt19YHdjgai1LyvhmnUts/edit"
+              target="_blank"
+              rel="noopener"
+              >NFC 출석 기록 시트 열기</a
+            >
+            · <a href="sheets/Code.gs" download>연결 스크립트 받기</a>
+          </p>
+          <p class="sub">
+            명단은 시트에서 편집 → 미리보기 → 적용합니다. 등교·하교·조퇴·외출·복귀
+            정정은 이 관리 화면에서 합니다.
+            <a href="sheets/README.md">설치 및 열 안내</a>
+          </p>
+          <div class="sub" id="syncStatus" style="margin-bottom: 8px"></div>
+          <div class="row">
+            <button class="btn p" id="btnSyncSecret">
+              연결 코드 새로 만들기
+            </button>
+          </div>
+          <div id="syncSecretBox" class="hidden" style="margin-top: 10px">
+            <div class="row">
+              <input
+                id="syncSecret"
+                readonly
+                class="mono"
+                style="flex: 1; min-width: 240px"
+              /><button class="btn" id="btnCopySecret">복사</button>
+            </div>
+            <p class="sub" style="color: var(--bad)">
+              이 코드는 지금 한 번만 보여요. 시트의
+              <b>NFC 출석 → 연결 설정</b>에 붙여넣으세요. 다른 사람에게 보내지
+              마세요.
+            </p>
+          </div>
+          <p class="sub">
+            시트에서 명단을 보내고, 출석 기록을 시트로 가져올 때 쓰는 코드예요.
+            새로 만들면 이전 코드는 바로 못 쓰게 되니, 코드가 새어 나갔다고
+            생각되면 새로 만들어 시트에 다시 넣으세요.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>교사 계정</h2>
+          <div id="teacherList" class="sub" style="margin-bottom: 8px"></div>
+          <div class="row">
+            <input
+              id="tEmail"
+              type="email"
+              placeholder="추가할 선생님 이메일"
+              style="width: 240px"
+            />
+            <button class="btn" id="btnAddTeacher">교사로 추가</button>
+          </div>
+          <p class="sub">
+            먼저 Supabase 대시보드 → Authentication → Users → Add user로 그
+            선생님 계정을 만든 뒤 여기서 추가하세요.
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog id="editor">
+      <form id="editForm">
+        <h2 id="editTitle"></h2>
+        <div id="editFields"></div>
+        <p id="editError" class="error" role="alert"></p>
+        <div class="row">
+          <button class="btn" type="button" id="editCancel">닫기</button
+          ><button class="btn p" type="submit" id="editSave">저장</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="printArea"></div>
+    <div id="toast" role="status"></div>
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="registration.js?v=20261028-qr"></script>
+    <script src="vendor/qrcode-2.0.4.js"></script>
+    <script src="admin.js?v=20261103-qr-attendance"></script>
+    <script src="sessions.js?v=20261103-movements"></script>
+  </body>
+</html>
