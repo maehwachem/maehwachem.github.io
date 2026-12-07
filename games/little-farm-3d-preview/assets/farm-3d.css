@@ -1,0 +1,34 @@
+/* A fixed 3D view with the original keyboard/touch controls above it. */
+body.farm-3d{background:#b8c9d5;--ink:#354331;--paper:#fff9ed;--edge:rgba(93,107,76,.22)}
+body.farm-3d #sky,body.farm-3d #ground,body.farm-3d #scene,body.farm-3d #tufts,
+body.farm-3d #sunlight,body.farm-3d #grain,body.farm-3d .butterfly{display:none}
+.farm-world{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+body.farm-3d #stage{overflow:hidden;pointer-events:none}
+body.farm-3d #farm{position:fixed;inset:0;width:100%;height:100%;padding:0;pointer-events:none}
+body.farm-3d #grid,body.farm-3d .decor-row{display:contents}
+body.farm-3d #grid::before,body.farm-3d #houseFrame{display:none}
+body.farm-3d .plot,body.farm-3d .slot{position:fixed;pointer-events:auto;background:transparent;transform:none;border:0;border-radius:14px}
+body.farm-3d .plot>.soil,body.farm-3d .plot>.soak,body.farm-3d .plot>.crop,
+body.farm-3d .plot>.irrigation,body.farm-3d .plot>.ripe,body.farm-3d .slot>.art{display:none}
+body.farm-3d .plot::before,body.farm-3d .plot::after{display:none}
+body.farm-3d .plot:focus-visible,body.farm-3d .slot:focus-visible{outline:3px solid #fff5b3;outline-offset:0;background:rgba(255,244,176,.1)}
+body.farm-3d .plot .pips{bottom:2px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 1px 2px #18361e);z-index:4}
+body.farm-3d .plot .pips i{width:6px;height:6px;background:rgba(255,255,243,.45);border:1px solid #4e633d}
+body.farm-3d .plot .pips i.on{background:#d4f1a5}
+body.farm-3d .plot .plot-note{top:auto;bottom:15px;left:0;right:0;max-width:none}
+body.farm-3d .plot .plot-note span{background:rgba(255,250,232,.94);font-size:10px;border:1px solid #b7be9a;border-radius:8px;padding:2px 5px;box-shadow:0 2px 6px #30442130}
+body.farm-3d .plot.thirsty .pips::after{content:'💧';position:absolute;left:calc(100% + 6px);top:-5px;font-size:13px;filter:none}
+body.farm-3d .plot.care-selected{outline:3px solid #ffe289;outline-offset:-2px;background:#fff5a41a}
+body.farm-3d .slot .ring{inset:42% 18% 12%;height:auto;pointer-events:none}
+body.farm-3d .slot.empty:not(:focus-visible){pointer-events:none}
+body.farm-3d.placing .slot.empty{pointer-events:auto}
+body.farm-3d .pill,body.farm-3d .toolchip,body.farm-3d #hint{background:rgba(255,250,238,.93);box-shadow:0 3px 16px #253b2920;border:1px solid #fff9eeb3;backdrop-filter:blur(8px)}
+body.farm-3d .btn{box-shadow:0 4px 14px #253b2930}
+body.farm-3d #fieldLabel{text-shadow:0 1px 4px #fff9e8,0 0 12px #fff9e8}
+@media(max-width:649px) and (orientation:portrait){
+ body.farm-3d #hint{font-size:12px;margin-top:4px;padding:7px 12px}
+ body.farm-3d #farmTools{gap:4px;margin-top:4px}
+ body.farm-3d .toolchip{min-height:34px;padding:5px 9px;font-size:12px}
+ body.farm-3d #bar{gap:7px;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+ body.farm-3d .plot .plot-note span{font-size:9px}
+}
