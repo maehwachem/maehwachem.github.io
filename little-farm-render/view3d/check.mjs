@@ -5,6 +5,7 @@ import vm from 'node:vm';
 // Programmatic model/layout tests with an inert DOM; this does not substitute for browser playtesting.
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const vendor=read('./three-farm.js'),math=read('./view-math.js'),view=read('./farm-3d.js');
+const source=read('../index.html'),recipes=source.split('/* FARM_RECIPES_START */')[1].split('/* FARM_RECIPES_END */')[0],kitchenWork=source.split('/* FARM_COOKING_WORK_START */')[1].split('/* FARM_COOKING_WORK_END */')[0];
 new vm.Script(view);new vm.Script(math);
 function harness(width,height,rows=2,greenhouse=false,reducedMotion=true){
   const ids=new Map(),callbacks=new Map(),queue=[],waterCalls=[],actionCalls=[];let clock=0;
@@ -35,6 +36,7 @@ function harness(width,height,rows=2,greenhouse=false,reducedMotion=true){
       if(p.crop==='tomato')p.stage=3;else Object.assign(p,{crop:null,stage:0});context.renderPlot(index);
     },clearIssue(){}});
   context.window=context;
+  vm.runInContext(recipes+kitchenWork,context);context.cookingSteps=[];context.cookingStep=(id,step)=>{context.cookingSteps.push(step);return true;};
   vm.runInContext(vendor,context);vm.runInContext(math,context);vm.runInContext(view,context);
   const flush=(time=clock)=>{clock=time;for(const fn of queue.splice(0))fn(time);};
   flush();
@@ -151,6 +153,23 @@ const fence=harness(1365,768,2,false,true);fence.view.walkTo({x:-10,z:-6});fence
 fence.callbacks.get('keydown')(event('ArrowUp'));fence.flush(1100);fence.callbacks.get('keyup')(event('ArrowUp'));
 assert(fence.view.getDiagnostics().farmer.z>=-6.66,'a long frame cannot tunnel through a fence');
 console.log('PASS: walking speed across long frames and collision substeps prevent fence tunneling');
+
+for(const [width,height] of [[390,844],[360,740],[1365,768],[844,390]]){
+  const cook=harness(width,height),before=JSON.stringify(cook.S);cook.view.enterHome();cook.flush();
+  assert.equal(cook.view.startCooking('tomatoSoup'),true);cook.flush();
+  const info=()=>cook.view.getDiagnostics().cooking,points=info().points;
+  for(const p of points)assert(p.x>10&&p.x<width-10&&p.y>90&&p.y<height-20,`${width}×${height}: cooking actions fit the screen`);
+  const surface=cook.ids.get('app').children.find(el=>el.id==='cookingSurface');
+  const send=(type,p)=>{for(const fn of surface.listeners.get(type)||[])fn({pointerId:1,button:0,clientX:p.x,clientY:p.y,preventDefault(){},stopPropagation(){}});};
+  send('pointerdown',points[0]);send('pointerup',points[0]);assert.equal(info().cuts,0);
+  for(let i=0;i<4;i++){send('pointerdown',points[0]);send('pointermove',points[1]);send('pointerup',points[1]);}
+  assert.equal(info().phase,'load','screen gestures reach the real cutting board');
+  const board={x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2};
+  send('pointerdown',board);send('pointermove',points[2]);send('pointerup',points[2]);assert.equal(info().phase,'mix','screen drag drops the food into the pot');
+  assert.equal(cook.context.cookingSteps[0],1);
+  cook.view.leaveHome();cook.flush();assert.equal(cook.view.getDiagnostics().cooking,null);assert.equal(JSON.stringify(cook.S),before,'abandoning the physical kitchen preserves the farm');
+}
+console.log('PASS: 3D cooking camera and actual pointer projection on phone, desktop and landscape; leaving safely cancels the worktop');
 
 
 assert.equal(M.polygonBounds([{x:NaN,y:0},{x:1,y:1},{x:2,y:0}]),null);

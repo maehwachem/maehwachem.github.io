@@ -31,3 +31,40 @@ run("S.kitchen.dishes.tomatoSoup=0");assert.equal(run("tasteMeal('tomatoSoup')")
 assert.equal(run("restoreState({v:1,kitchen:{dishes:{unknown:99,tomatoSoup:-1},eaten:Infinity}}).kitchen.eaten"),0);
 assert.equal(run("JSON.stringify(restoreState({v:1,kitchen:{dishes:{unknown:99,tomatoSoup:-1}}}).kitchen.dishes)"),'{"tomatoSoup":0}');
 console.log('PASS: cooking steps, cancel/replay protection, exact ingredients and dish counts, sale markers, eating and old-save compatibility');
+
+// Exercise real hand gestures through the same controller used by pointer and keyboard input.
+run("S=freshState();S.basket={tomato:4,carrot:4,lettuce:4,strawberry:4,paprika:4}");
+const gesture=code=>run(code);
+const begin=id=>gesture(`cookingStep('${id}',0);var work=createKitchenWork('${id}',step=>cookingStep('${id}',step));`);
+const stroke=(a,b)=>{context.a=a;context.b=b;gesture('work.down(a);work.move(b);work.up(b)');};
+begin('tomatoSoup');
+stroke({x:-1.15,z:-1.4},{x:-1.15,z:-1.4});
+assert.equal(gesture('work.cuts'),0,'clicking the knife does not cut');
+stroke({x:-1.15,z:-1.4},{x:-1.15,z:-1.2});
+assert.equal(gesture('work.cuts'),0,'tiny drags do not cut');
+for(let i=0;i<4;i++)stroke({x:-1.15,z:-1.4},{x:-1.15,z:-.1});
+assert.equal(gesture('work.phase'),'load');
+stroke({x:-1.15,z:-.75},{x:0,z:1.2});
+assert.equal(gesture('work.phase'),'load','dropping beside the pot keeps ingredients on the board');
+stroke({x:-1.15,z:-.75},{x:1.05,z:-.65});
+assert.equal(gesture('work.phase'),'mix');
+// Center jitter and back-and-forth movement must not complete stirring.
+stroke({x:1.05,z:-.65},{x:1.07,z:-.67});
+assert.equal(gesture('work.angle'),0);
+gesture('work.down({x:1.55,z:-.65})');
+for(let i=0;i<80;i++){const a=(i%2)*.4;context.point={x:1.05+Math.cos(a)*.5,z:-.65+Math.sin(a)*.5};gesture('work.move(point)');}
+gesture('work.release()');assert.equal(gesture('work.phase'),'mix','shaking a spoon back and forth is not circular stirring');
+for(let i=0;i<=50;i++){const a=i/12*Math.PI;context.point={x:1.05+Math.cos(a)*.5,z:-.65+Math.sin(a)*.5};gesture(i===0?'work.down(point)':'work.move(point)');}
+gesture('work.release()');assert.equal(gesture('work.phase'),'plate');
+assert.equal(gesture('S.basket.tomato'),4,'ingredients remain until all serving motions finish');
+for(let i=0;i<2;i++)stroke({x:1.05,z:-.65},{x:1.05,z:1.05});
+assert.equal(gesture('S.basket.tomato'),4);
+stroke({x:1.05,z:-.65},{x:1.05,z:1.05});
+assert.equal(gesture('work.phase'),'done');assert.equal(gesture('S.basket.tomato'),2);assert.equal(gesture('S.kitchen.dishes.tomatoSoup'),1);
+stroke({x:1.05,z:-.65},{x:1.05,z:1.05});assert.equal(gesture('S.kitchen.dishes.tomatoSoup'),1,'extra drags do not duplicate the finished dish');
+begin('lettuceSalad');for(let i=0;i<4;i++)stroke({x:-1.15,z:-1.4},{x:-1.15,z:-.1});
+stroke({x:-1.15,z:-.75},{x:1.05,z:-.65});assert.equal(gesture('work.raw'),true,'salads use a mixing bowl without heat');
+gesture('cancelCooking()');
+for(let i=0;i<=50;i++){const a=i/12*Math.PI;context.point={x:1.05+Math.cos(a)*.5,z:-.65+Math.sin(a)*.5};gesture(i===0?'work.down(point)':'work.move(point)');}
+assert.equal(gesture('work.phase'),'cancelled');assert.equal(gesture('S.basket.lettuce'),4,'cancelled or stale input cannot consume ingredients');
+console.log('PASS: direct cutting strokes, pot drop targets, circular stirring, three ladle transfers, click/jitter rejection and cancelled-gesture protection');
