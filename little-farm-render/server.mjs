@@ -40,12 +40,18 @@ const port = Number(process.env.PORT || 10000);
 
 const app = createServer(async (req,res) => {
   try {
-    const art = req.method === 'GET' && /^\/art\/v1\/(lettuce|carrot|tomato|strawberry|sunflower|paprika|plots9|plots12|greenhouse)\.webp$/.exec(req.url);
+    const path = new URL(req.url,'http://localhost').pathname;
+    const art = req.method === 'GET' && /^\/art\/v1\/(lettuce|carrot|tomato|strawberry|sunflower|paprika|plots9|plots12|greenhouse)\.webp$/.exec(path);
+    const viewAsset = req.method === 'GET' && /^\/view3d\/(three-farm\.js|view-math\.js|farm-3d\.js|farm-3d\.css)$/.exec(path);
     if (req.method === 'GET' && req.url === '/healthz') {
       res.writeHead(200,json).end(JSON.stringify({ok:true,ready:!!api}));
-    } else if (req.method === 'GET' && (req.url === '/' || api && ['/admin', '/admin/'].includes(req.url))) {
+    } else if (req.method === 'GET' && (path === '/' || api && ['/admin', '/admin/'].includes(path))) {
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
-        'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow', ...(req.url === '/' ? {} : {'X-Frame-Options':'DENY'})}).end(req.url === '/' ? html : adminHtml);
+        'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow', ...(path === '/' ? {} : {'X-Frame-Options':'DENY'})}).end(path === '/' ? html : adminHtml);
+    } else if (viewAsset) {
+      const asset=await readFile(new URL('./view3d/'+viewAsset[1],import.meta.url));
+      res.writeHead(200,{'Content-Type':viewAsset[1].endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8',
+        'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'}).end(asset);
     } else if (art) {
       const image = await readFile(new URL('./art/' + art[1] + '.webp', import.meta.url));
       res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=31536000, immutable',
