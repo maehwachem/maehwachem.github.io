@@ -597,20 +597,36 @@ function tasteMeal(id){
 // Coordinates are on the actual 3D worktop. A click has zero movement and cannot cook.
 function createKitchenWork(id,advance){
   const raw=['lettuceSalad','strawberryBowl'].includes(id),pot={x:1.05,z:-.65},plate={x:1.05,z:1.05};
-  const onBoard=p=>p&&p.x>=-2.05&&p.x<=-.25&&p.z>=-1.6&&p.z<=.15;
+  const onBoard=p=>p&&p.x>=-2.15&&p.x<=-.15&&p.z>=-1.7&&p.z<=.25;
+  const boardTravel=(a,b)=>{
+    let from=0,to=1;
+    for(const [start,delta,min,max] of [[a.x,b.x-a.x,-2.15,-.15],[a.z,b.z-a.z,-1.7,.25]]){
+      if(Math.abs(delta)<.00001){if(start<min||start>max)return 0;continue;}
+      const lo=(min-start)/delta,hi=(max-start)/delta;
+      from=Math.max(from,Math.min(lo,hi));to=Math.min(to,Math.max(lo,hi));
+    }
+    return Math.max(0,to-from)*Math.hypot(b.x-a.x,b.z-a.z);
+  };
   const near=(p,c,r=.72)=>p&&Math.hypot(p.x-c.x,p.z-c.z)<=r;
-  const work={id,raw,phase:'cut',cuts:0,angle:0,portions:0,grab:null,cursor:{x:-1.15,z:-1.4},pot,plate};
+  const work={id,raw,phase:'cut',cuts:0,cutAngle:0,angle:0,portions:0,grab:null,cursor:{x:-1.15,z:-.75},pot,plate};
   const next=step=>{if(!advance(step)){work.phase='cancelled';work.grab=null;return false;}return true;};
   work.down=p=>{
     if(!p||work.grab||['done','cancelled'].includes(work.phase))return false;
     const valid=work.phase==='cut'||work.phase==='load'?onBoard(p):near(p,pot);
     if(!valid)return false;
-    work.cursor={...p};work.grab={phase:work.phase,start:{...p},last:{...p},angle:null};return true;
+    work.cursor={...p};work.grab={phase:work.phase,start:{...p},last:{...p},angle:null,cut:false,travel:0,span:0};return true;
   };
   work.move=p=>{
     if(!p)return false;work.cursor={...p};const grab=work.grab;if(!grab)return false;
-    grab.last={...p};
-    if(work.phase==='mix'){
+    if(work.phase==='cut'){
+      const dx=p.x-grab.last.x,dz=p.z-grab.last.z;
+      if(Math.hypot(dx,dz)>.015)work.cutAngle=Math.atan2(dx,dz);
+      grab.travel+=boardTravel(grab.last,p);grab.span=Math.max(grab.span,Math.hypot(p.x-grab.start.x,p.z-grab.start.z));
+      if(!grab.cut&&grab.travel>=.28&&grab.span>=.28){
+        grab.cut=true;work.cuts++;
+        if(work.cuts>=4&&next(1)){work.phase='load';work.grab=null;}
+      }
+    }else if(work.phase==='mix'){
       const radius=Math.hypot(p.x-pot.x,p.z-pot.z);
       if(radius<.25||radius>.95){grab.angle=null;return true;}
       const a=Math.atan2(p.z-pot.z,p.x-pot.x);
@@ -621,20 +637,15 @@ function createKitchenWork(id,advance){
       grab.angle=a;
       if(Math.abs(work.angle)>=Math.PI*4-.03&&next(2)){work.phase='plate';work.grab=null;}
     }
+    grab.last={...p};
     return true;
   };
   work.up=p=>{
     const grab=work.grab;if(!grab)return false;
     work.move(p);work.grab=null;
     if(work.phase!==grab.phase)return true;
-    if(work.phase==='cut'){
-      const a=grab.start,b=grab.last;
-      if(onBoard(b)&&a.z<=-1.1&&b.z>=-.25&&Math.abs(b.x-a.x)<.7){
-        work.cuts++;
-        if(work.cuts>=4&&next(1))work.phase='load';
-        return true;
-      }
-    }else if(work.phase==='load'&&near(grab.last,pot)){
+    if(work.phase==='cut')return grab.cut;
+    if(work.phase==='load'&&near(grab.last,pot)){
       work.phase='mix';work.angle=0;return true;
     }else if(work.phase==='plate'&&near(grab.last,plate,.65)){
       work.portions++;

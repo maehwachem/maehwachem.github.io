@@ -68,3 +68,25 @@ gesture('cancelCooking()');
 for(let i=0;i<=50;i++){const a=i/12*Math.PI;context.point={x:1.05+Math.cos(a)*.5,z:-.65+Math.sin(a)*.5};gesture(i===0?'work.down(point)':'work.move(point)');}
 assert.equal(gesture('work.phase'),'cancelled');assert.equal(gesture('S.basket.lettuce'),4,'cancelled or stale input cannot consume ingredients');
 console.log('PASS: direct cutting strokes, pot drop targets, circular stirring, three ladle transfers, click/jitter rejection and cancelled-gesture protection');
+
+// Reproduce ordinary short strokes on the lettuce, instead of a full-board vertical line.
+begin('lettuceSalad');
+gesture('work.down({x:-1.45,z:-.85});work.move({x:-1.05,z:-.75})');
+assert.equal(gesture('work.cuts'),1,'a short diagonal lettuce cut updates while the finger is still down');
+gesture('work.move({x:-.6,z:-.5});work.up({x:-.6,z:-.5})');
+assert.equal(gesture('work.cuts'),1,'one held stroke cannot count multiple cuts');
+stroke({x:-1.4,z:-.75},{x:-1,z:-.75});
+stroke({x:-1.15,z:-.6},{x:-1.15,z:-1});
+stroke({x:-1.1,z:-.8},{x:-1.5,z:-.5});
+assert.equal(gesture('work.phase'),'load','four short cuts in different directions prepare the lettuce');
+assert.equal(gesture('S.basket.lettuce'),4);
+for(const id of ['lettuceSalad','tomatoSoup','carrotSoup','gardenStew','strawberryBowl','stuffedPepper']){
+  begin(id);gesture('work.down({x:-1.15,z:-.75})');
+  for(let i=0;i<40;i++)gesture(`work.move({x:${-1.15+(i%2)*.04},z:-.75})`);
+  assert.equal(gesture('work.cuts'),0,'tiny back-and-forth jitter must not count');
+  gesture('work.release()');
+  for(let i=0;i<4;i++)stroke({x:-1.4,z:-.85},{x:-1,z:-.65});
+  assert.equal(gesture('work.phase'),'load',id+' accepts short ingredient strokes');
+  gesture('cancelCooking()');
+}
+console.log('PASS: short lettuce cuts in every direction, immediate feedback, one cut per stroke, jitter rejection and six-recipe cancellation');

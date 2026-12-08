@@ -156,13 +156,19 @@ console.log('PASS: walking speed across long frames and collision substeps preve
 
 for(const [width,height] of [[390,844],[360,740],[1365,768],[844,390]]){
   const cook=harness(width,height),before=JSON.stringify(cook.S);cook.view.enterHome();cook.flush();
-  assert.equal(cook.view.startCooking('tomatoSoup'),true);cook.flush();
+  assert.equal(cook.view.startCooking('lettuceSalad'),true);cook.flush();
   const info=()=>cook.view.getDiagnostics().cooking,points=info().points;
   for(const p of points)assert(p.x>10&&p.x<width-10&&p.y>90&&p.y<height-20,`${width}×${height}: cooking actions fit the screen`);
   const surface=cook.ids.get('app').children.find(el=>el.id==='cookingSurface');
   const send=(type,p)=>{for(const fn of surface.listeners.get(type)||[])fn({pointerId:1,button:0,clientX:p.x,clientY:p.y,preventDefault(){},stopPropagation(){}});};
   send('pointerdown',points[0]);send('pointerup',points[0]);assert.equal(info().cuts,0);
-  for(let i=0;i<4;i++){send('pointerdown',points[0]);send('pointermove',points[1]);send('pointerup',points[1]);}
+  send('pointerdown',points[4]);send('pointermove',points[5]);
+  assert.equal(info().cuts,1,'a short stroke over the lettuce responds before release');
+  assert(info().knife.upright,'the blade stands upright with its edge pointing down');
+  assert(info().knife.edgeY>=1.23&&info().knife.edgeY<1.29,'the cutting edge reaches the board instead of hovering above the ingredients');
+  const firstPieces=info().pieces;send('pointerup',points[5]);
+  for(let i=0;i<3;i++){send('pointerdown',points[6]);send('pointermove',points[7]);send('pointerup',points[7]);}
+  assert(info().pieces>firstPieces,'each cut further divides the food');
   assert.equal(info().phase,'load','screen gestures reach the real cutting board');
   const board={x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2};
   send('pointerdown',board);send('pointermove',points[2]);send('pointerup',points[2]);assert.equal(info().phase,'mix','screen drag drops the food into the pot');
