@@ -144,6 +144,13 @@ house.view.leaveHome();house.flush(500);assert.equal(house.view.getDiagnostics()
 assert.equal(JSON.stringify(house.S),houseSave,'travel and room transitions never change the farm save');
 house.view.enterHome();house.S.day++;house.context.renderAll();house.flush(600);assert.equal(house.view.getDiagnostics().inside,false,'changing farm day cannot leave stale indoor state');
 console.log('PASS: expanded walking bounds, fence and gate collision, house entrance, indoor stove, exit and unchanged farm data');
+const slow=harness(1365,768,2,false,false);slow.view.walkTo({x:-6,z:4});
+for(let time=1000;time<=4000;time+=1000)slow.flush(time);
+assert.equal(slow.view.getDiagnostics().farmer.x,-6,'low frame rates must not stretch a short walk into a long wait');
+const fence=harness(1365,768,2,false,true);fence.view.walkTo({x:-10,z:-6});fence.flush(100);
+fence.callbacks.get('keydown')(event('ArrowUp'));fence.flush(1100);fence.callbacks.get('keyup')(event('ArrowUp'));
+assert(fence.view.getDiagnostics().farmer.z>=-6.66,'a long frame cannot tunnel through a fence');
+console.log('PASS: walking speed across long frames and collision substeps prevent fence tunneling');
 
 
 assert.equal(M.polygonBounds([{x:NaN,y:0},{x:1,y:1},{x:2,y:0}]),null);

@@ -532,8 +532,11 @@
       const inputX=(movementKeys.has('right')?1:0)-(movementKeys.has('left')?1:0),inputZ=(movementKeys.has('down')?1:0)-(movementKeys.has('up')?1:0),length=Math.hypot(inputX,inputZ)||1;
       const dx=(Math.cos(viewYaw)*inputX+Math.sin(viewYaw)*inputZ)/length*dt*3.1,dz=(-Math.sin(viewYaw)*inputX+Math.cos(viewYaw)*inputZ)/length*dt*3.1;
       const {obstacles,bounds}=navigation(),next=farmer.position.clone();
-      if(FarmViewMath.walkable(next.x+dx,next.z,obstacles,bounds))next.x+=dx;
-      if(FarmViewMath.walkable(next.x,next.z+dz,obstacles,bounds))next.z+=dz;
+      const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));
+      for(let step=0;step<steps;step++){
+        if(FarmViewMath.walkable(next.x+dx/steps,next.z,obstacles,bounds))next.x+=dx/steps;
+        if(FarmViewMath.walkable(next.x,next.z+dz/steps,obstacles,bounds))next.z+=dz/steps;
+      }
       moveFarmer({path:[next],step:0},dt,t);return true;
     }
     if(farmerJob?.phase==='roam'){
@@ -542,7 +545,7 @@
     return false;
   }
   function animateFarmer(t){
-    const dt=Math.max(0,Math.min(.1,(t-lastMotionTime)/1000));lastMotionTime=t;
+    const dt=Math.max(0,Math.min(.75,(t-lastMotionTime)/1000));lastMotionTime=t;
     waterDrops.forEach(drop=>drop.visible=false);seedBits.forEach(seed=>seed.visible=false);
     if(advanceManual(dt,t))return true;
     if(!farmerJob&&actionQueue.length)beginFarmerJob();
