@@ -100,6 +100,8 @@
   const controls=document.createElement('div');controls.id='cameraControls';controls.setAttribute('aria-label','농장 시점');
   controls.innerHTML='<span>시점</span><button type="button" data-camera="left" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">↶</button><button type="button" data-camera="right" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">↷</button><button type="button" data-camera="out" aria-label="농장 축소" title="축소">−</button><button type="button" data-camera="in" aria-label="농장 확대" title="확대">＋</button><button type="button" data-camera="reset" aria-label="농장 시점 초기화" title="시점 초기화">⌂</button>';
   app.appendChild(controls);
+  const farmerStatus=document.createElement('div');farmerStatus.id='farmerStatus';farmerStatus.hidden=true;
+  farmerStatus.setAttribute('role','status');farmerStatus.setAttribute('aria-live','polite');app.appendChild(farmerStatus);
   const scene=new T.Scene();scene.background=new T.Color('#b9def0');scene.fog=new T.Fog('#b9def0',32,85);
   const camera=new T.PerspectiveCamera(35,1,.1,140);
   const ambient=new T.HemisphereLight('#e8f3ff','#829050',2.15);scene.add(ambient);
@@ -207,24 +209,34 @@
     const g=group(world,x,.01,z);
     for(let k=0;k<3;k++){const m=blob(g,k%2?'#839a58':'#a0af70',(k-1)*.065,.12+k*.02,0,.055,.18,.035);m.rotation.z=(k-1)*.32;m.castShadow=false;}
   }
-  // A little farmer, kept outside the clickable beds.
+  // Articulated limbs and a held can let the farmer walk to the chosen bed.
   const farmer=group(world,-4.3,0,3.5);
   farmer.userData.groundShadow=[.6,.25];
+  const legs=[],arms=[];
+  let wateringCan,spoutTip;
   function makeFarmer(){
-    for(const x of [-.14,.14]){box(farmer,'#35465a',x,.39,0,.23,.66,.25);box(farmer,'#6b6d65',x,.075,.07,.26,.15,.42);}
+    for(const x of [-.14,.14]){
+      const leg=group(farmer,x,.7,0);box(leg,'#35465a',0,-.31,0,.23,.66,.25);box(leg,'#6b6d65',0,-.625,.07,.26,.15,.42);legs.push(leg);
+    }
     box(farmer,'#638f64',0,.91,0,.59,.61,.34);
     box(farmer,'#e2bd78',0,1.18,.175,.42,.1,.025);
-    for(const x of [-.39,.39]){const arm=box(farmer,'#e8bf85',x,.88,.015,.19,.56,.23);arm.rotation.z=x>0?-.12:.12;arm.userData.arm=true;blob(farmer,'#e5ba96',x,.57,.055,.105,.13,.105);}
+    for(const x of [-.39,.39]){
+      const arm=group(farmer,x,1.12,.015);box(arm,'#e8bf85',0,-.24,0,.19,.56,.23);blob(arm,'#e5ba96',0,-.55,.04,.105,.13,.105);
+      arm.rotation.z=x>0?-.12:.12;arms.push(arm);
+    }
     blob(farmer,'#d3b48d',0,1.47,0,.3,.35,.28,true);
     cylinder(farmer,'#d5ad65',0,1.72,0,.48,.48,.065,12);
     cylinder(farmer,'#e0bd7a',0,1.84,0,.26,.3,.23,10);
     cylinder(farmer,'#8f6d47',0,1.76,0,.3,.3,.055,10);
     for(const x of [-.105,.105])blob(farmer,'#493e32',x,1.49,.265,.023,.033,.012);
     blob(farmer,'#c67e66',0,1.36,.268,.045,.018,.015);
-    cylinder(farmer,'#698271',.51,.37,.05,.18,.2,.32,8);
-    beam(farmer,'#657f6f',[.65,.4,.05],[.91,.57,.1],.06);
+    wateringCan=group(farmer,.48,.65,.13);
+    cylinder(wateringCan,'#698271',0,0,0,.2,.22,.35,8);
+    beam(wateringCan,'#657f6f',[.12,.02,.05],[.12,.2,.61],.07);
+    const rose=cylinder(wateringCan,'#95b6a1',.12,.2,.65,.12,.1,.08,8);rose.rotation.x=Math.PI/2;
+    spoutTip=group(wateringCan,.12,.2,.71);
     if(!geo.has('canHandle'))geo.set('canHandle',new T.TorusGeometry(.14,.035,4,10));
-    const h=mesh(farmer,geo.get('canHandle'),'#587562',.51,.64,.05);h.rotation.y=Math.PI/2;
+    const h=mesh(wateringCan,geo.get('canHandle'),'#587562',0,.3,0);h.rotation.y=Math.PI/2;
   }
   makeFarmer();farmer.rotation.y=-.22;
   // A garden around the playable beds: stones, flowers, a pond and a harvest basket.
@@ -258,7 +270,98 @@
     g.children.forEach(m=>{m.castShadow=false;});cloudGroups.push(g);
   }
   let lastSignature='',lastRows=0,bedCenters=[],slotCenters=[],cropNodes=[],bedNodes=[],selected=-1,actionAt=0,activityAt=0,actionKind='';
-  function bedPosition(i,rows){return [(i%3-1)*2.25,0,(Math.floor(i/3)-(rows-1)/2)*1.94];}
+  const BED_X=2.8,BED_Z=2.5;
+  function bedPosition(i,rows){return [(i%3-1)*BED_X,0,(Math.floor(i/3)-(rows-1)/2)*BED_Z];}
+  const farmerHome=new T.Vector3(),pendingWater=new Set(),wateringQueue=[];
+  let wateringJob=null,motionState=S,motionDay=S.day,motionField=S.field,lastMotionTime=0;
+  function setFarmerStatus(text=''){
+    if(farmerStatus.textContent!==text)farmerStatus.textContent=text;
+    farmerStatus.hidden=!text;
+  }
+  function restPose(){
+    farmer.position.y=0;legs.forEach(leg=>leg.rotation.x=0);arms.forEach(arm=>arm.rotation.x=0);
+    wateringCan.position.set(.48,.65,.13);wateringCan.rotation.x=0;
+  }
+  function resetWatering(){
+    pendingWater.clear();wateringQueue.length=0;wateringJob=null;lastSignature='';restPose();setFarmerStatus();
+    if(typeof waterDrops!=='undefined')waterDrops.forEach(drop=>drop.visible=false);
+  }
+  function queueWatering(index){
+    if(pendingWater.has(index))return;
+    pendingWater.add(index);wateringQueue.push(index);activityAt=performance.now();
+    setFarmerStatus(`${index+1}번 밭에 물 주러 가요${wateringQueue.length>1?' · '+wateringQueue.length+'곳 대기':''}`);
+  }
+  function walkingPath(destination){
+    // All horizontal travel happens in a row aisle; the vertical lane lies
+    // between columns. The farmer never cuts across a crop or a wooden bed.
+    if(Math.abs(farmer.position.z-destination.z)<.12)return [destination.clone()];
+    const lane=destination.x>BED_X/2?BED_X/2:-BED_X/2;
+    return [new T.Vector3(lane,0,farmer.position.z),new T.Vector3(lane,0,destination.z),destination.clone()];
+  }
+  function beginWateringJob(){
+    const index=wateringQueue.shift(),center=bedCenters[index];
+    if(!center){pendingWater.delete(index);return;}
+    const stop=new T.Vector3(center.x,0,center.z+BED_Z/2);
+    wateringJob={index,phase:'walk',path:walkingPath(stop),step:0,elapsed:0,wet:false};
+    setFarmerStatus(`${index+1}번 밭으로 이동 중`);
+  }
+  function faceDirection(x,z,dt){
+    const target=Math.atan2(x,z),delta=Math.atan2(Math.sin(target-farmer.rotation.y),Math.cos(target-farmer.rotation.y));
+    farmer.rotation.y+=delta*Math.min(1,dt*14);
+  }
+  function moveFarmer(job,dt,t){
+    let remaining=reduceMotion?Infinity:dt*3.5;
+    while(job.step<job.path.length){
+      const point=job.path[job.step],dx=point.x-farmer.position.x,dz=point.z-farmer.position.z,distance=Math.hypot(dx,dz);
+      if(distance>.005)faceDirection(dx,dz,reduceMotion?1:dt);
+      if(distance<=remaining){farmer.position.x=point.x;farmer.position.z=point.z;remaining-=distance;job.step++;}
+      else{farmer.position.x+=dx/distance*remaining;farmer.position.z+=dz/distance*remaining;break;}
+    }
+    const stride=reduceMotion?0:Math.sin(t*.014)*.38;
+    legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*stride);arms[0].rotation.x=-stride*.65;
+    farmer.position.y=reduceMotion?0:Math.abs(Math.sin(t*.014))*.035;
+    wateringCan.rotation.x=reduceMotion?0:Math.sin(t*.014)*.04;
+    return job.step>=job.path.length;
+  }
+  const nozzleWorld=new T.Vector3();
+  function animateFarmer(t){
+    const dt=Math.max(0,Math.min(.1,(t-lastMotionTime)/1000));lastMotionTime=t;
+    if(!wateringJob&&wateringQueue.length)beginWateringJob();
+    const job=wateringJob;
+    waterDrops.forEach(drop=>drop.visible=false);
+    if(!job)return false;
+    if(job.phase==='walk'||job.phase==='return'){
+      if(moveFarmer(job,dt,t)){
+        restPose();
+        if(job.phase==='return'){wateringJob=null;farmer.rotation.y=-.22;setFarmerStatus();return false;}
+        job.phase='pour';job.elapsed=0;setFarmerStatus(`${job.index+1}번 밭에 물 주는 중`);
+      }
+    }
+    if(job.phase==='pour'){
+      job.elapsed+=dt;
+      const center=bedCenters[job.index];if(!center){resetWatering();return false;}
+      faceDirection(center.x-farmer.position.x,center.z-farmer.position.z,dt);
+      const pose=Math.min(1,job.elapsed/.3,Math.max(0,(1.85-job.elapsed)/.3));
+      arms[1].rotation.x=-pose*1.3;arms[0].rotation.x=-pose*.25;
+      wateringCan.position.set(.45,.65+pose*.35,.13+pose*.25);wateringCan.rotation.x=pose*.55;
+      if(job.elapsed>=.3&&!job.wet){job.wet=true;pendingWater.delete(job.index);lastSignature='';sync();if(typeof Snd!=='undefined')Snd.water();}
+      farmer.updateMatrixWorld(true);spoutTip.getWorldPosition(nozzleWorld);
+      if(job.elapsed>=.3&&job.elapsed<1.55){
+        const landX=center.x+Math.sin(t*.004)*.25,landZ=center.z+.25+Math.cos(t*.004)*.18;
+        waterDrops.forEach(drop=>{
+          const u=reduceMotion?.55:(t*.0017+drop.userData.phase)%1;
+          drop.visible=true;
+          drop.position.set(nozzleWorld.x+(landX-nozzleWorld.x)*u+Math.sin(drop.userData.angle)*u*.07,
+            nozzleWorld.y+(.36-nozzleWorld.y)*u*u,nozzleWorld.z+(landZ-nozzleWorld.z)*u);
+        });
+      }
+      if(job.elapsed>=1.85){
+        restPose();wateringJob=null;
+        if(!wateringQueue.length){wateringJob={phase:'return',path:walkingPath(farmerHome),step:0};setFarmerStatus('물주기를 마치고 돌아가는 중');}
+      }
+    }
+    return true;
+  }
   function clearChildren(g){while(g.children.length)g.remove(g.children[g.children.length-1]);}
   function leaf(p,x,y,z,s,angle=0,color='#739f43'){
     const m=blob(p,color,x,y,z,s*.38,s*.09,s*.8);m.rotation.z=angle;m.rotation.y=angle*.45;return m;
@@ -364,15 +467,15 @@
   }
   let greenhouseNode=null;
   function makeGreenhouse(rows){
-    const g=group(beds,0,0,0),depth=rows*1.94+.5;
+    const g=group(beds,0,0,0),depth=rows*BED_Z+.5;
     const glass=mat('#d4e5df',{transparent:true,opacity:.15,depthWrite:false});
-    for(const x of [-3.6,3.6]){
+    for(const x of [-4.15,4.15]){
       box(g,glass,x,1.2,0,.03,2.4,depth);
       for(const z of [-depth/2,depth/2])box(g,'#a09a7e',x,1.25,z,.06,2.5,.06);
       box(g,'#a09a7e',x,2.48,0,.06,.06,depth);
     }
     for(const z of [-depth/2,depth/2]){
-      beam(g,'#a09a7e',[-3.6,2.5,z],[0,3.3,z],.07);beam(g,'#a09a7e',[0,3.3,z],[3.6,2.5,z],.07);
+      beam(g,'#a09a7e',[-4.15,2.5,z],[0,3.3,z],.07);beam(g,'#a09a7e',[0,3.3,z],[4.15,2.5,z],.07);
     }
     box(g,'#a09a7e',0,3.3,0,.06,.06,depth);return g;
   }
@@ -383,7 +486,7 @@
     lastRows=rows;lastSignature='';rebuildDecor();
   }
   function rebuildDecor(){
-    clearChildren(decor);slotCenters=[];const rows=fieldRows(),end=(rows-1)*1.94/2+1.48;
+    clearChildren(decor);slotCenters=[];const rows=fieldRows(),end=(rows-1)*BED_Z/2+1.65;
     for(let k=0;k<10;k++){
       const x=(k%5-2)*1.62,z=k<5?-end:end;
       slotCenters.push(new T.Vector3(x,.1,z));
@@ -391,14 +494,15 @@
     }
   }
   function sync(){
+    if(motionState!==S||motionDay!==S.day||motionField!==S.field){resetWatering();motionState=S;motionDay=S.day;motionField=S.field;}
     const signature=JSON.stringify([S.field,S.weather,S.rows,S.smart,S.decor,fieldPlots().slice(0,plotCount()),careMode]);
     if(signature===lastSignature)return;
     if(lastRows!==fieldRows()||bedNodes.length!==plotCount()||Boolean(greenhouseNode)!==(S.field==='greenhouse'))rebuildBeds();
     lastSignature=signature;rebuildDecor();
     fieldPlots().slice(0,plotCount()).forEach((p,i)=>{
       const g=cropNodes[i];clearChildren(g);if(p.crop)crop(g,p.crop,p.stage);
-      const soil=bedNodes[i].children[0];soil.material=p.wet?soil.userData.wet:soil.userData.dry;
-      for(const ridge of bedNodes[i].userData.ridges)ridge.material=mat(p.wet?'#765238':'#b98b57');
+      const wet=p.wet&&!pendingWater.has(i),soil=bedNodes[i].children[0];soil.material=wet?soil.userData.wet:soil.userData.dry;
+      for(const ridge of bedNodes[i].userData.ridges)ridge.material=mat(wet?'#765238':'#b98b57');
       if(p.crop&&p.stage>=CROPS[p.crop].stages){
         const ring=mesh(g,ripeRingGeo,mat('#e1c86f',{side:T.DoubleSide}),0,.012,0);ring.rotation.x=-Math.PI/2;ring.castShadow=false;
       }
@@ -445,16 +549,18 @@
       const center={x:(area.left+area.right)/2,y:(area.top+area.bottom)/2+8};
       camera.setViewOffset(W,H,W/2-center.x,H/2-center.y,W,H);
       let distance=10;const target=new T.Vector3(0,.3,0),d=FarmViewMath.direction(viewYaw,viewTilt),dir=new T.Vector3(d.x,d.y,d.z);
-      const rows=fieldRows(),depth=(rows-1)*1.94/2+1.1;
+      const rows=fieldRows(),depth=(rows-1)*BED_Z/2+1.1;
       for(let n=0;n<45;n++){
         camera.position.copy(dir).multiplyScalar(distance).add(target);camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
         const points=[];
-        for(const x of [-3.28,3.28])for(const z of [-depth,depth])for(const y of [0,1.9])points.push(screen(new T.Vector3(x,y,z)));
+        for(const x of [-4.7,4.7])for(const z of [-depth,depth+1.1])for(const y of [0,1.9])points.push(screen(new T.Vector3(x,y,z)));
         if(points.every(p=>p.x>=area.left&&p.x<=area.right&&p.y>=area.top&&p.y<=area.bottom))break;
         distance*=1.045;
       }
       camera.position.copy(dir).multiplyScalar(distance/viewZoom).add(target);camera.lookAt(target);camera.updateMatrixWorld();
-      farmer.position.set(-3.8,0,depth+.35);farmer.scale.setScalar(W<650?.72:.86);
+      farmerHome.set(-4.3,0,depth+.35);farmer.scale.setScalar(W<650?.72:.86);
+      if(!wateringJob&&!wateringQueue.length)farmer.position.copy(farmerHome);
+      cottage.position.z=-(rows-1)*BED_Z/2-4.2;
       controls.style.bottom=(H-stage.bottom+10)+'px';
       // Keep the cottage above the beds while retaining its quiet place in the landscape.
       cottage.visible=S.field!=='greenhouse';positionControls();renderFrame();
@@ -464,6 +570,7 @@
   const styleProperties=['left','top','width','height','zIndex','clipPath'];
   function setMode(enabled,remember=true){
     activityAt=performance.now();
+    if(!enabled)resetWatering();
     active=!!enabled;document.body.classList.toggle('farm-3d',active);renderer.domElement.hidden=!active;controls.hidden=!active;
     modeButton.textContent=active?'3D 보기':'2D 보기';modeButton.setAttribute('aria-pressed',String(active));
     modeButton.setAttribute('aria-label',active?'평면 농장 보기로 전환':'입체 농장 보기로 전환');
@@ -538,7 +645,12 @@
   plotGrid.addEventListener('focusin',()=>{activityAt=performance.now();});
   for(const [name,kind] of [['plant','plant'],['water','water'],['harvest','harvest'],['clearIssue','care']]){
     const original=window[name];if(typeof original!=='function')continue;
-    window[name]=function(index,...args){selected=index;actionKind=kind;actionAt=performance.now();return original.call(this,index,...args);};
+    window[name]=function(index,...args){
+      selected=index;actionKind=kind;actionAt=performance.now();
+      const plot=fieldPlots()[index];
+      if(kind==='water'&&active&&plot?.crop&&!plot.watered)queueWatering(index);
+      return original.call(this,index,...args);
+    };
   }
   addEventListener('resize',resizeView);
   renderer.domElement.addEventListener('webglcontextlost',event=>{
@@ -551,26 +663,16 @@
   const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastTick=0;
   function tick(t){
-    requestAnimationFrame(tick);if(t-lastTick<32||document.hidden||!active)return;lastTick=t;
-    sync();const age=(t-actionAt)/1000;
-    if(renderer.soft&&t-Math.max(actionAt,activityAt)>1350)return;
-    if(selected>=0&&bedCenters[selected]){
-      const c=bedCenters[selected],a=Math.atan2(c.x-farmer.position.x,c.z-farmer.position.z);
-      farmer.rotation.y+=(a-farmer.rotation.y)*.08;
-    }
-    farmer.children.forEach(m=>{if(m.userData.arm)m.rotation.z=!reduceMotion&&age<1.2&&actionKind==='water'?Math.sin(age*5)*.2:0;});
-    farmer.position.y=reduceMotion?0:Math.sin(t*.0017)*.012;
+    requestAnimationFrame(tick);if(document.hidden||!active){lastMotionTime=t;return;}if(t-lastTick<(renderer.soft?66:32))return;lastTick=t;
+    sync();const moving=animateFarmer(t);
+    if(renderer.soft&&!moving&&t-Math.max(actionAt,activityAt)>1350)return;
+    if(!moving)farmer.position.y=reduceMotion?0:Math.sin(t*.0017)*.012;
     cloudGroups.forEach((g,i)=>{if(!reduceMotion)g.position.x=Math.sin(t*.000018+i)*2-15+i*11;});
     cropNodes.forEach((node,i)=>{node.rotation.z=reduceMotion?0:Math.sin(t*.0014+i)*.014;
       const el=plotGrid.children[i];bedNodes[i].userData.outline.visible=hovered===i||document.activeElement===el||!!el?.classList.contains('care-selected');});
-    smokeNodes.forEach((node,i)=>{const phase=(t*.00012+i/3)%1;node.position.set(4.49+phase*.22,2.95+phase*1.4,-5.55);node.scale.setScalar(.65+phase*.6);node.visible=!reduceMotion&&S.weather!=='rain';});
-    waterDrops.forEach(drop=>{
-      const center=bedCenters[selected],u=(age-drop.userData.phase*.25)/.9;
-      drop.visible=!reduceMotion&&actionKind==='water'&&!!center&&u>=0&&u<1;
-      if(drop.visible){const a=drop.userData.angle;drop.position.set(center.x+Math.cos(a)*u*.5,center.y+1.4-u*u*1.35,center.z+Math.sin(a)*u*.38);}
-    });
+    smokeNodes.forEach((node,i)=>{const phase=(t*.00012+i/3)%1;node.position.set(cottage.position.x+.64+phase*.22,2.95+phase*1.4,cottage.position.z-.3);node.scale.setScalar(.65+phase*.6);node.visible=!reduceMotion&&S.weather!=='rain';});
     renderFrame();
   }
-  window.FarmView={setMode,changeCamera,getDiagnostics:()=>({active,renderer:renderer.soft?'software':'webgl',plots:bedNodes.length,rows:lastRows,yaw:viewYaw,tilt:viewTilt,zoom:viewZoom,bounds:bedCenters.map((_,i)=>boundsFor(i))})};
+  window.FarmView={setMode,changeCamera,getDiagnostics:()=>({active,renderer:renderer.soft?'software':'webgl',plots:bedNodes.length,rows:lastRows,yaw:viewYaw,tilt:viewTilt,zoom:viewZoom,bounds:bedCenters.map((_,i)=>boundsFor(i)),farmer:{x:farmer.position.x,z:farmer.position.z,phase:wateringJob?.phase||'idle',target:wateringJob?.index??null,queued:wateringQueue.length,pending:[...pendingWater],waterVisible:waterDrops.some(drop=>drop.visible),nozzle:{x:nozzleWorld.x,y:nozzleWorld.y,z:nozzleWorld.z}}})};
   rebuildBeds();setMode(viewPreference!=='2d',false);requestAnimationFrame(tick);
 })();

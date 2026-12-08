@@ -26,6 +26,8 @@ body.farm-3d .pill,body.farm-3d .toolchip,body.farm-3d #hint{background:rgba(255
 body.farm-3d .btn{box-shadow:0 4px 14px #253b2930}
 body.farm-3d #fieldLabel{text-shadow:0 1px 4px #fff9e8,0 0 12px #fff9e8}
 #viewModeBtn{min-width:74px}
+body.farm-3d #fx .can,body.farm-3d #fx .drop,body.farm-3d #fx .ripple{display:none}
+#farmerStatus{position:fixed;left:50%;bottom:83px;transform:translateX(-50%);z-index:22;padding:8px 14px;border:1px solid #d8e4c0;border-radius:18px;background:#fff9eef2;color:#45613b;font-size:12px;font-weight:700;box-shadow:0 3px 12px #30472424;pointer-events:none;white-space:nowrap}
 #cameraControls{position:fixed;right:18px;bottom:94px;display:flex;align-items:center;gap:3px;z-index:21;padding:4px 5px;border-radius:16px;background:rgba(255,250,237,.94);border:1px solid #fff9eeb3;box-shadow:0 3px 15px #30472424;backdrop-filter:blur(8px);touch-action:manipulation}
 #cameraControls>span{font-size:11px;font-weight:700;color:#586b43;padding:0 5px}
 #cameraControls button{width:36px;height:36px;display:grid;place-items:center;font-size:21px;border-radius:11px;font-weight:600;color:#45633b}
