@@ -60,4 +60,17 @@ for(const [w,h,rows,inside] of [[390,844,2,false],[360,740,4,false],[1365,768,3,
 const mathContext=vm.createContext({});vm.runInContext(math,mathContext);const M=mathContext.FarmViewMath;
 assert.equal(M.polygonBounds([{x:NaN,y:0},{x:1,y:1},{x:2,y:0}]),null);
 assert.equal(M.polygonBounds([{x:0,y:0},{x:0,y:0},{x:0,y:0}]),null);
+// Crossing triangles must resolve by pixel depth, independently of draw order.
+const triangle=(color,z,alpha=1)=>({xy:[0,0,8,0,0,8],z,color,alpha});
+const near=triangle('#ff0000',[.1,.8,.1]),far=triangle('#0000ff',[.8,.1,.8]);
+for(const order of [[near,far],[far,near]]){
+  const pixels=new Uint8ClampedArray(8*8*4),depth=new Float32Array(8*8).fill(Infinity);
+  for(const face of order)M.paintTriangle(pixels,depth,8,8,face);
+  assert.equal(pixels[(1*8+1)*4],255,'near red surface remains visible');
+  assert.equal(pixels[(1*8+5)*4+2],255,'near blue surface remains visible');
+  M.paintTriangle(pixels,depth,8,8,triangle('#00ff00',[.95,.95,.95],.5),false);
+  assert.equal(pixels[(1*8+1)*4+1],0,'transparent surface behind an opaque face is hidden');
+  M.paintTriangle(pixels,depth,8,8,triangle('#00ff00',[0,0,0],.5),false);
+  assert(pixels[(1*8+1)*4+1]>=127,'front glass blends with the visible surface');
+}
 console.log('PASS: 3D model stages, responsive camera math, projected hit polygons, rotation/zoom limits, 2D fallback, greenhouse/weather, and unchanged game/save state');

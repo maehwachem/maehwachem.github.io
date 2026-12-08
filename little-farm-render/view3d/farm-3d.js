@@ -14,7 +14,7 @@
       this.ab=new T.Vector3();this.ac=new T.Vector3();this.normal=new T.Vector3();
       this.light=new T.Vector3(-8,16,10).normalize();this.color=new T.Color();
     }
-    setPixelRatio(r){this.ratio=Math.min(r,1.5);}
+    setPixelRatio(r){this.ratio=Math.min(r,1);}
     setSize(w,h){this.width=w;this.height=h;this.domElement.width=Math.round(w*this.ratio);this.domElement.height=Math.round(h*this.ratio);}
     render(scene,camera){
       const ctx=this.ctx,W=this.width,H=this.height;if(!W||!H)return;
@@ -53,12 +53,25 @@
             if(Math.max(ax,bx,cx)<0||Math.min(ax,bx,cx)>W||Math.max(ay,by,cy)<0||Math.min(ay,by,cy)>H)continue;
             this.color.copy(material.color).multiplyScalar(light);
             const base=this.color.getHexString();
-            faces.push({xy:[ax,ay,bx,by,cx,cy],depth:(this.a.z+this.b.z+this.c.z)/3,color:'#'+base,alpha:material.opacity??1});
+            faces.push({xy:[ax,ay,bx,by,cx,cy],z:[this.a.z,this.b.z,this.c.z],depth:(this.a.z+this.b.z+this.c.z)/3,color:'#'+base,alpha:material.opacity??1});
           }
         }
         obj.children.forEach(walk);
       };
-      scene.children.forEach(walk);faces.sort((a,b)=>b.depth-a.depth);
+      scene.children.forEach(walk);
+      // Per-pixel depth prevents long roof, water and wall triangles from painting
+      // over nearer geometry when WebGL is unavailable.
+      const image=ctx.getImageData(0,0,this.domElement.width,this.domElement.height);
+      if(image?.data){
+        const width=image.width,height=image.height;
+        if(this.depth?.length!==width*height)this.depth=new Float32Array(width*height);
+        this.depth.fill(Infinity);
+        const paint=(face,opaque)=>FarmViewMath.paintTriangle(image.data,this.depth,width,height,{...face,xy:face.xy.map(v=>v*this.ratio)},opaque);
+        for(const face of faces)if(face.alpha>=.99)paint(face,true);
+        faces.filter(face=>face.alpha<.99).sort((a,b)=>b.depth-a.depth).forEach(face=>paint(face,false));
+        ctx.putImageData(image,0,0);return;
+      }
+      faces.sort((a,b)=>b.depth-a.depth);
       for(const face of faces){
         const p=face.xy;ctx.globalAlpha=face.alpha;ctx.fillStyle=face.color;
         ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[2],p[3]);ctx.lineTo(p[4],p[5]);ctx.closePath();ctx.fill();
