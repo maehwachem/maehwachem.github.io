@@ -26,7 +26,7 @@ function harness(width,height,rows=2,greenhouse=false,reducedMotion=true){
   const S={seeds:{strawberry:0},basket:{},day:1,field:greenhouse?'greenhouse':'outdoor',weather:'sunny',rows,smart:false,decor:Array(10).fill(null),plots:Array.from({length:12},plot),greenhousePlots:Array.from({length:6},plot)};
   const crops=['lettuce','carrot','tomato','strawberry','sunflower','paprika'];
   const storage=new Map();
-  const context=vm.createContext({console,document,innerWidth:width,innerHeight:height,devicePixelRatio:1,performance:{now:()=>clock},location:{search:''},URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:reducedMotion}),S,CROPS:Object.fromEntries(crops.map(k=>[k,{stages:4}])),careMode:false,popAnchor:null,sheetOpen:false,rand:seed=>()=>((seed=seed*16807%2147483647)-1)/2147483646,fieldRows:()=>S.field==='greenhouse'?2:S.rows,fieldPlots:()=>S.field==='greenhouse'?S.greenhousePlots:S.plots,plotCount:()=>(S.field==='greenhouse'?2:S.rows)*3,requestAnimationFrame:fn=>(queue.push(fn),queue.length),addEventListener:(k,f)=>callbacks.set(k,f),layout(){},renderAll(){},renderPlot(){},renderDecor(){},applyWeather(){},renderCarePlot(){},positionPopover(){},water(index){waterCalls.push(index);Object.assign((S.field==='greenhouse'?S.greenhousePlots:S.plots)[index],{wet:true,watered:true});context.renderPlot(index);},plant(index,type){
+  const context=vm.createContext({console,document,innerWidth:width,innerHeight:height,devicePixelRatio:1,performance:{now:()=>clock},location:{search:''},URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:reducedMotion}),S,CROPS:Object.fromEntries(crops.map(k=>[k,{stages:4}])),careMode:false,popAnchor:null,sheetOpen:false,rand:seed=>()=>((seed=seed*16807%2147483647)-1)/2147483646,fieldRows:()=>S.field==='greenhouse'?2:S.rows,fieldPlots:()=>S.field==='greenhouse'?S.greenhousePlots:S.plots,plotCount:()=>(S.field==='greenhouse'?2:S.rows)*3,requestAnimationFrame:fn=>(queue.push(fn),queue.length),addEventListener:(k,f)=>callbacks.set(k,f),layout(){},renderAll(){},renderPlot(){},renderDecor(){},applyWeather(){},renderCarePlot(){},positionPopover(){},openSheet(kind){context.sheetOpen=kind;},closeSheet(){context.sheetOpen=null;},water(index){waterCalls.push(index);Object.assign((S.field==='greenhouse'?S.greenhousePlots:S.plots)[index],{wet:true,watered:true});context.renderPlot(index);},plant(index,type){
       const p=(S.field==='greenhouse'?S.greenhousePlots:S.plots)[index];if(p.crop||type==='strawberry'&&!S.seeds.strawberry)return;
       actionCalls.push(['plant',index]);Object.assign(p,{crop:type,stage:0,watered:false});context.renderPlot(index);
     },harvest(index){
@@ -130,6 +130,21 @@ const navigationBounds={left:-4,right:4,back:-4,front:4},wall=[{left:-.7,right:.
 const route=M.walkPath({x:-3,z:0},{x:3,z:0},wall,navigationBounds);assert(route.length>2);
 for(let i=1;i<route.length;i++)for(let part=0;part<=20;part++)assert(M.walkable(route[i-1].x+(route[i].x-route[i-1].x)*part/20,route[i-1].z+(route[i].z-route[i-1].z)*part/20,wall,navigationBounds),'tap-to-walk route clears obstacle corners');
 console.log('PASS: sowing, picking into basket, mixed job order, regrowth rewards, free movement, camera position and obstacle routes');
+
+const house=harness(1365,768,2,false,true),houseSave=JSON.stringify(house.S),map=house.view.navigation();
+assert(map.bounds.right-map.bounds.left>=68&&map.bounds.front-map.bounds.back>=64,'expanded outdoor world exceeds the old area by more than ten times');
+assert.equal(M.walkable(-10,-7,map.obstacles,map.bounds),false,'visible fence rails block walking');
+assert.equal(M.walkable(-4.4,-7,map.obstacles,map.bounds),true,'the open gate remains passable');
+house.view.walkTo({x:-30,z:27});house.flush(100);assert.equal(house.view.getDiagnostics().farmer.x,-30,'the old walking boundary no longer limits exploration');
+house.view.visitHome();house.flush(200);assert.equal(house.view.getDiagnostics().inside,true,'walking to the entrance enters the house');
+assert(house.view.navigation().bounds.right<4,'the room has its own collision bounds');
+house.view.visitKitchen();house.flush(300);assert.equal(house.context.sheetOpen,'kitchen','walking to the stove opens the recipe panel');
+house.view.setCooking(2,'tomatoSoup');house.flush(400);assert.equal(house.view.getDiagnostics().cookingHeat,2);
+house.view.leaveHome();house.flush(500);assert.equal(house.view.getDiagnostics().inside,false);assert.equal(house.context.sheetOpen,null);assert.equal(house.view.getDiagnostics().cookingHeat,0);
+assert.equal(JSON.stringify(house.S),houseSave,'travel and room transitions never change the farm save');
+house.view.enterHome();house.S.day++;house.context.renderAll();house.flush(600);assert.equal(house.view.getDiagnostics().inside,false,'changing farm day cannot leave stale indoor state');
+console.log('PASS: expanded walking bounds, fence and gate collision, house entrance, indoor stove, exit and unchanged farm data');
+
 
 assert.equal(M.polygonBounds([{x:NaN,y:0},{x:1,y:1},{x:2,y:0}]),null);
 assert.equal(M.polygonBounds([{x:0,y:0},{x:0,y:0},{x:0,y:0}]),null);

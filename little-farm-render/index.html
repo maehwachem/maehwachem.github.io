@@ -492,6 +492,16 @@ const SUPPLIES = {
   treatment:{name:'방제제', icon:'🛡️', level:2, cost:10, note:'노지 작물을 다음 이틀간 해충으로부터 보호'},
 };
 const WEATHER = {sunny:{icon:'☀️',name:'맑음'},cloudy:{icon:'⛅',name:'구름 조금'},rain:{icon:'🌧️',name:'비'}};
+/* FARM_RECIPES_START */
+const MEAL_RECIPES={
+  lettuceSalad:{name:'상추 샐러드',icon:'🥗',ingredients:{lettuce:2},method:'상추를 씻어 한입 크기로 나누고 접시에 담아요.'},
+  tomatoSoup:{name:'토마토 수프',icon:'🍅',ingredients:{tomato:2},method:'토마토를 잘게 썰어 냄비에서 부드럽게 끓여요.'},
+  carrotSoup:{name:'당근 수프',icon:'🥕',ingredients:{carrot:2},method:'당근을 썰어 푹 익힌 뒤 따뜻한 수프로 만들어요.'},
+  gardenStew:{name:'텃밭 채소 스튜',icon:'🍲',ingredients:{tomato:1,carrot:1,paprika:1},method:'세 가지 채소를 함께 넣고 천천히 끓여요.'},
+  strawberryBowl:{name:'딸기 한 접시',icon:'🍓',ingredients:{strawberry:2},method:'딸기를 씻어 꼭지를 따고 접시에 가지런히 놓아요.'},
+  stuffedPepper:{name:'토마토 품은 파프리카',icon:'🫑',ingredients:{paprika:2,tomato:1},method:'파프리카 안에 잘게 썬 토마토를 채워 익혀요.'}
+};
+/* FARM_RECIPES_END */
 const SAVE_KEY = 'today-small-farm-v1';
 
 /* =========================================================
@@ -505,7 +515,7 @@ function freshState(){
     plots:Array.from({length:12},emptyPlot), greenhousePlots:Array.from({length:6},emptyPlot),
     greenhouse:false, smart:false, autoWater:true, field:'outdoor',
     supplies:{fertilizer:2,treatment:1},
-    basket:{}, harvested:[], plantSales:{}, saleMarks:{}, activeTitle:'', seeds:{strawberry:0,sunflower:0}, decorInv:{}, decor:Array(10).fill(null),
+    kitchen:{dishes:{},cooked:{},eaten:0,lastRecipe:''}, basket:{}, harvested:[], plantSales:{}, saleMarks:{}, activeTitle:'', seeds:{strawberry:0,sunflower:0}, decorInv:{}, decor:Array(10).fill(null),
     sound:{rain:false,sfx:false}, flags:{}, lastSeed:'lettuce'};
 }
 let S=freshState();
@@ -543,6 +553,7 @@ function restoreState(d){
     weather:['sunny','cloudy','rain'].includes(d.weather)?d.weather:'sunny',greenhouse,smart:greenhouse&&d.smart===true,
     autoWater:d.autoWater!==false,field:greenhouse&&d.field==='greenhouse'?'greenhouse':'outdoor',
     plots:plots(12,d.plots,false),greenhousePlots:plots(6,d.greenhousePlots,true),
+    kitchen:{dishes:counts(Object.keys(MEAL_RECIPES),d.kitchen?.dishes),cooked:counts(Object.keys(MEAL_RECIPES),d.kitchen?.cooked),eaten:count(d.kitchen?.eaten),lastRecipe:Object.hasOwn(MEAL_RECIPES,d.kitchen?.lastRecipe)?d.kitchen.lastRecipe:''},
     basket,harvested,plantSales,saleMarks,activeTitle,seeds:counts(['strawberry','sunflower'],d.seeds),
     decorInv:counts(DECOR_ORDER,d.decorInv),
     decor:Array.from({length:10},(_,i)=>DECOR_ORDER.includes(d.decor?.[i])?d.decor[i]:null),
@@ -551,6 +562,49 @@ function restoreState(d){
     sound:{rain:d.sound?.rain===true,sfx:d.sound?.sfx===true},
     flags:Object.fromEntries(['planted','grown','sold','pestSeen','weedSeen'].filter(key=>d.flags?.[key]===true).map(key=>[key,true]))};
 }
+/* FARM_KITCHEN_START */
+let kitchenDraft=null,kitchenNotice='';
+function cancelCooking(){kitchenDraft=null;window.FarmView?.setCooking?.(0);}
+function canCook(id){if(!Object.hasOwn(MEAL_RECIPES,id))return false;const recipe=MEAL_RECIPES[id];return !!recipe&&Object.entries(recipe.ingredients).every(([type,n])=>(S.basket[type]||0)>=n);}
+function cookingStep(id,step){
+  if(!Object.hasOwn(MEAL_RECIPES,id)||!Number.isInteger(step)||step<0||step>3)return false;
+  if(step===0){if(!canCook(id))return false;kitchenNotice='';kitchenDraft={id,step:0,state:S};}
+  else{
+    if(!kitchenDraft||kitchenDraft.id!==id||kitchenDraft.state!==S||step!==kitchenDraft.step+1)return false;
+    if(!canCook(id)){kitchenDraft=null;kitchenNotice='재료가 부족해요. 바구니를 확인해 주세요.';window.FarmView?.setCooking?.(0);renderSheet();return false;}
+    if(step<3)kitchenDraft.step=step;
+    else{
+      kitchenDraft=null;
+      for(const [type,n] of Object.entries(MEAL_RECIPES[id].ingredients)){
+        S.basket[type]-=n;
+        const marks=(S.saleMarks[type]||[]).filter(mark=>mark>n).map(mark=>mark-n);
+        if(marks.length)S.saleMarks[type]=marks;else delete S.saleMarks[type];
+      }
+      const kitchen=S.kitchen||(S.kitchen={dishes:{},cooked:{},eaten:0,lastRecipe:''});
+      kitchen.dishes[id]=(kitchen.dishes[id]||0)+1;kitchen.cooked[id]=(kitchen.cooked[id]||0)+1;kitchen.lastRecipe=id;
+      kitchenNotice=`${MEAL_RECIPES[id].name} 1개를 완성했어요. 완성 요리 보관함에 담았어요.`;
+      saveNow();renderHUD();
+    }
+  }
+  window.FarmView?.setCooking?.(step,id);renderSheet();return true;
+}
+function tasteMeal(id){
+  if(!Object.hasOwn(MEAL_RECIPES,id)||!(S.kitchen?.dishes[id]>0))return false;
+  S.kitchen.dishes[id]--;S.kitchen.eaten++;kitchenNotice=`${MEAL_RECIPES[id].name}을 맛있게 먹었어요. 오늘도 수고했어요!`;
+  saveNow();renderSheet();window.FarmView?.setCooking?.(0,id);return true;
+}
+function kitchenPanel(){
+  if(kitchenDraft?.state!==S)kitchenDraft=null;
+  const inventory=S.kitchen||{dishes:{},cooked:{},eaten:0};
+  const note=kitchenNotice?`<p class="kitchen-notice" role="status">${htmlText(kitchenNotice)}</p>`:'';
+  if(kitchenDraft){
+    const {id,step}=kitchenDraft,recipe=MEAL_RECIPES[id],labels=['재료 손질하기','재료를 넣고 조리하기','완성 요리 담기'];
+    return `${note}<div class="kitchen-prep"><div class="kitchen-emoji">${recipe.icon}</div><h4>${recipe.name}</h4><p>${recipe.method}</p><ol class="kitchen-steps">${['재료 손질','조리하기','접시에 담기'].map((name,i)=>`<li class="${i<=step?'on':''}">${name}</li>`).join('')}</ol><p>${Object.entries(recipe.ingredients).map(([type,n])=>`${CROPS[type].name} ${n}개`).join(' · ')}</p><p class="farm-profile-note">재료는 요리를 완성할 때 사용해요. 도중에 닫아도 재료는 그대로예요.</p><button class="small" data-cook="${id}" data-cook-step="${step+1}">${labels[step]}</button><button class="small alt" data-cook-cancel="1">다른 요리 고르기</button></div>`;
+  }
+  const dishes=Object.keys(MEAL_RECIPES).filter(id=>inventory.dishes[id]>0);
+  return `${note}<p class="farm-profile-note">바구니에 담은 수확물로 요리해요. 재료를 손질하고 조리해 접시에 담아 보세요.</p><div class="sec">오늘 만들 요리</div>`+Object.entries(MEAL_RECIPES).map(([id,recipe])=>`<div class="row"><span class="kitchen-emoji small-food">${recipe.icon}</span><div class="info"><b>${recipe.name}</b><span>${Object.entries(recipe.ingredients).map(([type,n])=>`${CROPS[type].name} ${S.basket[type]||0}/${n}`).join(' · ')}</span></div><div class="acts"><button class="small" data-cook="${id}" data-cook-step="0" ${canCook(id)?'':'disabled'}>${recipe.name} 만들기</button></div></div>`).join('')+`<div class="sec">완성 요리 보관함</div>`+(dishes.length?dishes.map(id=>`<div class="row"><span class="kitchen-emoji small-food">${MEAL_RECIPES[id].icon}</span><div class="info"><b>${MEAL_RECIPES[id].name} ×${inventory.dishes[id]}</b><span>지금까지 ${inventory.cooked[id]||0}개 만들었어요</span></div><button class="small alt" data-taste="${id}">${MEAL_RECIPES[id].name} 맛보기</button></div>`).join(''):'<p class="empty-note">완성한 요리가 여기에 보관돼요.</p>');
+}
+/* FARM_KITCHEN_END */
 function legacyFarm(){
   try{
     const raw=JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -1976,6 +2030,7 @@ function closeSheet(force=false){
     rewardTitles=[];
     if(force!==true) return openSheet('basket');
   }
+  if(sheetOpen==='kitchen')cancelCooking();
   sheetOpen=null; sheet.inert=true; sheet.classList.remove('show'); syncOverlay();
   sheetAnchor?.focus({preventScroll:true}); sheetAnchor=null;
 }
@@ -2305,6 +2360,8 @@ function renderSheet(){
   $('sheetClose').disabled=sheetOpen==='profiles'&&!profile;
   if(sheetOpen==='profiles'){
     renderProfiles(body,tabs);
+  }else if(sheetOpen==='kitchen'){
+    $('sheetTitle').textContent='🍳 우리 집 주방';body.innerHTML=kitchenPanel();
   }else if(sheetOpen==='basket'){
     $('sheetTitle').textContent='🧺 바구니';
     const items=CROP_ORDER.filter(t=>S.basket[t]>0);
@@ -2369,6 +2426,9 @@ $('sheetBody').addEventListener('click',e=>{
     }else if(b.id==='rewardContinue') closeSheet();
     return;
   }
+  if(d.cook){cookingStep(d.cook,Number(d.cookStep));return;}
+  if(d.cookCancel){cancelCooking();kitchenNotice='';renderSheet();return;}
+  if(d.taste){tasteMeal(d.taste);return;}
   if(d.sell1||d.sellall) sellCrops([d.sell1||d.sellall],d.sell1?1:Infinity,b);
   else if(b.id==='sellEvery') sellCrops(CROP_ORDER,Infinity,b);
   else if(d.place){ closeSheet(); startPlace(d.place); }
