@@ -593,16 +593,70 @@ function tasteMeal(id){
   S.kitchen.dishes[id]--;S.kitchen.eaten++;kitchenNotice=`${MEAL_RECIPES[id].name}을 맛있게 먹었어요. 오늘도 수고했어요!`;
   saveNow();renderSheet();window.FarmView?.setCooking?.(0,id);return true;
 }
+/* FARM_COOKING_WORK_START */
+// Coordinates are on the actual 3D worktop. A click has zero movement and cannot cook.
+function createKitchenWork(id,advance){
+  const raw=['lettuceSalad','strawberryBowl'].includes(id),pot={x:1.05,z:-.65},plate={x:1.05,z:1.05};
+  const onBoard=p=>p&&p.x>=-2.05&&p.x<=-.25&&p.z>=-1.6&&p.z<=.15;
+  const near=(p,c,r=.72)=>p&&Math.hypot(p.x-c.x,p.z-c.z)<=r;
+  const work={id,raw,phase:'cut',cuts:0,angle:0,portions:0,grab:null,cursor:{x:-1.15,z:-1.4},pot,plate};
+  const next=step=>{if(!advance(step)){work.phase='cancelled';work.grab=null;return false;}return true;};
+  work.down=p=>{
+    if(!p||work.grab||['done','cancelled'].includes(work.phase))return false;
+    const valid=work.phase==='cut'||work.phase==='load'?onBoard(p):near(p,pot);
+    if(!valid)return false;
+    work.cursor={...p};work.grab={phase:work.phase,start:{...p},last:{...p},angle:null};return true;
+  };
+  work.move=p=>{
+    if(!p)return false;work.cursor={...p};const grab=work.grab;if(!grab)return false;
+    grab.last={...p};
+    if(work.phase==='mix'){
+      const radius=Math.hypot(p.x-pot.x,p.z-pot.z);
+      if(radius<.25||radius>.95){grab.angle=null;return true;}
+      const a=Math.atan2(p.z-pot.z,p.x-pot.x);
+      if(grab.angle!==null){
+        const delta=Math.atan2(Math.sin(a-grab.angle),Math.cos(a-grab.angle));
+        if(Math.abs(delta)<=Math.PI/2)work.angle+=delta;
+      }
+      grab.angle=a;
+      if(Math.abs(work.angle)>=Math.PI*4-.03&&next(2)){work.phase='plate';work.grab=null;}
+    }
+    return true;
+  };
+  work.up=p=>{
+    const grab=work.grab;if(!grab)return false;
+    work.move(p);work.grab=null;
+    if(work.phase!==grab.phase)return true;
+    if(work.phase==='cut'){
+      const a=grab.start,b=grab.last;
+      if(onBoard(b)&&a.z<=-1.1&&b.z>=-.25&&Math.abs(b.x-a.x)<.7){
+        work.cuts++;
+        if(work.cuts>=4&&next(1))work.phase='load';
+        return true;
+      }
+    }else if(work.phase==='load'&&near(grab.last,pot)){
+      work.phase='mix';work.angle=0;return true;
+    }else if(work.phase==='plate'&&near(grab.last,plate,.65)){
+      work.portions++;
+      if(work.portions>=3&&next(3))work.phase='done';
+      return true;
+    }
+    return false;
+  };
+  work.release=()=>{work.grab=null;};
+  return work;
+}
+/* FARM_COOKING_WORK_END */
 function kitchenPanel(){
   if(kitchenDraft?.state!==S)kitchenDraft=null;
   const inventory=S.kitchen||{dishes:{},cooked:{},eaten:0};
   const note=kitchenNotice?`<p class="kitchen-notice" role="status">${htmlText(kitchenNotice)}</p>`:'';
   if(kitchenDraft){
-    const {id,step}=kitchenDraft,recipe=MEAL_RECIPES[id],labels=['재료 손질하기','재료를 넣고 조리하기','완성 요리 담기'];
-    return `${note}<div class="kitchen-prep"><div class="kitchen-emoji">${recipe.icon}</div><h4>${recipe.name}</h4><p>${recipe.method}</p><ol class="kitchen-steps">${['재료 손질','조리하기','접시에 담기'].map((name,i)=>`<li class="${i<=step?'on':''}">${name}</li>`).join('')}</ol><p>${Object.entries(recipe.ingredients).map(([type,n])=>`${CROPS[type].name} ${n}개`).join(' · ')}</p><p class="farm-profile-note">재료는 요리를 완성할 때 사용해요. 도중에 닫아도 재료는 그대로예요.</p><button class="small" data-cook="${id}" data-cook-step="${step+1}">${labels[step]}</button><button class="small alt" data-cook-cancel="1">다른 요리 고르기</button></div>`;
+    const {id}=kitchenDraft,recipe=MEAL_RECIPES[id];
+    return `${note}<div class="kitchen-prep"><div class="kitchen-emoji">${recipe.icon}</div><h4>${recipe.name}</h4><p>조리대에서 재료를 직접 썰고 옮기며 요리해요.</p><button class="small" data-cook="${id}">조리대로 돌아가기</button><button class="small alt" data-cook-cancel="1">다른 요리 고르기</button></div>`;
   }
   const dishes=Object.keys(MEAL_RECIPES).filter(id=>inventory.dishes[id]>0);
-  return `${note}<p class="farm-profile-note">바구니에 담은 수확물로 요리해요. 재료를 손질하고 조리해 접시에 담아 보세요.</p><div class="sec">오늘 만들 요리</div>`+Object.entries(MEAL_RECIPES).map(([id,recipe])=>`<div class="row"><span class="kitchen-emoji small-food">${recipe.icon}</span><div class="info"><b>${recipe.name}</b><span>${Object.entries(recipe.ingredients).map(([type,n])=>`${CROPS[type].name} ${S.basket[type]||0}/${n}`).join(' · ')}</span></div><div class="acts"><button class="small" data-cook="${id}" data-cook-step="0" ${canCook(id)?'':'disabled'}>${recipe.name} 만들기</button></div></div>`).join('')+`<div class="sec">완성 요리 보관함</div>`+(dishes.length?dishes.map(id=>`<div class="row"><span class="kitchen-emoji small-food">${MEAL_RECIPES[id].icon}</span><div class="info"><b>${MEAL_RECIPES[id].name} ×${inventory.dishes[id]}</b><span>지금까지 ${inventory.cooked[id]||0}개 만들었어요</span></div><button class="small alt" data-taste="${id}">${MEAL_RECIPES[id].name} 맛보기</button></div>`).join(''):'<p class="empty-note">완성한 요리가 여기에 보관돼요.</p>');
+  return `${note}<p class="farm-profile-note">바구니에 담은 수확물로 요리해요. 요리를 고르면 조리대에서 직접 재료를 손질하고, 옮기고, 저어 담아요.</p><div class="sec">오늘 만들 요리</div>`+Object.entries(MEAL_RECIPES).map(([id,recipe])=>`<div class="row"><span class="kitchen-emoji small-food">${recipe.icon}</span><div class="info"><b>${recipe.name}</b><span>${Object.entries(recipe.ingredients).map(([type,n])=>`${CROPS[type].name} ${S.basket[type]||0}/${n}`).join(' · ')}</span></div><div class="acts"><button class="small" data-cook="${id}" ${canCook(id)?'':'disabled'}>${recipe.name} 만들기</button></div></div>`).join('')+`<div class="sec">완성 요리 보관함</div>`+(dishes.length?dishes.map(id=>`<div class="row"><span class="kitchen-emoji small-food">${MEAL_RECIPES[id].icon}</span><div class="info"><b>${MEAL_RECIPES[id].name} ×${inventory.dishes[id]}</b><span>지금까지 ${inventory.cooked[id]||0}개 만들었어요</span></div><button class="small alt" data-taste="${id}">${MEAL_RECIPES[id].name} 맛보기</button></div>`).join(''):'<p class="empty-note">완성한 요리가 여기에 보관돼요.</p>');
 }
 /* FARM_KITCHEN_END */
 function legacyFarm(){
@@ -2024,13 +2078,13 @@ function openSheet(kind){
   renderSheet(); $('sheetBody').scrollTop=0;
   ($('sheetClose').disabled?$('farmPlayerInput'):$('sheetClose'))?.focus({preventScroll:true});
 }
-function closeSheet(force=false){
+function closeSheet(force=false,keepCooking=false){
   if(!sheetOpen||(sheetOpen==='profiles'&&force!==true&&(!profile||profileBusy))) return;
   if(sheetOpen==='titleReward'){
     rewardTitles=[];
     if(force!==true) return openSheet('basket');
   }
-  if(sheetOpen==='kitchen')cancelCooking();
+  if(sheetOpen==='kitchen'&&!keepCooking)cancelCooking();
   sheetOpen=null; sheet.inert=true; sheet.classList.remove('show'); syncOverlay();
   sheetAnchor?.focus({preventScroll:true}); sheetAnchor=null;
 }
@@ -2426,7 +2480,13 @@ $('sheetBody').addEventListener('click',e=>{
     }else if(b.id==='rewardContinue') closeSheet();
     return;
   }
-  if(d.cook){cookingStep(d.cook,Number(d.cookStep));return;}
+  if(d.cook){
+    if(cookingStep(d.cook,0)&&window.FarmView?.startCooking){
+      closeSheet(false,true);
+      if(!window.FarmView.startCooking(d.cook))openSheet('kitchen');
+    }
+    return;
+  }
   if(d.cookCancel){cancelCooking();kitchenNotice='';renderSheet();return;}
   if(d.taste){tasteMeal(d.taste);return;}
   if(d.sell1||d.sellall) sellCrops([d.sell1||d.sellall],d.sell1?1:Infinity,b);
