@@ -7,7 +7,7 @@ const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const vendor=read('./three-farm.js'),math=read('./view-math.js'),view=read('./farm-3d.js');
 new vm.Script(view);new vm.Script(math);
 function harness(width,height,rows=2,greenhouse=false,reducedMotion=true){
-  const ids=new Map(),callbacks=new Map(),queue=[],waterCalls=[];let clock=0;
+  const ids=new Map(),callbacks=new Map(),queue=[],waterCalls=[],actionCalls=[];let clock=0;
   class Element{
     constructor(id=''){this.id=id;this.children=[];this.style={};this.dataset={};this.hidden=false;this.listeners=new Map();this.attrs=new Map();const values=new Set();this.classList={toggle:(s,on)=>{if(on??!values.has(s))values.add(s);else values.delete(s);},contains:s=>values.has(s),add:s=>values.add(s),remove:s=>values.delete(s)};if(id)ids.set(id,this);}
     setAttribute(k,v){this.attrs.set(k,String(v));}
@@ -23,15 +23,22 @@ function harness(width,height,rows=2,greenhouse=false,reducedMotion=true){
   const slots=Array.from({length:10},()=>new Element()),body=new Element();
   const document={body,hidden:false,activeElement:null,getElementById:id=>ids.get(id),createElement:()=>new Element(),querySelectorAll:s=>s==='.decor-row .slot'?slots:[...plots.children,...slots]};
   const plot=()=>({crop:null,stage:0,wet:false,watered:false,issue:null});
-  const S={day:1,field:greenhouse?'greenhouse':'outdoor',weather:'sunny',rows,smart:false,decor:Array(10).fill(null),plots:Array.from({length:12},plot),greenhousePlots:Array.from({length:6},plot)};
+  const S={seeds:{strawberry:0},basket:{},day:1,field:greenhouse?'greenhouse':'outdoor',weather:'sunny',rows,smart:false,decor:Array(10).fill(null),plots:Array.from({length:12},plot),greenhousePlots:Array.from({length:6},plot)};
   const crops=['lettuce','carrot','tomato','strawberry','sunflower','paprika'];
   const storage=new Map();
-  const context=vm.createContext({console,document,innerWidth:width,innerHeight:height,devicePixelRatio:1,performance:{now:()=>clock},location:{search:''},URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:reducedMotion}),S,CROPS:Object.fromEntries(crops.map(k=>[k,{stages:4}])),careMode:false,popAnchor:null,sheetOpen:false,rand:seed=>()=>((seed=seed*16807%2147483647)-1)/2147483646,fieldRows:()=>S.field==='greenhouse'?2:S.rows,fieldPlots:()=>S.field==='greenhouse'?S.greenhousePlots:S.plots,plotCount:()=>(S.field==='greenhouse'?2:S.rows)*3,requestAnimationFrame:fn=>(queue.push(fn),queue.length),addEventListener:(k,f)=>callbacks.set(k,f),layout(){},renderAll(){},renderPlot(){},renderDecor(){},applyWeather(){},renderCarePlot(){},positionPopover(){},water(index){waterCalls.push(index);Object.assign((S.field==='greenhouse'?S.greenhousePlots:S.plots)[index],{wet:true,watered:true});context.renderPlot(index);},plant(){},harvest(){},clearIssue(){}});
+  const context=vm.createContext({console,document,innerWidth:width,innerHeight:height,devicePixelRatio:1,performance:{now:()=>clock},location:{search:''},URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:reducedMotion}),S,CROPS:Object.fromEntries(crops.map(k=>[k,{stages:4}])),careMode:false,popAnchor:null,sheetOpen:false,rand:seed=>()=>((seed=seed*16807%2147483647)-1)/2147483646,fieldRows:()=>S.field==='greenhouse'?2:S.rows,fieldPlots:()=>S.field==='greenhouse'?S.greenhousePlots:S.plots,plotCount:()=>(S.field==='greenhouse'?2:S.rows)*3,requestAnimationFrame:fn=>(queue.push(fn),queue.length),addEventListener:(k,f)=>callbacks.set(k,f),layout(){},renderAll(){},renderPlot(){},renderDecor(){},applyWeather(){},renderCarePlot(){},positionPopover(){},water(index){waterCalls.push(index);Object.assign((S.field==='greenhouse'?S.greenhousePlots:S.plots)[index],{wet:true,watered:true});context.renderPlot(index);},plant(index,type){
+      const p=(S.field==='greenhouse'?S.greenhousePlots:S.plots)[index];if(p.crop||type==='strawberry'&&!S.seeds.strawberry)return;
+      actionCalls.push(['plant',index]);Object.assign(p,{crop:type,stage:0,watered:false});context.renderPlot(index);
+    },harvest(index){
+      const p=(S.field==='greenhouse'?S.greenhousePlots:S.plots)[index];if(!p.crop||p.stage<4)return;
+      actionCalls.push(['harvest',index]);S.basket[p.crop]=(S.basket[p.crop]||0)+(p.crop==='tomato'?3:1);
+      if(p.crop==='tomato')p.stage=3;else Object.assign(p,{crop:null,stage:0});context.renderPlot(index);
+    },clearIssue(){}});
   context.window=context;
   vm.runInContext(vendor,context);vm.runInContext(math,context);vm.runInContext(view,context);
   const flush=(time=clock)=>{clock=time;for(const fn of queue.splice(0))fn(time);};
   flush();
-  return {context,S,plots,body,flush,storage,view:context.FarmView,ids,waterCalls};
+  return {context,S,plots,body,flush,storage,view:context.FarmView,ids,waterCalls,actionCalls,callbacks};
 }
 for(const [w,h,rows,inside] of [[390,844,2,false],[360,740,4,false],[1365,768,3,false],[844,390,2,false],[390,844,4,true]]){
   const test=harness(w,h,rows,inside),before=JSON.stringify(test.S);
@@ -86,6 +93,44 @@ assert.equal(motion.S.plots[0].watered,true,'canceling an animation preserves th
 motion.view.setMode(true);motion.S.plots[1].watered=false;motion.context.water(1);motion.S.day++;motion.context.renderAll();motion.flush(32200);
 assert.equal(motion.view.getDiagnostics().farmer.queued,0,'next day does not replay yesterday’s visual jobs');
 console.log('PASS: farmer walks around beds, pours from held can, handles queued watering, and preserves actions on view/day changes');
+
+// Mixed actions on the same plot retain their before-images until the hands act.
+const work=harness(1365,768,2,false,false);
+Object.assign(work.S.plots[1],{crop:'carrot',stage:4});work.context.renderAll();work.flush();
+work.context.plant(0,'lettuce');work.context.water(0);work.context.harvest(1);work.context.plant(1,'tomato');work.context.water(1);
+const count=work.view.getDiagnostics().farmer.queued;work.context.plant(4,'strawberry');
+assert.equal(work.view.getDiagnostics().farmer.queued,count,'a rejected seed purchase must not enqueue a visual job');
+assert.equal(work.view.getDiagnostics().farmer.visualPlots[0].crop,null,'seed remains invisible until sowing');
+assert.equal(work.view.getDiagnostics().farmer.visualPlots[1].crop,'carrot','ripe crop stays until it is picked');
+const saved=JSON.stringify(work.S),seen=new Set();
+for(let time=100;time<=26000;time+=100){
+  work.flush(time);const actor=work.view.getDiagnostics().farmer;seen.add(actor.phase);
+  if(actor.seedsVisible){seen.add('seeds');assert.equal(actor.phase,'sow');}
+  if(actor.carrying){seen.add('carrying');assert(['pick','basket'].includes(actor.phase));}
+}
+assert(seen.has('sow')&&seen.has('pick')&&seen.has('basket')&&seen.has('seeds')&&seen.has('carrying'));
+assert.equal(JSON.stringify(work.S),saved,'animations do not repeat saved actions or inventory rewards');
+assert.deepEqual(work.actionCalls,[['plant',0],['harvest',1],['plant',1]]);
+assert.equal(work.S.basket.carrot,1);assert.equal(work.view.getDiagnostics().farmer.pending.length,0);
+// A regrowing crop is picked once and its live model resumes at its saved stage.
+Object.assign(work.S.plots[2],{crop:'tomato',stage:4});work.context.harvest(2);
+for(let time=26100;time<=35000;time+=100)work.flush(time);
+assert.equal(work.S.basket.tomato,3);assert.equal(work.view.getDiagnostics().farmer.visualPlots[2].stage,3);
+// Real key handlers move the farmer while keeping farm/inventory state untouched.
+const event=key=>({key,target:{closest:()=>null},preventDefault(){}}),beforeWalk=JSON.stringify(work.S),start=work.view.getDiagnostics().farmer;
+work.callbacks.get('keydown')(event('ArrowLeft'));
+for(let time=35100;time<=36500;time+=100)work.flush(time);
+work.callbacks.get('keyup')(event('ArrowLeft'));
+const walked=work.view.getDiagnostics().farmer;assert(Math.hypot(walked.x-start.x,walked.z-start.z)>1);
+assert.equal(JSON.stringify(work.S),beforeWalk);assert(walked.houseScale>1.1);
+work.view.changeCamera('in');work.flush(36600);assert.equal(work.view.getDiagnostics().farmer.x,walked.x,'camera controls must not reset the free-walk position');
+work.context.plant(5,'lettuce');const canceledSave=JSON.stringify(work.S);work.callbacks.get('keydown')(event('ArrowDown'));work.flush(36700);work.callbacks.get('keyup')(event('ArrowDown'));
+assert.equal(work.view.getDiagnostics().farmer.pending.length,0);assert.equal(JSON.stringify(work.S),canceledSave,'taking movement control only cancels unfinished visuals');
+const navigationBounds={left:-4,right:4,back:-4,front:4},wall=[{left:-.7,right:.7,back:-2,front:2}];
+const route=M.walkPath({x:-3,z:0},{x:3,z:0},wall,navigationBounds);assert(route.length>2);
+for(let i=1;i<route.length;i++)for(let part=0;part<=20;part++)assert(M.walkable(route[i-1].x+(route[i].x-route[i-1].x)*part/20,route[i-1].z+(route[i].z-route[i-1].z)*part/20,wall,navigationBounds),'tap-to-walk route clears obstacle corners');
+console.log('PASS: sowing, picking into basket, mixed job order, regrowth rewards, free movement, camera position and obstacle routes');
+
 assert.equal(M.polygonBounds([{x:NaN,y:0},{x:1,y:1},{x:2,y:0}]),null);
 assert.equal(M.polygonBounds([{x:0,y:0},{x:0,y:0},{x:0,y:0}]),null);
 // Crossing triangles must resolve by pixel depth, independently of draw order.

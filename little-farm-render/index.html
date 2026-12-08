@@ -1648,7 +1648,9 @@ function plant(i,type){
   const watered=automaticWater();
   Object.assign(p,emptyPlot(),{crop:type,watered,wet:watered||p.wet});
   S.lastSeed=type; S.flags.planted=true;
-  saveNow(); renderPlot(i,true); renderHUD(); renderHint(); Snd.plant();
+  saveNow(); renderPlot(i,true); renderHUD(); renderHint();
+  if(document.body.classList.contains('farm-3d'))return;
+  Snd.plant();
   const [x,y]=centerOf(el,.55); particles(x,y,'crumb',6,24,30); floatText(x,y-20,`${c.name} 심었어요`);
 }
 function water(i,el){
@@ -1687,10 +1689,11 @@ function harvestBurst(el,x,y){
 }
 function harvest(i,el){
   const p=fieldPlots()[i], type=p.crop, c=CROPS[type];
+  const in3D=document.body.classList.contains('farm-3d');
   const basket=$('basketBtn'), [x,y]=centerOf(el,.5);
   const svg=el.querySelector('.crop'), icon=itemIcon(type);
-  const ghost=!c.regrow&&type!=='carrot'?svg.cloneNode(true):null;
-  const fruitPositions=c.regrow
+  const ghost=!in3D&&!c.regrow&&type!=='carrot'?svg.cloneNode(true):null;
+  const fruitPositions=!in3D&&c.regrow
     ? (type==='strawberry'?[[27,136],[73,135]]:TOMS).map(([px,py])=>new DOMPoint(px,py).matrixTransform(svg.querySelector('.sway').getScreenCTM()))
     : [];
   const stored=S.basket[type]||0;
@@ -1705,7 +1708,9 @@ function harvest(i,el){
   Object.assign(p,emptyPlot(),c.regrow
     ? {crop:type,stage:c.regrow,wet:wet||watered,watered,protectedUntil,saleQueued:true}
     : {wet});
-  saveNow(); renderPlot(i); renderHUD(); renderHint(); Snd.pop(type);
+  saveNow(); renderPlot(i); renderHUD(); renderHint();
+  if(in3D){if(firstHarvest)toast(`📖 도감에 ${c.name}이(가) 열렸어요`);return;}
+  Snd.pop(type);
   harvestBurst(el,x,y-el.offsetHeight*.08);
   floatText(x,y-28,`+${c.yield} ${c.name}`);
   if(firstHarvest) toast(`📖 도감에 ${c.name}이(가) 열렸어요`);
