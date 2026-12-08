@@ -177,6 +177,24 @@ for(const [width,height] of [[390,844],[360,740],[1365,768],[844,390]]){
 }
 console.log('PASS: 3D cooking camera and actual pointer projection on phone, desktop and landscape; leaving safely cancels the worktop');
 
+const detail=harness(1365,768);detail.view.enterHome();detail.flush();detail.view.startCooking('lettuceSalad');detail.flush(100);
+const detailSurface=detail.ids.get('app').children.find(el=>el.id==='cookingSurface'),detailInfo=()=>detail.view.getDiagnostics().cooking;
+const detailSend=(type,p)=>{for(const fn of detailSurface.listeners.get(type)||[])fn({pointerId:1,button:0,clientX:p.x,clientY:p.y,preventDefault(){},stopPropagation(){}});};
+const detailStroke=(a,b)=>{detailSend('pointerdown',a);detailSend('pointermove',b);detailSend('pointerup',b);};
+const dp=detailInfo().points;
+for(let i=0;i<4;i++)detailStroke(dp[4],dp[5]);
+detailStroke({x:(dp[0].x+dp[1].x)/2,y:(dp[0].y+dp[1].y)/2},dp[2]);detail.flush(200);
+assert.equal(detailInfo().visual.cookware,'bowl');assert.equal(detailInfo().visual.heating,false,'cold food has no burner or steam');
+const circleKeys=['ArrowRight','ArrowRight',' ','ArrowDown','ArrowDown',...Array(4).fill('ArrowLeft'),...Array(4).fill('ArrowUp'),...Array(4).fill('ArrowRight'),...Array(4).fill('ArrowDown'),...Array(4).fill('ArrowLeft'),...Array(4).fill('ArrowUp'),...Array(4).fill('ArrowRight'),...Array(4).fill('ArrowDown')];
+for(const key of circleKeys)for(const fn of detailSurface.listeners.get('keydown')||[])fn({key,repeat:false,preventDefault(){},stopPropagation(){}});
+assert.equal(detailInfo().phase,'plate');assert.equal(detailInfo().visual.potPieces,12);
+detailSend('pointerdown',dp[2]);detailSend('pointermove',dp[3]);
+assert.equal(detailInfo().visual.carrying,true,'the held utensil visibly carries the food');assert.equal(detailInfo().visual.potPieces,8,'one portion leaves the source bowl while held');
+detailSend('pointerup',dp[3]);assert.equal(detailInfo().visual.carrying,false);assert.equal(detailInfo().visual.platePieces,4);
+for(let i=0;i<2;i++)detailStroke(dp[2],dp[3]);
+assert.equal(detailInfo().phase,'done');assert.equal(detailInfo().visual.potPieces,0,'the original bowl is empty after all transfers');assert.equal(detailInfo().visual.platePieces,12);
+console.log('PASS: cold bowl, no heat, visible food in utensils and matched source/serving portions through the complete 3D loop');
+
 
 assert.equal(M.polygonBounds([{x:NaN,y:0},{x:1,y:1},{x:2,y:0}]),null);
 assert.equal(M.polygonBounds([{x:0,y:0},{x:0,y:0},{x:0,y:0}]),null);

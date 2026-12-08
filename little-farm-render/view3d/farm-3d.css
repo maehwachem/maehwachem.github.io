@@ -39,6 +39,13 @@ body.farm-cooking #hud,body.farm-cooking #farmTools,body.farm-cooking #homeActio
 #cookingHud h2{font-size:19px;margin:0 95px 6px;text-wrap:balance}#cookingHud p{font-size:14px;line-height:1.7;margin:0 0 9px;text-wrap:balance;font-weight:650}
 #cookingExit{position:absolute;right:10px;top:10px;padding:8px 9px;border-radius:11px;background:#eee2cb;color:#75614b;font-size:11px;font-weight:700}
 #cookingProgress{height:7px;border-radius:10px;background:linear-gradient(to right,#9fae6b var(--cooking-progress,0%),#e5dcc8 var(--cooking-progress,0%));margin:0 10px}
+#cookingHud #cookingDetails{font-size:11px;letter-spacing:.03em;color:#998368;font-weight:500;margin:0 0 9px}
+#cookingSteps{list-style:none;display:flex;gap:5px;justify-content:center;padding:0;margin:0 0 10px}
+#cookingSteps li{font-size:11px;padding:5px 13px;border-radius:12px;background:#ede5d3;color:#a19379;white-space:nowrap}
+#cookingSteps li.active{background:#e9c691;color:#6f522e;font-weight:750}#cookingSteps li.done{background:#dbe5c3;color:#6d8150}
+#cookingHud .cooking-feedback{color:#ae6847}.cooking-label.active{border-color:#c7a267;background:#fff4d6;box-shadow:0 0 0 3px #e9c88933}
+@media(max-width:649px){#cookingSteps li{padding:5px 9px;font-size:10px}#cookingHud #cookingDetails{margin-bottom:7px;font-size:10px}}
+@media(max-height:500px){#cookingHud #cookingDetails{display:none}#cookingSteps{margin-bottom:5px}#cookingSteps li{padding:3px 11px;font-size:10px}}
 .cooking-label{position:fixed;z-index:44;transform:translate(-50%,-50%);background:#fff8eae8;color:#735b3b;font-size:12px;border:1px solid #e0caa0;border-radius:12px;padding:5px 10px;pointer-events:none;white-space:nowrap}
 @media(max-width:649px){#cookingHud{padding:13px 12px}#cookingHud h2{font-size:17px;margin:0 86px 6px 0;text-align:left}#cookingHud p{font-size:13px}.cooking-label{font-size:11px;padding:4px 8px}}
 @media(max-height:500px){#cookingHud{padding:8px 14px;top:6px}#cookingHud h2{font-size:16px;margin-bottom:2px}#cookingHud p{font-size:12px;line-height:1.4;margin-bottom:6px}}
