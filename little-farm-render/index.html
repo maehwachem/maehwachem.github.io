@@ -608,12 +608,13 @@ function createKitchenWork(id,advance){
     return Math.max(0,to-from)*Math.hypot(b.x-a.x,b.z-a.z);
   };
   const near=(p,c,r=.72)=>p&&Math.hypot(p.x-c.x,p.z-c.z)<=r;
-  const work={id,raw,phase:'cut',cuts:0,cutAngle:0,angle:0,portions:0,grab:null,cursor:{x:-1.15,z:-.75},pot,plate};
+  const work={id,raw,fillMode:id==='stuffedPepper',fills:0,phase:'cut',cuts:0,cutAngle:0,cutMarks:[],angle:0,portions:0,feedback:'',grab:null,cursor:{x:-1.15,z:-.75},pot,plate};
   const next=step=>{if(!advance(step)){work.phase='cancelled';work.grab=null;return false;}return true;};
   work.down=p=>{
     if(!p||work.grab||['done','cancelled'].includes(work.phase))return false;
-    const valid=work.phase==='cut'||work.phase==='load'?onBoard(p):near(p,pot);
-    if(!valid)return false;
+    const valid=work.phase==='cut'||work.phase==='load'||work.phase==='mix'&&work.fillMode?onBoard(p):near(p,pot);
+    if(!valid){work.feedback=work.phase==='plate'?'먼저 그릇 안의 음식을 잡아 주세요.':'재료나 도구를 잡고 움직여 보세요.';return false;}
+    work.feedback='';
     work.cursor={...p};work.grab={phase:work.phase,start:{...p},last:{...p},angle:null,cut:false,travel:0,span:0};return true;
   };
   work.move=p=>{
@@ -623,10 +624,10 @@ function createKitchenWork(id,advance){
       if(Math.hypot(dx,dz)>.015)work.cutAngle=Math.atan2(dx,dz);
       grab.travel+=boardTravel(grab.last,p);grab.span=Math.max(grab.span,Math.hypot(p.x-grab.start.x,p.z-grab.start.z));
       if(!grab.cut&&grab.travel>=.28&&grab.span>=.28){
-        grab.cut=true;work.cuts++;
+        grab.cut=true;work.cuts++;work.cutMarks.push({x:p.x,z:p.z,angle:work.cutAngle});
         if(work.cuts>=4&&next(1)){work.phase='load';work.grab=null;}
       }
-    }else if(work.phase==='mix'){
+    }else if(work.phase==='mix'&&!work.fillMode){
       const radius=Math.hypot(p.x-pot.x,p.z-pot.z);
       if(radius<.25||radius>.95){grab.angle=null;return true;}
       const a=Math.atan2(p.z-pot.z,p.x-pot.x);
@@ -644,14 +645,19 @@ function createKitchenWork(id,advance){
     const grab=work.grab;if(!grab)return false;
     work.move(p);work.grab=null;
     if(work.phase!==grab.phase)return true;
-    if(work.phase==='cut')return grab.cut;
+    if(work.phase==='cut'){if(!grab.cut)work.feedback='재료 위를 조금 더 길게 그어 주세요.';return grab.cut;}
     if(work.phase==='load'&&near(grab.last,pot)){
       work.phase='mix';work.angle=0;return true;
+    }else if(work.phase==='mix'&&work.fillMode&&near(grab.last,pot)){
+      work.fills++;
+      if(work.fills>=3&&next(2))work.phase='plate';
+      return true;
     }else if(work.phase==='plate'&&near(grab.last,plate,.65)){
       work.portions++;
       if(work.portions>=3&&next(3))work.phase='done';
       return true;
     }
+    work.feedback=work.phase==='load'||work.phase==='mix'&&work.fillMode?'오른쪽 그릇 안에 놓아 주세요.':work.phase==='plate'?'앞쪽 빈 그릇 안에 놓아 주세요.':'';
     return false;
   };
   work.release=()=>{work.grab=null;};
@@ -1321,6 +1327,14 @@ const Snd = (()=>{
     });
   }
   function plant(){ if(!S.sound.sfx || !ensure()) return; const t=ctx.currentTime; const src=noise(), lp=ctx.createBiquadFilter(), g=ctx.createGain(); lp.type='lowpass'; lp.frequency.value=500; g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+.18); src.connect(lp).connect(g).connect(ctx.destination); src.start(t); src.stop(t+.2); }
+  function kitchen(kind){
+    if(!S.sound.sfx||!ensure())return;
+    const t=ctx.currentTime;
+    if(kind==='done'){[523,659,784].forEach((f,i)=>blip(t+i*.09,f,.045));return;}
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=kind==='cut'?'triangle':'sine';
+    o.frequency.setValueAtTime(kind==='cut'?170:530,t);o.frequency.exponentialRampToValueAtTime(kind==='cut'?65:330,t+.07);
+    g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.1);
+  }
   function updateRain(){
     const want = S.sound.rain && S.weather==='rain';
     if(want){ if(!ensure()) return; if(rainNode) return;
@@ -1330,7 +1344,7 @@ const Snd = (()=>{
       const drip=()=>{ if(!rainNode) return; blip(ctx.currentTime, 1400+Math.random()*1600, .015+Math.random()*.02); dripTimer=setTimeout(drip, 40+Math.random()*160); }; drip();
     } else if(rainNode){ const n=rainNode, g=rainGain; rainNode=null; clearTimeout(dripTimer); try{ g.gain.linearRampToValueAtTime(0,ctx.currentTime+.8); n.stop(ctx.currentTime+.9); }catch(e){} }
   }
-  return {water,pop,coin,plant,updateRain,ensure};
+  return {water,pop,coin,plant,kitchen,updateRain,ensure};
 })();
 
 /* =========================================================

@@ -90,3 +90,18 @@ for(const id of ['lettuceSalad','tomatoSoup','carrotSoup','gardenStew','strawber
   gesture('cancelCooking()');
 }
 console.log('PASS: short lettuce cuts in every direction, immediate feedback, one cut per stroke, jitter rejection and six-recipe cancellation');
+
+begin('stuffedPepper');
+for(let i=0;i<4;i++)stroke({x:-1.4,z:-.85},{x:-1,z:-.65});
+assert.equal(gesture('work.cutMarks.length'),4,'cut locations are retained for local ingredient splitting');
+stroke({x:-1.15,z:-.75},{x:1.05,z:-.65});
+assert.equal(gesture('work.fillMode'),true);
+const beforeFill=gesture('JSON.stringify(S.basket)');
+stroke({x:-1.15,z:-.75},{x:0,z:1});
+assert.equal(gesture('work.fills'),0);assert.match(gesture('work.feedback'),/그릇/);
+for(let i=0;i<3;i++)stroke({x:-1.15,z:-.75},{x:1.05,z:-.65});
+assert.equal(gesture('work.phase'),'plate','pepper preparation requires three actual filling transfers');
+assert.equal(gesture('JSON.stringify(S.basket)'),beforeFill,'filling alone never consumes inventory');
+for(let i=0;i<3;i++)stroke({x:1.05,z:-.65},{x:1.05,z:1.05});
+assert.equal(gesture('work.phase'),'done');assert.equal(gesture('S.kitchen.dishes.stuffedPepper'),1);
+console.log('PASS: pepper-specific filling, wrong-target feedback, recorded cut locations and unchanged ingredient accounting');
