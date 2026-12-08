@@ -26,6 +26,12 @@ body.farm-3d .pill,body.farm-3d .toolchip,body.farm-3d #hint{background:rgba(255
 body.farm-3d .btn{box-shadow:0 4px 14px #253b2930}
 body.farm-3d #fieldLabel{text-shadow:0 1px 4px #fff9e8,0 0 12px #fff9e8}
 #viewModeBtn{min-width:74px}
+body.farm-inside #farm,body.farm-inside #hint,body.farm-inside #bar,body.farm-inside #growthBtn,body.farm-inside #careBtn,body.farm-inside #careActionsBtn,body.farm-inside #fieldSwitch,body.farm-inside #rain,body.farm-inside #weatherTint{display:none!important}
+#homeActions{position:fixed;z-index:22;top:145px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff8eaf2;border:1px solid #ddcfb4;border-radius:16px;box-shadow:0 3px 14px #553d2922}
+#homeActions span{font-size:12px;font-weight:700;color:#75634c}#homeActions button{border-radius:12px;padding:10px 14px;background:#e6c58a;color:#4c4936;font-weight:700;white-space:nowrap}
+#walkMap{position:fixed;z-index:27;top:155px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:18px;background:#fff9edf7;border:1px solid #d7d2b2;border-radius:20px;box-shadow:0 8px 28px #33472d33;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#walkMap strong,#walkMap p{grid-column:1/-1;margin:0;color:#526b3e}#walkMap p{font-size:12px;line-height:1.6}#walkMap button{padding:11px 8px;border-radius:12px;background:#e6edd3;color:#476137;font-weight:700}#walkMap button:last-child{grid-column:1/-1;background:#efe5cf}
+.kitchen-emoji{font-size:42px;line-height:1.3}.kitchen-emoji.small-food{font-size:30px;min-width:39px;text-align:center}.kitchen-prep{text-align:center;padding:12px}.kitchen-prep h4{font-size:20px;margin:7px}.kitchen-prep p{line-height:1.7}.kitchen-prep button{margin:5px}.kitchen-notice{padding:12px;border-radius:14px;background:#e9f0d5;color:#4d6739;line-height:1.7}.kitchen-steps{display:flex;justify-content:center;gap:5px;list-style-position:inside;padding:0;font-size:12px}.kitchen-steps li{padding:7px;border-radius:10px;background:#ece7d8;color:#8c846d}.kitchen-steps li.on{background:#dce9c7;color:#4c6839}
 body.farm-3d #fx .can,body.farm-3d #fx .drop,body.farm-3d #fx .ripple{display:none}
 #farmerStatus{position:fixed;left:50%;bottom:83px;transform:translateX(-50%);z-index:22;padding:8px 14px;border:1px solid #d8e4c0;border-radius:18px;background:#fff9eef2;color:#45613b;font-size:12px;font-weight:700;box-shadow:0 3px 12px #30472424;pointer-events:none;white-space:nowrap}
 #farmerMove{position:fixed;left:16px;bottom:94px;z-index:21;padding:7px;border-radius:16px;background:#fff9eef2;border:1px solid #fff9eeb3;box-shadow:0 3px 15px #30472424;touch-action:none}
@@ -53,5 +59,6 @@ body.farm-3d #dayPill,body.farm-3d #coinPill{font-variant-numeric:tabular-nums}
  #cameraControls>span{font-size:10px;padding:0 4px}
  #cameraControls button{width:34px;height:34px;font-size:20px}
  #farmerMove{left:8px;padding:5px}#farmerMove>span{max-width:102px;line-height:1.4}#farmerStatus{max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:11px}
+ #homeActions{top:155px;gap:4px;max-width:calc(100vw - 20px)}#homeActions span{display:none}#homeActions button{font-size:12px;padding:9px 12px}#walkMap{top:155px;max-height:calc(100dvh - 250px);overflow:auto}
 }
 @media(max-height:500px) and (orientation:landscape){#cameraControls{right:10px}#cameraControls>span{display:none}#cameraControls button{width:31px;height:31px}}

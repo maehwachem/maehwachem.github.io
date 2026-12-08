@@ -21,7 +21,7 @@
       ctx.setTransform(this.ratio,0,0,this.ratio,0,0);ctx.globalAlpha=1;
       ctx.fillStyle='#'+scene.background.getHexString();ctx.fillRect(0,0,W,H);
       const earth=ctx.createLinearGradient(0,0,0,H);earth.addColorStop(0,'#b1b994');earth.addColorStop(1,'#94a36c');
-      ctx.fillStyle=earth;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=scene.userData.indoor?'#e7ddca':earth;ctx.fillRect(0,0,W,H);
       scene.updateMatrixWorld(true);camera.updateMatrixWorld();
       const faces=[],project=v=>v.project(camera);
       const walk=obj=>{
@@ -93,7 +93,7 @@
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   app.prepend(renderer.domElement);
-  let active=false,viewYaw=.32,viewTilt=.63,viewZoom=1,hovered=-1;
+  let active=false,viewYaw=.32,viewTilt=.63,viewZoom=1,hovered=-1,inside=false,outdoorVisit=null,cookingHeat=0;
   let viewPreference='3d';
   try{viewPreference=new URLSearchParams(location.search).get('view')||localStorage.getItem('little-farm-view')||'3d';}catch{}
   const modeButton=document.getElementById('viewModeBtn');
@@ -105,6 +105,13 @@
   const moveControls=document.createElement('div');moveControls.id='farmerMove';moveControls.setAttribute('aria-label','농부 이동');
   moveControls.innerHTML='<span>방향키 · 빈 땅을 눌러 산책</span><div><button data-move="up" aria-label="농부 앞으로 이동">↑</button><button data-move="left" aria-label="농부 왼쪽 이동">←</button><button data-move="down" aria-label="농부 뒤로 이동">↓</button><button data-move="right" aria-label="농부 오른쪽 이동">→</button></div>';
   app.appendChild(moveControls);
+  const homeButton=document.createElement('button');homeButton.id='homeBtn';homeButton.className='toolchip';homeButton.textContent='🏡 집으로';
+  const mapButton=document.createElement('button');mapButton.id='walkMapBtn';mapButton.className='toolchip';mapButton.textContent='🧭 산책 지도';
+  document.getElementById('farmTools')?.appendChild(homeButton);document.getElementById('farmTools')?.appendChild(mapButton);
+  const homeActions=document.createElement('div');homeActions.id='homeActions';homeActions.hidden=true;
+  homeActions.innerHTML='<span>우리 집 · 부엌과 식탁</span><button id="openKitchenBtn">🍳 주방에서 요리하기</button>';app.appendChild(homeActions);
+  const walkMap=document.createElement('div');walkMap.id='walkMap';walkMap.hidden=true;walkMap.setAttribute('aria-label','산책 지도');
+  walkMap.innerHTML='<strong>어디로 산책할까요?</strong><p>방향키나 빈 땅 클릭으로도 자유롭게 걸어요.</p>'+[['farm','농장으로'],['home','우리 집으로'],['orchard','과수원으로'],['pond','연못 쉼터로'],['meadow','들꽃 들판으로'],['woods','숲길로']].map(([id,name])=>`<button data-walk-place="${id}">${name} 걷기</button>`).join('')+'<button data-walk-place="close">지도 닫기</button>';app.appendChild(walkMap);
   const scene=new T.Scene();scene.background=new T.Color('#b9def0');scene.fog=new T.Fog('#b9def0',32,85);
   const camera=new T.PerspectiveCamera(35,1,.1,140);
   const ambient=new T.HemisphereLight('#e8f3ff','#829050',2.15);scene.add(ambient);
@@ -152,7 +159,7 @@
   ground.receiveShadow=true;ground.castShadow=false;
   const rng=rand(3047);
   for(let i=0;i<13;i++){
-    const x=(i-6)*5.2,z=-18-rng()*12;
+    const x=(i-6)*5.2,z=-46-rng()*10;
     const m=blob(world,['#91a99a','#7e9f8b','#9bb09c'][i%3],x,.35,z,7+rng()*6,2+rng()*3,5+rng()*5,true);
     m.castShadow=false;
   }
@@ -202,7 +209,7 @@
   }
   const cottage=makeHouse();cottage.scale.setScalar(1.15);cottage.position.x=4.45;
   for(let i=0;i<19;i++){
-    const x=-12+i*1.28;if(x>2.1&&x<6.9)continue;
+    const x=-12+i*1.28;if((x>2.1&&x<6.9)||Math.abs(x+4.4)<1.5)continue;
     box(world,'#9c825a',x,.47,-7,.16,.95,.18);
     for(const y of [.27,.65])box(world,'#b09a70',x+.63,y,-7,1.2,.11,.1);
   }
@@ -280,6 +287,57 @@
     blob(g,'#e5e8e3',0,0,0,2.1,.57,.8,true);blob(g,'#edf0e9',-.6,.3,-.1,1,.64,.73,true);
     g.children.forEach(m=>{m.castShadow=false;});cloudGroups.push(g);
   }
+  // Paths and destinations extend well beyond the original vegetable patch.
+  const extraObstacles=[];
+  function pathTile(x,z,w=1.7,d=1.6){const stone=box(world,'#c8b993',x,.012,z,w,.028,d);stone.castShadow=false;return stone;}
+  for(let i=0;i<19;i++){pathTile(-4.5-i*.72,4+i*.55);pathTile(5.3+i*.62,-3.5-i*.75);}
+  for(let i=0;i<19;i++){pathTile(-4.4,-3-i*1.05);pathTile(2+i*.82,6+i*.75);}
+  for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+    const x=-24+col*3.1,z=-15+row*3.5,g=tree(x,z,.85+(row%2)*.12);
+    extraObstacles.push({left:x-.28,right:x+.28,back:z-.28,front:z+.28});
+    for(let k=0;k<4;k++)blob(g,k%2?'#d78a58':'#c46d4f',Math.sin(k*1.6)*.65,2.1+k*.16,Math.cos(k*1.6)*.65,.11,.12,.11);
+  }
+  for(let i=0;i<15;i++){
+    const x=13+(i%5)*3.5,z=-26+Math.floor(i/5)*4.1;tree(x,z,.8+(i%3)*.13);
+    extraObstacles.push({left:x-.25,right:x+.25,back:z-.25,front:z+.25});
+  }
+  const restingPond=group(world,-20,0,15);
+  cylinder(restingPond,'#99ada3',0,.015,0,4.1,4.2,.16,28);cylinder(restingPond,'#83bec5',0,.12,0,3.85,3.85,.04,28);
+  extraObstacles.push({left:-24.25,right:-15.75,back:10.75,front:19.25});
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2;blob(restingPond,'#acae98',Math.cos(a)*4,.14,Math.sin(a)*4,.28,.18,.23);}
+  for(let i=0;i<7;i++){const x=-1.8+i*.55,z=(i%3-1)*.85;cylinder(restingPond,'#739c5c',x,.17,z,.36,.36,.02,9);blob(restingPond,'#eedac5',x,.23,z,.1,.07,.1);}
+  for(let i=0;i<50;i++){
+    const x=12+rng()*14,z=10+rng()*15,g=group(world,x,0,z),h=.24+rng()*.24;
+    beam(g,'#74914e',[0,0,0],[0,h,0],.025);
+    for(let k=0;k<5;k++){const a=k/5*Math.PI*2;blob(g,borderColors[i%4],Math.cos(a)*.09,h,Math.sin(a)*.09,.085,.05,.08);}
+  }
+  for(const [x,z] of [[-17,-5],[-13,15],[18,-17],[18,18]]){
+    const g=group(world,x,0,z);for(const xx of [-.7,.7])box(g,'#78694e',xx,.22,0,.12,.44,.5);
+    box(g,'#b29666',0,.48,0,1.8,.12,.6);box(g,'#a98d60',0,.85,-.25,1.8,.6,.1);
+    extraObstacles.push({left:x-1,right:x+1,back:z-.4,front:z+.4});
+  }
+  // An open-front cutaway room keeps the farmer, stove and table visible.
+  const interior=new T.Group();interior.visible=false;scene.add(interior);
+  const interiorFloor=box(interior,'#b99772',0,-.11,0,8,.2,8);
+  for(let i=0;i<15;i++)box(interior,i%2?'#bf9f79':'#b69a77',0,.003,-3.7+i*.52,7.8,.014,.025);
+  box(interior,'#eadcc1',0,1.6,-3.8,8,3.2,.16);box(interior,'#e4d3b6',-3.9,1.6,0,.16,3.2,7.6);
+  box(interior,'#9abfc6',.5,1.9,-3.69,2.2,1.45,.04);
+  for(const x of [-.65,.5,1.65])box(interior,'#a58b62',x,1.9,-3.63,.07,1.55,.06);
+  for(const y of [1.15,1.9,2.65])box(interior,'#a58b62',.5,y,-3.62,2.4,.075,.06);
+  box(interior,'#d8c7a5',-1.8,.57,-3.15,3.7,1.14,1.08);box(interior,'#7f8d82',-1.8,1.17,-3.12,3.85,.12,1.2);
+  for(const x of [-3.1,-2,-.9]){box(interior,'#bea47a',x,.57,-2.59,.95,1,.04);box(interior,'#73694f',x,.72,-2.54,.25,.045,.045);}
+  const stove=group(interior,-2.7,0,-2.8);
+  box(stove,'#5a6763',0,1.27,0,1.15,.12,.78);for(const x of [-.3,.3])for(const z of [-.18,.18]){const ring=mesh(stove,new T.TorusGeometry(.15,.025,5,12),'#363f3c',x,1.35,z);ring.rotation.x=Math.PI/2;}
+  cylinder(stove,'#c98f5d',0,1.52,.04,.36,.3,.34,12);cylinder(stove,'#ad6549',0,1.7,.04,.32,.32,.025,12);
+  for(const x of [-.44,.44])box(stove,'#8d7357',x,1.54,.04,.19,.07,.13);
+  box(interior,'#d8dfd3',2.85,1.13,-3.12,1.25,2.26,1.08);box(interior,'#748878',2.32,1.3,-2.53,.05,.55,.05);
+  const table=group(interior,.9,0,.3);box(table,'#ac8055',0,.96,0,2.1,.17,1.4);
+  for(const x of [-.85,.85])for(const z of [-.5,.5])box(table,'#8e6f4b',x,.45,z,.14,.9,.14);
+  const mealPlate=group(table,0,1.08,0);cylinder(mealPlate,'#f4e8ca',0,0,0,.37,.28,.12,14);const mealFood=cylinder(mealPlate,'#c97e52',0,.075,0,.29,.29,.04,14);mealPlate.visible=false;
+  for(const [x,z] of [[.9,1.6],[.9,-1.1]]){const chair=group(interior,x,0,z);box(chair,'#9c7c55',0,.49,0,.7,.12,.7);box(chair,'#b69569',0,.92,z>0?.3:-.3,.7,.83,.1);}
+  box(interior,'#b6be8d',0,.025,2.5,2.8,.04,1.2);box(interior,'#a29272',0,.05,3.65,1.45,.07,.12);
+  const steam=Array.from({length:5},(_,i)=>{const puff=blob(interior,mat('#fbf3e3',{transparent:true,opacity:.45,depthWrite:false}),-2.7,2+i*.15,-2.76,.09,.12,.09,true);puff.visible=false;return puff;});
+  const spoon=group(arms[1],0,-.55,.16);beam(spoon,'#99734d',[0,0,0],[0,.08,.45],.035);blob(spoon,'#b99a6a',0,.08,.49,.07,.025,.1);spoon.visible=false;
   let lastSignature='',lastRows=0,bedCenters=[],slotCenters=[],cropNodes=[],bedNodes=[],selected=-1,actionAt=0,activityAt=0,actionKind='';
   const BED_X=2.8,BED_Z=2.5;
   function bedPosition(i,rows){return [(i%3-1)*BED_X,0,(Math.floor(i/3)-(rows-1)/2)*BED_Z];}
@@ -290,14 +348,14 @@
     farmerStatus.hidden=!text;
   }
   function restPose(){
-    farmer.position.y=0;farmerBody.rotation.x=0;legs.forEach(leg=>leg.rotation.x=0);arms.forEach((arm,i)=>{arm.rotation.x=0;arm.rotation.z=i?-.12:.12;});
+    farmer.position.y=0;farmerBody.rotation.x=0;legs.forEach(leg=>leg.rotation.x=0);arms.forEach((arm,i)=>{arm.rotation.x=0;arm.rotation.y=0;arm.rotation.z=i?-.12:.12;});
     wateringCan.position.set(.48,.65,.13);wateringCan.rotation.x=0;
   }
   function resetActions(){
     pendingActions.length=0;actionQueue.length=0;farmerJob=null;lastSignature='';restPose();setTools('water');pickedItem.visible=false;seedBits.forEach(seed=>seed.visible=false);setFarmerStatus();
     if(typeof waterDrops!=='undefined')waterDrops.forEach(drop=>drop.visible=false);
   }
-  function setTools(kind){wateringCan.visible=kind==='water';seedPacket.visible=kind==='plant';handBasket.visible=kind==='harvest';}
+  function setTools(kind){wateringCan.visible=!inside&&kind==='water';seedPacket.visible=!inside&&kind==='plant';handBasket.visible=!inside&&kind==='harvest';}
   const jobLabels={plant:'씨앗을 심는 중',water:'물 주는 중',harvest:'수확하는 중'};
   function queueAction(kind,index,before){
     stopManual();roaming=false;
@@ -311,13 +369,15 @@
     if(typeof Snd!=='undefined'){if(job.kind==='plant')Snd.plant();else if(job.kind==='water')Snd.water();else Snd.pop(job.before.crop);}
   }
   function navigation(){
+    if(inside)return {bounds:{left:-3.5,right:3.5,back:-3.4,front:3.45},obstacles:[{left:-3.8,right:.2,back:-3.7,front:-2.45},{left:2.15,right:3.6,back:-3.7,front:-2.5},{left:-.25,right:2.05,back:-.5,front:1.1},{left:.45,right:1.35,back:1.2,front:2.05}]};
     const depth=(fieldRows()-1)*BED_Z/2;
     const obstacles=bedCenters.map(c=>({left:c.x-1.06,right:c.x+1.06,back:c.z-.88,front:c.z+.88}));
     if(S.field!=='greenhouse'){
-      obstacles.push({left:2.3,right:6.6,back:-depth-6,front:-depth-2.4},{left:-9.5,right:-5.9,back:0,front:3.6});
+      obstacles.push({left:2.3,right:6.6,back:-depth-6,front:-depth-2.4},{left:-9.5,right:-5.9,back:0,front:3.6},...extraObstacles);
       for(const [x,z] of [[-7,-5],[-5,-9],[8,-7],[7,0],[-8,3],[-11,-3],[12,-11],[-15,-12],[3,-14]])obstacles.push({left:x-.23,right:x+.23,back:z-.23,front:z+.23});
+      for(let i=0;i<19;i++){const x=-12+i*1.28;if((x>2.1&&x<6.9)||Math.abs(x+4.4)<1.5)continue;obstacles.push({left:x-.1,right:x+1.27,back:-7.12,front:-6.88});}
     }
-    return {obstacles,bounds:{left:S.field==='greenhouse'?-3.8:-10,right:S.field==='greenhouse'?3.8:10,back:S.field==='greenhouse'?-depth-1.3:-depth-8,front:depth+7}};
+    return {obstacles,bounds:{left:S.field==='greenhouse'?-3.8:-34,right:S.field==='greenhouse'?3.8:34,back:S.field==='greenhouse'?-depth-1.3:-depth-30,front:depth+34}};
   }
   function walkingPath(destination){
     const {obstacles,bounds}=navigation();
@@ -398,11 +458,61 @@
   }
   const movementKeys=new Set();
   function stopManual(){movementKeys.clear();if(farmerJob?.phase==='roam'){farmerJob=null;restPose();}}
-  function walkTo(point){
+  function doorPoint(){return new T.Vector3(4.85,0,-(fieldRows()-1)*BED_Z/2-1.7);}
+  function currentRegion(){
+    if(inside)return '우리 집';const {x,z}=farmer.position;
+    return x< -12&&z<0?'과수원':x< -12&&z>7?'연못 쉼터':x>11&&z>7?'들꽃 들판':x>10&&z< -10?'숲길':'농장';
+  }
+  function visitHome(){
+    if(inside){leaveHome();return;}
+    walkMap.hidden=true;walkTo(doorPoint(),enterHome);setFarmerStatus('우리 집 현관으로 걸어가는 중');
+  }
+  function enterHome(){
+    if(inside)return;
+    outdoorVisit={position:farmer.position.clone(),yaw:viewYaw,tilt:viewTilt,zoom:viewZoom,roaming};
+    resetActions();stopManual();inside=true;roaming=false;
+    world.remove(farmer);scene.add(farmer);farmer.position.set(-1.25,0,2.65);farmer.rotation.y=Math.PI;farmer.scale.setScalar(.92);
+    world.visible=false;beds.visible=false;decor.visible=false;plants.visible=false;interior.visible=true;scene.userData.indoor=true;
+    viewYaw=.12;viewTilt=.65;viewZoom=1;homeButton.textContent='🚪 농장으로 나가기';homeActions.hidden=false;walkMap.hidden=true;
+    document.body.classList.add('farm-inside');setTools('none');setCooking(0,S.kitchen?.lastRecipe||'');scene.background.set('#e7ddca');sun.intensity=2.1;ambient.intensity=2.4;activityAt=performance.now();resizeView();
+    setFarmerStatus('우리 집에 왔어요 · 부엌에서 수확물로 요리해 보세요');
+  }
+  function leaveHome(){
+    if(!inside)return;
+    if(sheetOpen==='kitchen'&&typeof closeSheet==='function')closeSheet();
+    resetActions();stopManual();inside=false;cookingHeat=0;spoon.visible=false;steam.forEach(puff=>puff.visible=false);
+    scene.remove(farmer);world.add(farmer);world.visible=true;beds.visible=true;decor.visible=true;plants.visible=true;interior.visible=false;scene.userData.indoor=false;
+    farmer.position.copy(outdoorVisit?.position||doorPoint());viewYaw=outdoorVisit?.yaw??.32;viewTilt=outdoorVisit?.tilt??.63;viewZoom=outdoorVisit?.zoom??1;roaming=outdoorVisit?.roaming??false;
+    homeButton.textContent='🏡 집으로';homeActions.hidden=true;document.body.classList.remove('farm-inside');setTools('water');activityAt=performance.now();lastSignature='';resizeView();
+  }
+  function visitKitchen(){
+    if(!inside)return;
+    walkTo(new T.Vector3(-2.65,0,-1.65),()=>{if(inside&&typeof openSheet==='function')openSheet('kitchen');});setFarmerStatus('조리대 앞으로 걸어가는 중');
+  }
+  function setCooking(step,id=''){
+    cookingHeat=inside&&step===2?(['lettuceSalad','strawberryBowl'].includes(id)?1:2):0;activityAt=performance.now();
+    const color=id==='carrotSoup'?'#dfa151':id==='lettuceSalad'?'#8eaf5c':id==='strawberryBowl'?'#cf7a70':'#c98658';mealFood.material=mat(color);
+    mealPlate.visible=inside&&Object.values(S.kitchen?.dishes||{}).some(n=>n>0);
+  }
+  function animateKitchen(t){
+    steam.forEach((puff,i)=>{puff.visible=inside&&cookingHeat===2;if(puff.visible){const u=(t*.00065+i/5)%1;puff.position.set(-2.7+Math.sin(i*2)*u*.15,1.8+u*.9,-2.76);puff.scale.setScalar(.5+u);}});
+    spoon.visible=inside&&cookingHeat===2;
+    if(inside){mealPlate.visible=Object.values(S.kitchen?.dishes||{}).some(n=>n>0);if(cookingHeat){farmer.rotation.y=Math.PI;arms[1].rotation.x=-2;arms[1].rotation.y=Math.sin(t*.004)*.2;spoon.rotation.x=2.6;farmerBody.rotation.x=.1;}else{arms[1].rotation.y=0;if(!farmerJob&&!movementKeys.size)restPose();}}
+    return inside&&cookingHeat>0;
+  }
+  homeButton.addEventListener('click',visitHome);mapButton.addEventListener('click',()=>{walkMap.hidden=!walkMap.hidden;});
+  homeActions.addEventListener('click',event=>{if(event.target.closest('#openKitchenBtn'))visitKitchen();});
+  walkMap.addEventListener('click',event=>{
+    const id=event.target.closest('[data-walk-place]')?.dataset.walkPlace;if(!id)return;walkMap.hidden=true;
+    if(id==='close')return;if(id==='home'){visitHome();return;}
+    const places={farm:[-4.3,3.3,'농장'],orchard:[-18,-9,'과수원'],pond:[-13,18,'연못 쉼터'],meadow:[20,17,'들꽃 들판'],woods:[18,-19,'숲길']},place=places[id];
+    if(place){walkTo(new T.Vector3(place[0],0,place[1]),()=>setFarmerStatus(`${place[2]}에 도착했어요 · 자유롭게 둘러보세요`));setFarmerStatus(`${place[2]}${['농장','과수원','들꽃 들판'].includes(place[2])?'으로':'로'} 걸어가는 중`);}
+  });
+  function walkTo(point,onArrive=null){
     if(!active||sheetOpen||popAnchor)return;
     resetActions();stopManual();roaming=true;lastSignature='';sync();
     const path=walkingPath(point);if(!path.length){setFarmerStatus('이곳으로는 갈 수 없어요');return;}
-    farmerJob={kind:'manual',phase:'roam',path,step:0};setTools('water');setFarmerStatus('산책 중 · 밭을 누르면 농장 일을 해요');activityAt=performance.now();
+    farmerJob={kind:'manual',phase:'roam',path,step:0,onArrive};setTools('water');setFarmerStatus('산책 중 · 밭을 누르면 농장 일을 해요');activityAt=performance.now();
   }
   function advanceManual(dt,t){
     if(sheetOpen||popAnchor){stopManual();return false;}
@@ -415,7 +525,7 @@
       moveFarmer({path:[next],step:0},dt,t);return true;
     }
     if(farmerJob?.phase==='roam'){
-      if(moveFarmer(farmerJob,dt,t)){farmerJob=null;restPose();setFarmerStatus();}return true;
+      if(moveFarmer(farmerJob,dt,t)){const arrived=farmerJob.onArrive;farmerJob=null;restPose();setFarmerStatus();if(arrived)arrived();}return true;
     }
     return false;
   }
@@ -588,7 +698,7 @@
     }
   }
   function sync(){
-    if(motionState!==S||motionDay!==S.day||motionField!==S.field){resetActions();stopManual();roaming=false;hasPosition=false;motionState=S;motionDay=S.day;motionField=S.field;}
+    if(motionState!==S||motionDay!==S.day||motionField!==S.field){if(inside)leaveHome();resetActions();stopManual();roaming=false;hasPosition=false;motionState=S;motionDay=S.day;motionField=S.field;}
     const signature=JSON.stringify([S.field,S.weather,S.rows,S.smart,S.decor,fieldPlots().slice(0,plotCount()),careMode]);
     if(signature===lastSignature)return;
     if(lastRows!==fieldRows()||bedNodes.length!==plotCount()||Boolean(greenhouseNode)!==(S.field==='greenhouse'))rebuildBeds();
@@ -611,6 +721,7 @@
     scene.background.set(rain?'#92a9b4':cloud?'#bbcbd1':'#b9def0');
     scene.fog.color.copy(scene.background);sun.intensity=rain?1.2:cloud?2:2.7;ambient.intensity=rain?1.65:2.15;
     sun.shadow.mapSize.set(innerWidth<650?512:1024,innerWidth<650?512:1024);
+    if(inside){scene.background.set('#e7ddca');scene.fog.color.copy(scene.background);sun.intensity=2.1;ambient.intensity=2.4;}
     resizeView();
   }
   const v=new T.Vector3();
@@ -619,6 +730,7 @@
     const c=bedCenters[i];return [[-1.05,-.87],[1.05,-.87],[1.05,.87],[-1.05,.87]].map(([x,z])=>screen(new T.Vector3(c.x+x,.37,c.z+z)));
   }
   function positionControls(){
+    if(inside)return;
     const grid=document.getElementById('grid');
     bedCenters.forEach((c,i)=>{
       const el=grid.children[i];if(!el)return;
@@ -637,7 +749,7 @@
   let resizePending=false;
   const cameraFocus=new T.Vector3(0,.3,0);let cameraDistance=20;
   function updateFollowCamera(force=false){
-    const goal=new T.Vector3(roaming?farmer.position.x:0,.3,roaming?farmer.position.z:0);
+    const goal=new T.Vector3(!inside&&roaming?farmer.position.x:0,inside?.7:.3,!inside&&roaming?farmer.position.z:0);
     if(!force&&cameraFocus.distanceTo(goal)<.002)return;
     if(force)cameraFocus.copy(goal);else cameraFocus.lerp(goal,.15);
     const direction=FarmViewMath.direction(viewYaw,viewTilt);
@@ -658,27 +770,27 @@
       for(let n=0;n<45;n++){
         camera.position.copy(dir).multiplyScalar(distance).add(target);camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
         const points=[];
-        for(const x of [-4.7,4.7])for(const z of [-depth,depth+1.1])for(const y of [0,1.9])points.push(screen(new T.Vector3(x,y,z)));
+        for(const x of inside?[-4.3,4.3]:[-4.7,4.7])for(const z of inside?[-4.1,4.1]:[-depth,depth+1.1])for(const y of inside?[0,3.2]:[0,1.9])points.push(screen(new T.Vector3(x,y,z)));
         if(points.every(p=>p.x>=area.left&&p.x<=area.right&&p.y>=area.top&&p.y<=area.bottom))break;
         distance*=1.045;
       }
       camera.position.copy(dir).multiplyScalar(distance/viewZoom).add(target);camera.lookAt(target);camera.updateMatrixWorld();
       cameraDistance=distance/viewZoom;
-      farmerHome.set(-4.3,0,depth+.35);farmer.scale.setScalar(W<650?.72:.86);
-      if(!hasPosition){farmer.position.copy(farmerHome);hasPosition=true;}
+      farmerHome.set(-4.3,0,depth+.35);farmer.scale.setScalar(inside?1.08:W<650?.72:.86);
+      if(!hasPosition&&!inside){farmer.position.copy(farmerHome);hasPosition=true;}
       cottage.position.z=-(rows-1)*BED_Z/2-4;
       farmerStatus.style.bottom=(H-stage.bottom+133)+'px';moveControls.style.bottom=(H-stage.bottom+10)+'px';
       controls.style.bottom=(H-stage.bottom+10)+'px';
       // Keep the cottage above the beds while retaining its quiet place in the landscape.
-      cottage.visible=S.field!=='greenhouse';updateFollowCamera(true);positionControls();renderFrame();
+      cottage.visible=S.field!=='greenhouse';homeButton.hidden=!active||S.field==='greenhouse';mapButton.hidden=!active||inside||S.field==='greenhouse';updateFollowCamera(true);positionControls();renderFrame();
     });
   }
   function renderFrame(){renderer.render(scene,camera);}
   const styleProperties=['left','top','width','height','zIndex','clipPath','visibility'];
   function setMode(enabled,remember=true){
     activityAt=performance.now();
-    if(!enabled){resetActions();stopManual();roaming=false;}
-    active=!!enabled;document.body.classList.toggle('farm-3d',active);renderer.domElement.hidden=!active;controls.hidden=!active;moveControls.hidden=!active;
+    if(!enabled){if(inside)leaveHome();resetActions();stopManual();roaming=false;}
+    active=!!enabled;document.body.classList.toggle('farm-3d',active);renderer.domElement.hidden=!active;controls.hidden=!active;moveControls.hidden=!active;homeButton.hidden=!active||S.field==='greenhouse';mapButton.hidden=!active||inside||S.field==='greenhouse';
     modeButton.textContent=active?'3D 보기':'2D 보기';modeButton.setAttribute('aria-pressed',String(active));
     modeButton.setAttribute('aria-label',active?'평면 농장 보기로 전환':'입체 농장 보기로 전환');
     if(!active)document.querySelectorAll('.plot,.slot').forEach(el=>styleProperties.forEach(key=>el.style[key]=''));
@@ -721,7 +833,7 @@
   addEventListener('pointerup',releaseMovement);addEventListener('pointercancel',releaseMovement);
   let drag=null,suppressClickUntil=0;
   const touches=new Map();
-  const sceneTarget=target=>!target.closest('button,input,select,label,.sheet,#popover,#hud,#farmTools,#bar,#cameraControls,.slot');
+  const sceneTarget=target=>!target.closest('button,input,select,label,.sheet,#popover,#hud,#farmTools,#bar,#cameraControls,#walkMap,#homeActions,.slot');
   app.addEventListener('pointerdown',event=>{
     if(!active||sheetOpen||popAnchor||!sceneTarget(event.target))return;
     touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -752,7 +864,8 @@
   }
   renderer.domElement.addEventListener('click',event=>{
     if(!active||sheetOpen||popAnchor||performance.now()<suppressClickUntil)return;
-    const index=pickPlot(event);if(index>=0)document.getElementById('grid').children[index]?.click();
+    if(inside){pointer.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);raycaster.setFromCamera(pointer,camera);if(raycaster.intersectObject(stove,true).length){visitKitchen();return;}const floorHit=raycaster.intersectObject(interiorFloor)[0];if(floorHit)walkTo(floorHit.point);return;}
+    const index=pickPlot(event);if(raycaster.intersectObject(cottage,true).length){visitHome();return;}if(index>=0)document.getElementById('grid').children[index]?.click();
     else{const hit=raycaster.intersectObject(ground)[0];if(hit)walkTo(hit.point);}
   });
   app.addEventListener('click',event=>{
@@ -802,15 +915,15 @@
   let lastTick=0;
   function tick(t){
     requestAnimationFrame(tick);if(document.hidden||!active){lastMotionTime=t;return;}if(t-lastTick<(renderer.soft?66:32))return;lastTick=t;
-    sync();const moving=animateFarmer(t);updateFollowCamera();
-    if(renderer.soft&&!moving&&t-Math.max(actionAt,activityAt)>1350)return;
+    sync();const moving=animateFarmer(t),cooking=animateKitchen(t);updateFollowCamera();
+    if(renderer.soft&&!moving&&!cooking&&t-Math.max(actionAt,activityAt)>1350)return;
     if(!moving)farmer.position.y=reduceMotion?0:Math.sin(t*.0017)*.012;
-    cloudGroups.forEach((g,i)=>{if(!reduceMotion)g.position.x=Math.sin(t*.000018+i)*2-15+i*11;});
+    if(!inside)cloudGroups.forEach((g,i)=>{if(!reduceMotion)g.position.x=Math.sin(t*.000018+i)*2-15+i*11;});
     cropNodes.forEach((node,i)=>{node.rotation.z=reduceMotion?0:Math.sin(t*.0014+i)*.014;
       const el=plotGrid.children[i];bedNodes[i].userData.outline.visible=hovered===i||document.activeElement===el||!!el?.classList.contains('care-selected');});
-    smokeNodes.forEach((node,i)=>{const phase=(t*.00012+i/3)%1;node.position.set(cottage.position.x+.64+phase*.22,2.95+phase*1.4,cottage.position.z-.3);node.scale.setScalar(.65+phase*.6);node.visible=!reduceMotion&&S.weather!=='rain';});
+    if(!inside)smokeNodes.forEach((node,i)=>{const phase=(t*.00012+i/3)%1;node.position.set(cottage.position.x+.64+phase*.22,2.95+phase*1.4,cottage.position.z-.3);node.scale.setScalar(.65+phase*.6);node.visible=!reduceMotion&&S.weather!=='rain';});
     renderFrame();
   }
-  window.FarmView={setMode,changeCamera,getDiagnostics:()=>({active,renderer:renderer.soft?'software':'webgl',plots:bedNodes.length,rows:lastRows,yaw:viewYaw,tilt:viewTilt,zoom:viewZoom,bounds:bedCenters.map((_,i)=>boundsFor(i)),farmer:{x:farmer.position.x,z:farmer.position.z,phase:farmerJob?.phase||'idle',kind:farmerJob?.kind||null,roaming,carrying:pickedItem.visible,seedsVisible:seedBits.some(seed=>seed.visible),visualPlots:bedCenters.map((_,i)=>({...visualPlot(i)})),houseScale:cottage.scale.x,target:farmerJob?.index??null,queued:actionQueue.length,pending:pendingActions.map(job=>job.index),waterVisible:waterDrops.some(drop=>drop.visible),nozzle:{x:nozzleWorld.x,y:nozzleWorld.y,z:nozzleWorld.z}}})};
+  window.FarmView={setMode,changeCamera,visitHome,enterHome,leaveHome,visitKitchen,setCooking,navigation,walkTo,getDiagnostics:()=>({active,inside,cookingHeat,region:currentRegion(),renderer:renderer.soft?'software':'webgl',plots:bedNodes.length,rows:lastRows,yaw:viewYaw,tilt:viewTilt,zoom:viewZoom,bounds:bedCenters.map((_,i)=>boundsFor(i)),farmer:{x:farmer.position.x,z:farmer.position.z,phase:farmerJob?.phase||'idle',kind:farmerJob?.kind||null,roaming,carrying:pickedItem.visible,seedsVisible:seedBits.some(seed=>seed.visible),visualPlots:bedCenters.map((_,i)=>({...visualPlot(i)})),houseScale:cottage.scale.x,target:farmerJob?.index??null,queued:actionQueue.length,pending:pendingActions.map(job=>job.index),waterVisible:waterDrops.some(drop=>drop.visible),nozzle:{x:nozzleWorld.x,y:nozzleWorld.y,z:nozzleWorld.z}}})};
   rebuildBeds();setMode(viewPreference!=='2d',false);requestAnimationFrame(tick);
 })();
