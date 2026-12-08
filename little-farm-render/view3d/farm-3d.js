@@ -636,7 +636,7 @@
   function animateKitchen(t){
     if(cookingWork){
       const w=cookingWork;
-      cookingPuffs.forEach((puff,i)=>{puff.visible=!w.raw&&['mix','plate'].includes(w.phase);if(puff.visible){const u=(t*.0005+i/4)%1;puff.position.set(1.05+Math.sin(i*2)*u*.2,1.65+u*.65,-.65);puff.scale.setScalar(.5+u);}});
+      cookingPuffs.forEach((puff,i)=>{puff.visible=!w.raw&&['mix','plate'].includes(w.phase);if(puff.visible){const u=(t*.0005+i/4)%1;puff.position.set(1.05+Math.sin(i*2)*u*.2,1.65+u*.65,-.65);puff.scale.set(.065,.1,.065).multiplyScalar(.5+u);}});
       spoon.visible=false;
       if(t-cookingHandAt>300&&!w.grab){arms[1].rotation.x=-.6;farmerBody.rotation.x=.07;}
       return !!w.grab||!w.raw&&['mix','plate'].includes(w.phase);
