@@ -1655,6 +1655,7 @@ function water(i,el){
   const p=fieldPlots()[i];
   p.watered=true; p.wet=true;
   saveNow(); renderPlot(i); renderHUD(); renderHint();
+  if(document.body.classList.contains('farm-3d'))return; // The farmer's held can supplies the 3D effect and sound.
   el.classList.remove('soaking'); void el.offsetWidth; el.classList.add('soaking'); setTimeout(()=>el.classList.remove('soaking'),1450);
   const [x,y]=centerOf(el,.45);
   const can=document.createElement('div'); can.className='can';
