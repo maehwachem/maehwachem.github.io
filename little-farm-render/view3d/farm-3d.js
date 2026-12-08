@@ -380,9 +380,10 @@
   box(cookingBench,'#f0e4ca',0,2,-3,9,4,.15);
   box(cookingBench,'#bd9466',0,1.01,0,4.96,.22,3.7);
   box(cookingBench,'#ddc298',0,1.125,0,4.85,.035,3.6);
+  box(cookingBench,'#bd9466',0,1.01,-2.1,4.96,.22,.6);box(cookingBench,'#ddc298',0,1.125,-2.1,4.85,.035,.6);
   box(cookingBench,'#9a754f',0,.45,-1.2,4.55,.9,.15);
   for(let row=0;row<3;row++)for(let col=0;col<11;col++)box(cookingBench,(row+col)%3?'#e6d8bd':'#d9d7bb',-2.5+col*.5,1.24+row*.32,-2.91,.48,.3,.035);
-  const windowFrame=group(cookingBench,-.5,2.55,-2.88);
+  const windowFrame=group(cookingBench,-.5,2.25,-2.88);
   box(windowFrame,'#a0bdaf',0,0,0,2.05,1.05,.05);
   for(const x of [-1.05,0,1.05])box(windowFrame,'#aa865f',x,0,.035,.065,1.16,.08);
   for(const y of [-.56,0,.56])box(windowFrame,'#aa865f',0,y,.035,2.16,.065,.08);
@@ -742,7 +743,8 @@
     servingCarry.visible=(w.phase==='plate'||w.phase==='mix'&&w.fillMode)&&!!w.grab;hand.visible=['cut','mix','plate'].includes(w.phase)||loading;
     if(loading)cookingPieces.position.set(w.cursor.x,1.63,w.cursor.z);else cookingPieces.position.set(-1.15,1.3,-.75);
     kitchenTool.visible=['cut','load','mix','plate'].includes(w.phase);kitchenTool.position.set(w.cursor.x,w.phase==='cut'?(w.grab?1.24:1.4):(w.grab?1.55:1.7),w.cursor.z);
-    kitchenTool.rotation.y=w.phase==='cut'?w.cutAngle:w.phase==='mix'&&!w.fillMode?Math.atan2(w.cursor.z+.65,w.cursor.x-1.05)-Math.PI/2:0;
+    // Either blade orientation cuts the same line. Keep the grip toward the farmer.
+    kitchenTool.rotation.y=w.phase==='cut'?(Math.sin(w.cutAngle)>0?w.cutAngle-Math.PI:w.cutAngle):0;
     kitchenKnife.rotation.z=0;
     hand.position.set(w.phase==='cut'?.53:loading||fillCarrying?1:.13,w.phase==='cut'?.27:.1,w.phase==='cut'?0:(loading||fillCarrying)?.4:.65);
     if(w.grab){cookingHandAt=performance.now();farmerBody.rotation.x=.2;arms[1].rotation.x=-1.6;arms[1].rotation.z=(w.cursor.x+.8)*-.18;arms[0].rotation.x=-.7;}
