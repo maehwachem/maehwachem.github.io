@@ -12,6 +12,7 @@
       this.shadowMap={enabled:false,type:0};this.ratio=1;this.soft=true;
       this.a=new T.Vector3();this.b=new T.Vector3();this.c=new T.Vector3();
       this.ab=new T.Vector3();this.ac=new T.Vector3();this.normal=new T.Vector3();
+      this.meshCenter=new T.Vector3();this.viewCenter=new T.Vector3();
       this.light=new T.Vector3(-8,16,10).normalize();this.color=new T.Color();
     }
     setPixelRatio(r){this.ratio=Math.min(r,1);}
@@ -36,6 +37,17 @@
           ctx.closePath();ctx.fillStyle='rgba(47,65,35,.12)';ctx.fill();
         }
         if(obj.isMesh&&!(obj.scale.x>80&&obj.scale.z>80)){
+          // The expanded landscape is mostly outside the camera. Reject whole
+          // meshes before transforming thousands of individual triangles.
+          if(!obj.geometry.boundingSphere)obj.geometry.computeBoundingSphere();
+          const sphere=obj.geometry.boundingSphere,matrix=obj.matrixWorld.elements;
+          this.meshCenter.copy(sphere.center).applyMatrix4(obj.matrixWorld);
+          this.viewCenter.copy(this.meshCenter).applyMatrix4(camera.matrixWorldInverse);
+          const radius=sphere.radius*Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]));
+          const distance=-this.viewCenter.z,projection=camera.projectionMatrix.elements;
+          project(this.meshCenter);
+          const rx=radius*Math.abs(projection[0])/Math.max(.01,distance-radius),ry=radius*Math.abs(projection[5])/Math.max(.01,distance-radius);
+          if(distance+radius<camera.near||distance-radius>camera.far||this.meshCenter.x+rx< -1||this.meshCenter.x-rx>1||this.meshCenter.y+ry< -1||this.meshCenter.y-ry>1){obj.children.forEach(walk);return;}
           const pos=obj.geometry.attributes.position,ix=obj.geometry.index,material=Array.isArray(obj.material)?obj.material[0]:obj.material;
           if(material.visible===false)return;
           const count=ix?ix.count:pos.count;
