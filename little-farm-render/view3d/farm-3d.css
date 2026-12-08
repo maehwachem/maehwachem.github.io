@@ -28,6 +28,12 @@ body.farm-3d #fieldLabel{text-shadow:0 1px 4px #fff9e8,0 0 12px #fff9e8}
 #viewModeBtn{min-width:74px}
 body.farm-3d #fx .can,body.farm-3d #fx .drop,body.farm-3d #fx .ripple{display:none}
 #farmerStatus{position:fixed;left:50%;bottom:83px;transform:translateX(-50%);z-index:22;padding:8px 14px;border:1px solid #d8e4c0;border-radius:18px;background:#fff9eef2;color:#45613b;font-size:12px;font-weight:700;box-shadow:0 3px 12px #30472424;pointer-events:none;white-space:nowrap}
+#farmerMove{position:fixed;left:16px;bottom:94px;z-index:21;padding:7px;border-radius:16px;background:#fff9eef2;border:1px solid #fff9eeb3;box-shadow:0 3px 15px #30472424;touch-action:none}
+#farmerMove>span{display:block;font-size:10px;color:#526745;margin-bottom:4px;text-align:center}
+#farmerMove>div{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px);gap:2px;justify-content:center}
+#farmerMove button{border-radius:10px;background:#e9efd9;color:#45633b;font-size:21px;touch-action:none}
+#farmerMove button:first-child{grid-column:2}#farmerMove button:nth-child(2){grid-column:1;grid-row:2}#farmerMove button:nth-child(3){grid-column:2;grid-row:2}#farmerMove button:nth-child(4){grid-column:3;grid-row:2}
+#farmerMove button:active{background:#cfe1af}#farmerMove button:focus-visible{outline:3px solid #809e45}
 #cameraControls{position:fixed;right:18px;bottom:94px;display:flex;align-items:center;gap:3px;z-index:21;padding:4px 5px;border-radius:16px;background:rgba(255,250,237,.94);border:1px solid #fff9eeb3;box-shadow:0 3px 15px #30472424;backdrop-filter:blur(8px);touch-action:manipulation}
 #cameraControls>span{font-size:11px;font-weight:700;color:#586b43;padding:0 5px}
 #cameraControls button{width:36px;height:36px;display:grid;place-items:center;font-size:21px;border-radius:11px;font-weight:600;color:#45633b}
@@ -46,5 +52,6 @@ body.farm-3d #dayPill,body.farm-3d #coinPill{font-variant-numeric:tabular-nums}
  #cameraControls{right:10px;gap:2px;padding:3px;border-radius:14px}
  #cameraControls>span{font-size:10px;padding:0 4px}
  #cameraControls button{width:34px;height:34px;font-size:20px}
+ #farmerMove{left:8px;padding:5px}#farmerMove>span{max-width:102px;line-height:1.4}#farmerStatus{max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:11px}
 }
 @media(max-height:500px) and (orientation:landscape){#cameraControls{right:10px}#cameraControls>span{display:none}#cameraControls button{width:31px;height:31px}}
