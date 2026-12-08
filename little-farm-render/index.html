@@ -368,6 +368,7 @@ body.placing #placeBar{display:flex}
 }
 @media (prefers-reduced-motion:reduce){.crop .sway,#sun .rays,.butterfly .wing,.plot .ripe,.plot.is-ripe::before,.plot.thirsty::after,#scene .smoke circle{animation:none}body.dawn #morning,body.dawn #sun{animation:none}}
 </style>
+<link rel="stylesheet" href="/view3d/farm-3d.css">
 </head>
 <body class="w-sunny">
 <div id="app">
@@ -395,6 +396,7 @@ body.placing #placeBar{display:flex}
     <button class="toolchip" id="growthBtn"><span id="farmRank">🌱 새내기 농부</span><small>농장 성장 ›</small></button>
     <button class="toolchip" id="careBtn" aria-pressed="false">🌿 돌보기</button>
     <button class="toolchip" id="careActionsBtn" hidden disabled>행동 선택 · 0개</button>
+    <button class="toolchip" id="viewModeBtn" aria-pressed="false" aria-label="입체 농장 보기로 전환">3D 보기</button>
     <div class="fieldSwitch" id="fieldSwitch" aria-label="재배 공간" hidden>
       <button data-field="outdoor" aria-pressed="true">노지</button><button data-field="greenhouse" aria-pressed="false">온실</button>
     </div>
@@ -2468,5 +2470,8 @@ renderAll(); layout(); sizeRain(); requestAnimationFrame(frame);
 if(window.ResizeObserver) new ResizeObserver(layout).observe($('stage'));
 void initFarms();
 </script>
+<script src="/view3d/three-farm.js"></script>
+<script src="/view3d/view-math.js"></script>
+<script src="/view3d/farm-3d.js"></script>
 </body>
 </html>

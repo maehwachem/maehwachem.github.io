@@ -248,3 +248,4 @@ assert.equal([...files.values()].filter(file=>!file.trashed).length,2);
 const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new vm.Script(code);
 console.log('PASS: Firebase identity and project validation, scoped Firestore access and Google assertion, sign-in required, owner isolation, account approval and concurrent review, HMAC replay protection, create/read/update, concurrent revision conflict, idempotent retry, file cleanup, and browser script syntax');
+await import('./view3d/check.mjs');
