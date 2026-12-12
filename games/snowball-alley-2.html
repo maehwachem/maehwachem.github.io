@@ -1000,7 +1000,23 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
 #restOnly{width:57%}#otherShop{width:40%}
 #meal{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:18;white-space:nowrap;text-align:center;color:#fff;font:16px Jua,sans-serif}
 #meal button,#trip #marketRoute,#partyPanel #meetUp,#partyPanel #townAgain{font:16px Jua,sans-serif;color:white;cursor:pointer;border:2px solid ivory;border-radius:16px;background:#13796d;padding:9px 13px;min-height:46px;box-shadow:0 4px #144366;touch-action:manipulation}
-#meal button+button{margin-left:5px}#meal #standUp{background:#204365}#meal #bite{background:#c3492c}
+#mealActions{display:flex;justify-content:center;gap:7px}
+#mealActions.duo{display:grid;grid-template-columns:repeat(2,1fr);width:min(334px,94vw);margin:auto;gap:10px 8px}
+#mealActions.duo button{padding-inline:5px}
+#mealActions [hidden]{display:none}
+#meal #extra{background:#785134}
+#meal #mealActions button.finished{background:#3b546b;color:#e2ecf4;border-color:#c4d2df;box-shadow:0 3px #26435a}
+#leaveTable{width:min(365px,92vw);padding:21px 18px 22px;text-align:center;background:#fff9ec;border-color:#fff;box-shadow:0 6px #e9cda4,0 16px 38px #0d213e70}
+#leaveTable h2{font-size:24px}
+#leftovers{display:grid;gap:5px;margin:15px 0 10px;padding:11px 16px;background:#f7e9cf;color:#654128;border-radius:14px}
+#leftovers div{display:flex;justify-content:space-between;gap:8px}
+#leaveTable p{color:#695442;font-size:15px;margin:10px 0 16px}
+#leaveTable footer{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#leaveTable button{min-height:46px;padding:7px 4px}
+#leaveTable #keepEating{background:#11796e;border-color:#0e6b61;color:white;box-shadow:0 3px #0a4d4b}
+#leaveTable #leaveNow{box-shadow:0 3px #d6bd98;border-color:#e8d3b3;color:#814026}
+@media(min-width:496px){#mealActions.duo{display:flex;width:auto}#mealActions.duo button{padding-inline:12px}}
+#meal #standUp{background:#204365}#meal #bite{background:#c3492c}
 #yummy{background:#143656ed;border-radius:15px;margin:0 auto 10px;padding:6px 12px;width:fit-content;max-width:89vw;white-space:normal;word-break:keep-all}
 #meal button:disabled{filter:saturate(.45)}
 #trip #marketRoute,#partyPanel #meetUp,#partyPanel #townAgain{width:100%;font-size:17px;margin-top:12px}
@@ -1068,8 +1084,14 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
 </dialog>
 <div id="meal" hidden>
  <div id="yummy" role="status"></div>
- <div><button id="bite">한입 먹기</button><button id="sip">마시기</button><button id="standUp">일어나기</button></div>
+ <div id="mealActions"><button id="bite">한입 먹기</button><button id="sip">마시기</button><button id="extra" hidden>음료</button><button id="standUp">일어나기</button></div>
 </div>
+<dialog id="leaveTable" class="onlineBox" aria-labelledby="leaveTitle" aria-describedby="leftovers leaveHint">
+ <h2 id="leaveTitle">자리에서 일어날까요?</h2>
+ <div id="leftovers"></div>
+ <p id="leaveHint">일어나면 남은 음식과 음료는 치워져요.</p>
+ <footer><button id="keepEating" autofocus>계속 먹기</button><button id="leaveNow">일어날래요</button></footer>
+</dialog>
 <dialog id="winterDoor" class="onlineBox" aria-labelledby="winterTitle">
  <header><h2 id="winterTitle">함께 놀기</h2><button id="doorClose" aria-label="닫기">×</button></header>
  <p class="noAccount">가입 없이 최대 10명 · 산책부터 미니게임까지</p>
@@ -2706,12 +2728,13 @@ addEventListener('keydown', e => {
   if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
   const k = gameKey(e);
   if(meal&&state==='play'){
+    if($('leaveTable').open)return;
     if(k==='tab'&&party){e.preventDefault();openRoom();return}
     if(e.target.closest?.('button')&&['enter','space'].includes(k))return;
     e.preventDefault();if(e.repeat)return;
     if(k==='escape'||k===activeBindings.pause)pauseGame();
     else if(k==='enter'||k===typeKey())stand();
-    else if(k==='space')eat(meal.bites?'bite':'sip');
+    else if(k==='space')eat(meal.bites?'bite':meal.sips?'sip':'extra');
     return
   }
   if(party&&k==='tab'){e.preventDefault();openRoom();return}
@@ -3426,6 +3449,7 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
 }
 function pauseGame() {
   if (state !== 'play') return;
+  if ($('leaveTable').open) $('leaveTable').close();
   cancelCharge();
   $('snapTown').classList.toggle('hidden',!freePlay()||!!party&&!openVillage());
   $('loadout').textContent=party?'다른 친구들의 놀이는 계속돼요. 처음 화면으로 가면 방을 나가요.':town()?'동네 산책과 특별 경기는 이어하기 기록을 바꾸지 않아요.':ballHelp();
@@ -7045,10 +7069,19 @@ function raceFrame(){
  $('gateGuide').querySelector('span').style.transform='rotate('+(Math.atan2(dx,-dz)+(skyView?0:P.yaw))+'rad)';
  $('gateGuide').querySelector('b').textContent=(a.score+1)+'번 · '+Math.ceil(Math.hypot(dx,dz))+'m'
 }
+// 기존 6칸 식탁 정보 안에서 두 잔을 구별한다. 대기 중에는 둘째 잔의 잔량도 전송한다.
+function trayState(a){
+ const dual=a.cups.length===2,second=a.active==='extra',drinking=a.active==='sip'||second;
+ let step=dual?20+a.extraSips:a.food>=0&&!a.bites?30:0;
+ if(a.active){
+  const frames=dual&&drinking?14:30;
+  step=Math.min(frames,Math.round(a.progress*frames/mealDuration(a)))+(second?16:0)
+ }
+ return [a.bites,a.cups[0]??-1,second?a.extraSips:a.sips,a.cups[1]??-1,drinking?2:a.active?1:0,step]
+}
 function sendMotion(){
  wSend({t:'move',x:P.pos.x,z:P.pos.z,yaw:P.yaw,duck:!!meal||P.crouch,pack:P.gathering,
-  tray:meal?[meal.bites,meal.cups[0]??-1,meal.sips,meal.cups[1]??-1,
-   meal.active==='bite'?1:meal.active==='sip'?2:0,meal.active?Math.min(30,Math.round(meal.progress*30/mealDuration(meal))):meal.food>=0&&!meal.bites?30:0]:undefined})
+  tray:meal?trayState(meal):undefined})
 }
 function socialTargets(){
  if(!party)return friends;
@@ -7206,7 +7239,7 @@ function sitDown(buy){
  const cups=food===7?[12]:[];if(drink>=8)cups.push(drink);
  pocketCoins-=cost;
  const x=s.bx+side*.541,z=s.z;
- meal={shop:s,x,z,cost,food,cups,bites:food<0?0:3,sips:cups.length?3:0,time:0,active:'',progress:0,earn:0,items:[],from:P.pos.clone(),yaw:P.yaw,pitch:P.pitch};
+ meal={shop:s,x,z,cost,food,cups,bites:food<0?0:3,sips:cups.length?3:0,extraSips:cups.length>1?3:0,time:0,active:'',progress:0,earn:0,items:[],from:P.pos.clone(),yaw:P.yaw,pitch:P.pitch};
  shopBox.close();orderAt=null;clearKeys();resetTouchInput();htmlRoot.classList.add('resting');
  $('hint').classList.add('hidden');hintT=0;state='play';last=performance.now();
  goMarketPoint(meal);P.yaw=Math.PI;P.crouch=false;P.crouchAmt=0;
@@ -7324,16 +7357,27 @@ function clearTray(c){
 function syncTray(c,s){
  const v=c.tray;
  if(!v||!c.m.root.visible)return clearTray(c);
- const [bites,cup,sips,extra,act,step]=v;
- // 대기 상태의 마지막 프레임은 식사를 마친 자리다. 음료만 주문한 자리와 구별한다.
- const served=!!bites||(!act&&step===30)||(act===2&&c.dinner?.food===s.i);
- const key=[c.dest.x,c.dest.z,bites,cup,sips,extra,act,served].join('/');
+ const [bites,cup,left,extra,act,step]=v;
+ const dual=extra>=8,second=dual&&act===2&&step>=16;
+ const active=second?'extra':['','bite','sip'][act];
+ const prev=c.dinner?.cups[1]===extra?c.dinner:null;
+ const sips=second?(prev?.sips??3):left;
+ const extraSips=!dual?0:second?left:!act&&step>=20&&step<=23?step-20:prev?.extraSips??3;
+ const served=!!bites||cup===12||(!act&&step===30)||(act===2&&c.dinner?.food===s.i);
+ const key=[c.dest.x,c.dest.z,bites,cup,sips,extra,extraSips,active,served].join('/');
  if(c.dinner?.key!==key){
   clearTray(c);
-  c.dinner={key,x:c.dest.x,z:s.z,food:served?s.i:-1,bites,sips,cups:[cup,extra].filter(n=>n>=8),items:[],active:['','bite','sip'][act]};
+  c.dinner={key,x:c.dest.x,z:s.z,food:served?s.i:-1,bites,sips,extraSips,cups:[cup,extra].filter(n=>n>=8),items:[],active};
   arrange(c.dinner)
  }
- if(act)liftSnack(c,c.dinner,step/30)
+ if(act)liftSnack(c,c.dinner,dual&&act===2?Math.min(1,(step%16)/14):step/30)
+}
+function remaining(a,kind){
+ return kind==='bite'?a.bites:kind==='sip'?a.sips:a.extraSips
+}
+const mealKinds=['bite','sip','extra'];
+function menuItem(a,kind){
+ return kind==='bite'?a.food:a.cups[kind==='sip'?0:1]
 }
 function arrange(a=meal){
  for(const o of a.items)o.removeFromParent();
@@ -7342,35 +7386,61 @@ function arrange(a=meal){
   const g=new THREE.Group();
   g.position.set(a.x+dx,.767+dishHeight[n],a.z+dz);
   g.userData={n,kind,home:g.position.clone()};
-  servePortion(g,n,kind==='bite'?a.bites:kind==='sip'?a.sips:3);
+  servePortion(g,n,remaining(a,kind));
   scene.add(g);a.items.push(g)
  }
  if([3,5,6,7].includes(a.food))placeSetting(a);
  else if(a.bites)add(a.food,-.142,.897,'bite');
  a.cups.forEach((n,j)=>add(n,a.food===3?.203:.124+j*.19,a.food===3?1.015:.89+j*.151,j?'extra':'sip'));
  if(a!==meal)return;
- $('bite').hidden=!a.bites;$('sip').hidden=!a.sips;
- $('bite').textContent=(a.food===3&&a.bites===3?'귤 까서 먹기':a.food===3||a.food===5?'한 조각':a.food===6?'한 알 먹기':'한입 먹기')+' · '+a.bites;
- $('sip').textContent=(a.sips?dishName(a.cups[0]):'')+' · '+a.sips;
- $('sip').disabled=$('bite').disabled=false
+ const dual=a.cups.length===2;
+ $('mealActions').classList.toggle('duo',dual);
+ const bite=a.food===3&&a.bites===3?'귤 까서 먹기':a.food===3||a.food===5?'한 조각':a.food===6?'한 알 먹기':a.food===7?'어묵':'한입 먹기';
+ for(const kind of mealKinds){
+  const btn=$(kind),left=remaining(a,kind),id=menuItem(a,kind);
+  btn.hidden=!left&&!dual;
+  btn.disabled=!left;
+  btn.classList.toggle('finished',!left);
+  if(!btn.hidden)btn.textContent=(kind==='bite'?bite:dishName(id))+(left?' · '+left:' ✓')
+ }
 }
 function mealLabel(text){
  $('yummy').textContent=text+'  ·  동전 '+pocketCoins+'개'
 }
 function eat(kind){
- const a=meal;if(!a||a.active||state!=='play'||!(kind==='bite'?a.bites:a.sips))return;
+ const a=meal;if(!a||a.active||state!=='play'||$('leaveTable').open||!remaining(a,kind))return;
  a.active=kind;a.progress=0;
- $('sip').disabled=$('bite').disabled=true;
+ for(const id of mealKinds)$(id).disabled=true;
  if(kind==='bite'&&a.food===3&&a.bites===3)return mealLabel('먼저 껍질을 까요');
- mealLabel((kind==='bite'?dishName(a.food):dishName(a.cups[0]))+' '+(kind==='bite'?'냠냠!':'한 모금!'))
+ mealLabel(dishName(menuItem(a,kind))+' '+(kind==='bite'?'냠냠!':'한 모금!'))
 }
-$('bite').onclick=()=>eat('bite');$('sip').onclick=()=>eat('sip');
+for(const id of mealKinds)$(id).onclick=()=>eat(id);
 function clearMeal(){
+ if($('leaveTable').open)$('leaveTable').close();
  if(!meal)return;
  for(const o of meal.items)o.removeFromParent();
  meal=null;$('meal').hidden=true;htmlRoot.classList.remove('resting');unseat(P);resetCamera()
 }
 function stand(){
+ const box=$('leaveTable');
+ if(!meal||state!=='play'||box.open)return;
+ // 입에 넣고 컵이나 꼬치를 내려놓는 중에는 이미 먹은 양을 다시 세지 않는다.
+ const pending=meal.items.map(o=>o.userData).filter(item=>item.left>0);
+ if(!pending.length)return leaveSeat();
+ const rows=pending.map(({kind,n,left})=>{
+  const row=document.createElement('div'),name=document.createElement('span'),qty=document.createElement('span');
+  name.textContent=dishName(n);
+  const unit=kind!=='bite'?'모금':n===6?'알':n===3||n===5||n===7?'조각':'입';
+  qty.textContent=left+unit+' 남음';
+  row.append(name,qty);return row
+ });
+ $('leftovers').replaceChildren(...rows);
+ $('keepEating').textContent=pending.some(item=>item.kind==='bite')?'계속 먹기':'계속 마시기';
+ box.showModal()
+}
+$('keepEating').onclick=()=>$('leaveTable').close();
+$('leaveNow').onclick=()=>{$('leaveTable').close();leaveSeat()};
+function leaveSeat(){
  if(!meal||state!=='play')return;
  const a=meal,p=nearbyPoint(a.from.x,a.from.z)||nearbyPoint(a.x,a.z+2.32);
  if(!p){mealLabel('길이 막혔어요');return}
@@ -7475,6 +7545,7 @@ function seated(c,clock){
 }
 function mealTick(dt){
  const a=meal;if(!a)return;
+ if($('leaveTable').open)dt=0;
  P.yaw=Math.PI;P.kb.set(0,0,0);P.slide.set(0,0,0);
  seated(P,a.time+=dt);locator.visible=false;aimLine.visible=aimDot.visible=aimRing.visible=skyMarks.visible=false;
  if((a.earn+=dt)>=8){
@@ -7485,11 +7556,13 @@ function mealTick(dt){
  if(a.food===3&&a.bites===3&&a.active==='bite'&&a.progress<duration/2&&a.progress+dt>=duration/2)mealLabel('한 조각씩 냠냠!');
  a.progress+=dt;
  if(a.progress<duration)return liftSnack(P,a,a.progress/duration);
- const sip=a.active==='sip';
- if(sip){if(!--a.sips){a.cups.shift();if(a.cups.length)a.sips=3}}
- else a.bites--;
+ const sip=a.active!=='bite';
+ if(!sip)a.bites--;
+ else if(a.active==='sip')a.sips--;
+ else a.extraSips--;
  a.active='';arrange();sfx.pop();
- mealLabel(a.bites||a.sips?(sip?'기분 좋은 한 모금!':'맛있다!'):'잘 먹었어요! 더 쉬어도 좋아요')
+ if(party)sendMotion();
+ mealLabel(a.bites||a.sips||a.extraSips?(sip?'기분 좋은 한 모금!':'맛있다!'):'잘 먹었어요! 더 쉬어도 좋아요')
 }
 function reachFood(m,index,point,amount){
  const hand=new V3(index?-.328:.328,.768,-.45);
@@ -7576,7 +7649,7 @@ function liftSnack(c,a,t){
  const o=a.items.find(g=>g.userData.kind===a.active);
  if(!o)return;
  if(o.userData.pieces)return eatAtTable(c,a,o.userData,t);
- const n=o.userData.n,m=c.m,sip=a.active==='sip',side=sip?1:-1;
+ const n=o.userData.n,m=c.m,sip=a.active!=='bite',side=sip?1:-1;
  const straw=n===10||n===11,home=o.userData.home;
  const cycle=(a,b,c,d)=>easeMeal(t,a,b)*(1-easeMeal(t,c,d));
  const reach=cycle(0,.16,.81,.97),lift=cycle(.16,.44,.57,.81);
@@ -7595,14 +7668,15 @@ function liftSnack(c,a,t){
  m.face.rotation.z=side*(.04*lift+(.077+.013*(m.look%4))*relish);
  const mouth=new V3(0,-.092,-.318).applyEuler(m.face.rotation).add(m.face.position).applyEuler(m.upper.rotation).add(m.upper.position);
  const lip=new V3(a.x-mouth.x,mouth.y,a.z-mouth.z);
- const left=sip?a.sips:a.bites;
+ const left=remaining(a,a.active);
  const zAngle=sip?0:.25*lift;
  o.rotation.set(sip?(straw?-.13:-.65)*tilt:0,0,zAngle);
  const edge=sip?new V3(straw?.033:0,straw?.242:dishHeight[n],straw?0:-.071):
    new V3(n===0?[0,.039,.078,.124][left]:.036*left,0,-.032);
  const target=lip.sub(edge.applyEuler(o.rotation));
  o.position.lerpVectors(home,target,lift);
- o.position.y+=.065*Math.sin(Math.PI*lift);
+ o.position.y+=(a.active==='extra'?.151:.065)*Math.sin(Math.PI*lift);
+ if(a.active==='extra')o.position.x+=.077*Math.sin(Math.PI*lift);
  const hold=new V3(a.x-o.position.x-side*(sip?(straw||n===12?.143:.164):.10),o.position.y-(sip?.008:.068),a.z-o.position.z+.036);
  hold.y=Math.max(.868,hold.y);
  const hand=new V3(-side*.328,.768,-.45).lerp(hold,grasp);
@@ -7619,7 +7693,7 @@ function marketTick(dt){
  for(const s of stalls)if(Math.hypot(P.pos.x-s.x,P.pos.z-s.z)<9&&[0,1,2,4,7].includes(s.i))
   puff(new V3(s.x+rand(-1.88,.65),1.46,s.z+.94),true);
  if(meal){
-  const hot=meal.items.find(o=>[8,9,12].includes(o.userData.n));
+  const hot=meal.items.find(o=>[8,9,12].includes(o.userData.n)&&o.userData.left>0);
   if(hot&&!meal.active)puff(hot.position.clone().add(new V3(0,.12,0)),true)
  }
 }
