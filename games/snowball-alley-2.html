@@ -1042,6 +1042,86 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  #trip #marketRoute{min-height:38px;margin-top:6px;padding:5px}
 }
 @media(max-width:365px){#meal button{font-size:14px;padding:7px 10px}#snackShop{padding:11px}#snackShop h2{font-size:21px}}
+#cameraBtn{position:fixed;z-index:16;left:9px;top:9px;width:45px;height:45px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;background:#163c60ef;border:1.5px solid #fffe;color:white;cursor:pointer;box-shadow:0 3px #18334b59;touch-action:manipulation}
+#cameraBtn svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;fill:none;flex:none}
+#cameraBtn small{position:absolute;right:-4px;bottom:-4px;font:13px Jua,sans-serif;color:#17365b;border-radius:7px;padding:1px 4px;background:#ffdf7e}
+.phone #cameraBtn small,#cameraBtn[hidden],#workbench[hidden]{display:none}
+#cameraBtn:not([hidden])+#pauseBtn{left:61px;top:10px;height:43px}
+@media(orientation:portrait),(max-width:620px){
+ html.freePlay.roam #hud{left:calc(50% + 16px)}
+}
+@media(max-width:364px){
+ #cameraBtn{left:4px;width:42px}
+ #cameraBtn:not([hidden])+#pauseBtn{left:50px;width:40px}
+ html.freePlay.roam #hud #stageNotice{font-size:12px}
+}
+@media(orientation:landscape) and (min-width:621px){
+ html.freePlay.roam:not(.quick) #viewBtn{left:112px}
+ html.freePlay.roam:not(.quick) #lookLock{left:222px}
+ html.freePlay.roam.quick #lookLock{left:112px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ html.freePlay.roam.phone:not(.quick) #lookLock{left:218px}
+ html.freePlay.roam.quick #lookLock{left:112px}
+}
+#villageChoice,#craftBox{background:#fffaf0;box-shadow:0 6px #caa37a,0 20px 40px #0d2c4980;color:#203c58}
+#villageChoice header button,#craftBox header button{background:#ffe8c7;box-shadow:none}
+#villageChoice>button{width:100%;margin-top:14px;display:flex;align-items:center;gap:14px;padding:15px 12px;border-radius:19px;text-align:left}
+#villageChoice svg{width:clamp(56px,17vw,76px);flex:none}
+#villageChoice b{display:block;font:23px Jua,sans-serif}
+#villageChoice small{margin:5px 0 0;font-size:15px;color:#264661;line-height:1.38}
+#villageChoice>small{margin:20px 0 2px;text-align:center;font-size:14px;color:#71513f}
+#villageChoice #restStart{background:#e0f7ef;color:#056156;border-color:#8cd3c0;box-shadow:0 4px #72b6aa}
+#villageChoice #workStart{background:#ffebc9;color:#9c451c;border-color:#fac175;box-shadow:0 4px #d79250}
+#tripTools #workbench{min-height:46px;min-width:58px;background:#914023;border:2px solid #fff2cf;padding:5px 6px}
+#workbench span{display:block;color:#ffe7a0;font-size:14px}
+#workbench span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:4px;border:2px solid #ffea9d;box-shadow:inset 1px 1px #ce740c;border-radius:50%;background:#ffb522;vertical-align:-1px}
+#craftBox{width:min(408px,94vw);padding:14px 16px 20px}
+#orderCard{background:#ffe9c3;border-radius:15px;padding:9px 13px;margin:8px 0;color:#82421e}
+#buyer{font:15px Jua,sans-serif;color:#9d4720}
+#orderCard #wish{font-size:18px;color:#422e27;margin:3px 0 0}
+#sampleDoll{width:100%;height:clamp(135px,29dvh,233px);border-radius:16px;background:linear-gradient(#c5e8ff 65%,#eff9ff);display:block;object-fit:contain;touch-action:none}
+#dollOptions>div{display:flex;gap:5px;margin-top:10px;align-items:center}
+#dollOptions button{padding:3px 1px;flex:1;font-size:15px;min-width:0;min-height:41px;white-space:nowrap;box-shadow:0 2px #b7d4e6}
+#dollOptions button[aria-pressed=true]{background:#20466a;border-color:#20466a;color:white;box-shadow:0 2px #0c2741}
+#dollOptions button i{display:block;margin:0 auto 1px;width:19px;height:10px;border-radius:5px;border:1px solid #fff9}
+#craftInfo{font-size:15px;line-height:1.4;text-align:center;padding:11px 0 8px;color:#3c5873;white-space:pre-line}
+#craftBox #sellDoll{background:#087768;box-shadow:0 4px #044940}
+#craftBox button:disabled{opacity:1;background:#d6e1e8!important;box-shadow:0 3px #a8bbc4!important;color:#445c70}
+#findSnow,#snackShop #shopWork{width:100%;background:#1b5475;color:white;box-shadow:0 3px #143349}
+#snackShop #shopWork{margin:3px 0 10px}
+#trip #marketRoute{font-size:16px}
+@media(max-width:358px){#dollOptions button{font-size:13px}#dollOptions>div{gap:3px}#villageChoice>button{gap:9px;padding:10px}}
+@media(orientation:landscape) and (max-height:540px){
+ #villageChoice{width:min(680px,95vw)}
+ #villageChoice>button{width:49%;display:inline-flex;font-size:14px;gap:7px;padding:10px 7px;vertical-align:top}
+ #villageChoice svg{width:51px}
+ #villageChoice small{font-size:14px}
+ #craftBox{width:min(695px,96vw);padding:8px 12px 13px}
+ #craftBody{display:grid;grid-template-columns:4fr 5fr;gap:13px;align-items:center}
+ #sampleDoll{height:clamp(110px,43dvh,218px)}
+ #dollOptions>div{gap:3px;margin-top:6px}
+ #craftInfo{padding:7px 0 5px;font-size:14px}
+ #dollOptions button{font-size:14px}
+ #orderCard #wish{font-size:16px}
+}
+#trip #mapWork{display:block;width:100%;min-height:42px;background:#8e4427;color:white;border:2px solid ivory;border-radius:14px;margin-top:10px}
+#trip #mapWork[hidden]{display:none}
+@media(orientation:landscape) and (min-width:621px) and (max-width:930px){
+ html.freePlay.roam:not(.quick) #hud{left:73%}
+ html.freePlay.roam.quick #hud{left:54%}
+}
+@media(orientation:landscape) and (max-width:620px) and (max-height:500px){
+ html.freePlay.roam.phone:not(.quick) #lookLock{left:111px}
+ html.freePlay.roam #hudHead{flex-direction:column;gap:2px}
+}
+@media(max-width:760px),(pointer:coarse){
+ html.freePlay.roam:not(.quick) #stageNotice{left:calc(50% + 16px);top:40px;right:auto;transform:translateX(-50%);max-width:none;white-space:nowrap;font-size:12px}
+}
+@media(orientation:landscape) and (min-width:621px) and (max-width:930px){
+ html.freePlay.roam:not(.quick) #stageNotice{left:73%}
+}
+
 </style>
 </head>
 <body>
@@ -1076,10 +1156,11 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
   <button id="mainSnack" aria-pressed="true"></button>
   <div id="sips"></div>
   <p id="priceTag" role="status"></p>
+  <button id="shopWork" hidden>공방에서 눈인형 팔기</button>
   <button id="paySnack" class="hot">사서 앉기</button>
   <button id="restOnly">그냥 쉬기 · 무료</button>
   <button id="otherShop">다른 가게</button>
-  <small>간식을 한 번 더 누르면 음료만 살 수 있어요. 처음 받는 동전은 8개예요. 8초 쉬면 1개씩 최대 8개까지 채워져요.</small>
+  <small id="shopInfo"></small>
  </section>
 </dialog>
 <div id="meal" hidden>
@@ -1091,6 +1172,43 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  <div id="leftovers"></div>
  <p id="leaveHint">일어나면 남은 음식과 음료는 치워져요.</p>
  <footer><button id="keepEating" autofocus>계속 먹기</button><button id="leaveNow">일어날래요</button></footer>
+</dialog>
+<dialog id="villageChoice" class="onlineBox" aria-labelledby="chooseTitle">
+ <header><h2 id="chooseTitle">어느 마을로 갈까요?</h2><button id="exitChoice" aria-label="처음으로">×</button></header>
+ <button id="restStart">
+  <svg viewBox="0 0 80 80" aria-hidden="true">
+   <circle cx="40" cy="40" r="39" fill="#b3e8e1"/><ellipse cx="40" cy="63" rx="28" ry="6" fill="#4dafa5"/>
+   <ellipse cx="40" cy="60" rx="29" ry="6" fill="#fff"/><circle cx="59" cy="43" r="10" fill="none" stroke="#ca4838" stroke-width="6"/>
+   <path fill="#e96145" d="M16 32h42v15q-1 15-21 15T16 47Z"/><ellipse cx="37" cy="32" rx="21" ry="6" fill="#fff6dc"/><ellipse cx="37" cy="33" rx="18" ry="4" fill="#88472d"/>
+   <g fill="none" stroke="#fffcf0" stroke-width="3.5" stroke-linecap="round"><path d="M31 23c5-5-6-6 0-13M43 22c5-5-5-6 0-11M37 42v13m-6-10 12 7m0-7-12 7"/></g>
+  </svg>
+  <span><b>쉬는 마을</b><small>산책하고 사진도 찍어요.<br>쉬면 동전이 다시 채워져요.</small></span>
+ </button>
+ <button id="workStart">
+  <svg viewBox="0 0 80 80" aria-hidden="true">
+   <circle cx="40" cy="40" r="39" fill="#ffd38b"/><ellipse cx="40" cy="66" rx="27" ry="5" fill="#d79451"/>
+   <g fill="#fff"><ellipse cx="39" cy="54" rx="20" ry="13"/><ellipse cx="39" cy="34" rx="19" ry="15"/><ellipse cx="28" cy="17" rx="6" ry="14" transform="rotate(-17 28 17)"/><ellipse cx="50" cy="17" rx="6" ry="14" transform="rotate(17 50 17)"/></g>
+   <g fill="#24395a"><circle cx="31" cy="33" r="2.4"/><circle cx="47" cy="33" r="2.4"/></g><path d="M35 37q4 5 8 0" stroke="#423e52" stroke-width="2" fill="none"/>
+   <path d="M24 46q15 5 30 0m-7 2 4 12" fill="none" stroke-linecap="round" stroke="#297892" stroke-width="6"/>
+   <circle cx="61" cy="58" r="11" fill="#f6a826" stroke="#fff4bc" stroke-width="3"/><path d="m61 51 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z" fill="#fff3be"/>
+  </svg>
+  <span><b>일하는 마을</b><small id="workSummary"></small></span>
+ </button>
+ <small>두 마을의 눈사람은 이 브라우저에 따로 저장돼요.</small>
+</dialog>
+<dialog id="craftBox" class="onlineBox" aria-labelledby="craftTitle">
+ <header><h2 id="craftTitle">눈인형 공방</h2><button id="exitCraft" aria-label="공방 닫기">×</button></header>
+ <div id="craftBody">
+  <section><div id="orderCard"><b id="buyer"></b><p id="wish"></p></div>
+   <canvas id="sampleDoll" width="424" height="424" aria-label="만드는 눈인형"></canvas>
+  </section>
+  <section>
+   <div id="dollOptions"></div>
+   <div id="craftInfo" role="status"></div>
+   <button id="sellDoll" class="hot">만들어 팔기</button>
+   <button id="findSnow" hidden>눈 뭉치러 가기</button>
+  </section>
+ </div>
 </dialog>
 <dialog id="winterDoor" class="onlineBox" aria-labelledby="winterTitle">
  <header><h2 id="winterTitle">함께 놀기</h2><button id="doorClose" aria-label="닫기">×</button></header>
@@ -1147,12 +1265,14 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
 </div>
 <div id="tripTools" hidden>
  <button id="showTrail" aria-label="겨울 지도 열기"><canvas id="trailMini" width="144" height="144"></canvas><span>지도</span></button>
+ <button id="workbench" hidden>공방</button>
  <button id="undoBreak" hidden>되돌리기</button>
 </div>
 <dialog id="trip" aria-labelledby="tripName">
  <header><h2 id="tripName">겨울 지도</h2><button id="exitTrip" aria-label="지도 닫기">×</button></header>
  <p>가고 싶은 곳을 누르면 바로 이동해요.</p>
  <div id="tripGrid"></div>
+ <button id="mapWork" hidden>눈인형 공방</button>
  <button id="marketRoute">눈꽃 장터 · 간식과 음료 고르기</button>
  <footer><span id="tripCount"></span><span>주황색 표시가 내 위치예요</span></footer>
 </dialog>
@@ -1177,7 +1297,8 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
 <button id="viewBtn" class="hidden" aria-label="하늘에서 내려다보기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span id="viewLabel">위에서 보기</span><span id="viewKey"></span></button>
 <button id="lookLock" aria-pressed="false"><span>시선 고정</span><small></small></button>
 <div id="skyPointer" hidden><i>↑</i><span></span></div>
-<button id="pauseBtn" class="hidden">Ⅱ</button>
+<button id="cameraBtn" hidden aria-label="기념사진 찍기" title="기념사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.8h3l1.8-3h7.4l1.8 3h3c1.1 0 2 .9 2 2v9.4c0 1.1-.9 2-2 2h-17c-1.1 0-2-.9-2-2V8.8c0-1.1.9-2 2-2z"/><circle cx="12" cy="13" r="4.2"/><path d="M18.6 10h.2"/></svg><small></small></button>
+<button id="pauseBtn" class="hidden" aria-label="일시정지">Ⅱ</button>
 <div id="prompt" class="hidden"><span id="ptext"></span><span id="gbar"><i></i></span></div>
 <div id="msg"></div>
 <div id="cd"></div>
@@ -1302,6 +1423,8 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
     </details>
     <section class="guideGroup">
      <h3>혼자 놀기 · 아홉 지역</h3>
+     <p>쉬는 마을과 함께 놀기에서는 식탁에서 쉬면 동전이 다시 채워져요. 일하는 마을의 공방에서는 주문에 맞춰 눈인형을 만들고 팔아요. 두 마을의 눈사람은 따로 저장돼요.</p>
+     <p>왼쪽 위 카메라를 누르면 식탁에서도 사진을 찍을 수 있어요. 사진에 별명과 버튼은 나오지 않아요.</p>
      <p>지도에서 가고 싶은 곳을 골라요. 시간 제한 없이 눈사람을 만들고 이 브라우저에 최대 72개까지 저장해요. 다른 기기나 브라우저로는 옮겨지지 않아요.</p>
      <p>가까이 가면 다시 꾸밀 수 있어요. 세 번 맞히면 무너지고, 같은 놀이에서 마지막으로 부순 눈사람은 되돌릴 수 있어요.</p>
     </section>
@@ -2727,6 +2850,9 @@ addEventListener('keydown', e => {
   if (state !== 'play' && state !== 'countdown') return;
   if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
   const k = gameKey(e);
+  if(state==='play'&&!$('cameraBtn').hidden&&k===cameraKey()&&!document.querySelector('dialog[open]')){
+    e.preventDefault();if(!e.repeat)quickPhoto();return
+  }
   if(meal&&state==='play'){
     if($('leaveTable').open)return;
     if(k==='tab'&&party){e.preventDefault();openRoom();return}
@@ -4823,7 +4949,7 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  if(b.dataset.open==='gear'){drawProfile();drawFaces()}
  if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
-  $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요. 함께 놀 때는 모두 같은 날씨를 사용해요. 혼자 놀기와 함께 놀기 마을에서는 잠시 멈춤을 누르면 기념사진을 찍을 수 있어요.';
+  $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요. 함께 놀 때는 모두 같은 날씨를 사용해요. 마을에서는 왼쪽 위 카메라로 바로 사진을 찍어요.';
   $('viewHelp').textContent='등 뒤에서 볼 때는 이동하는 쪽을 봐요. '+(isTouch?'시선 고정 버튼':lockKey().toUpperCase()+' 키')+'을 누르면 앞을 보며 옆이나 뒤로 움직여요. 대결 중 고정한 상태에서 '+(isTouch?'오른쪽 빈 곳을 톡 누르면':keyName(activeBindings.track)+' 키를 누르면')+' 상대를 따라봐요. 직접 방향을 돌리면 다시 그쪽을 봐요. 하늘에서 내려다보면 화면 위쪽이 항상 북쪽이에요. '+(isTouch?'화면 위의 보기 버튼':viewKey().toUpperCase()+' 키')+'을 눌러 바꿔 보세요.';
  $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
@@ -5501,10 +5627,25 @@ function restoreChapter(data){
 // 결승의 캐릭터와 경기장을 그대로 사용해 저장할 수 있는 사진을 만든다.
 let portraitKids=null;
 // 별명과 조준선, 버튼이 없는 현재 장면을 기기에만 저장한다.
-$('snapTown').onclick=()=>{
+const cameraKey=()=>[...'pcfgqrtyuiop1234567890'].find(k=>![...Object.values(activeBindings),viewKey(),typeKey(),lockKey(),tripKey()].includes(k));
+let directPhoto=false;
+function quickPhoto(){
+ if(state!=='play'||!freePlay()||party&&!openVillage()||document.querySelector('dialog[open]'))return;
+ state='paused';clearKeys();cancelCharge();resetTouchInput();
+ if(document.pointerLockElement)document.exitPointerLock();
+ directPhoto=true;
+ try{townPhoto()}catch{
+  directPhoto=false;resumeGame();showMsg('사진을 담지 못했어요. 다시 시도해 주세요.')
+ }
+}
+$('cameraBtn').onclick=quickPhoto;
+$('cameraBtn').ontouchstart=e=>e.stopPropagation();
+$('snapTown').onclick=townPhoto;
+function townPhoto(){
  if(state!=='paused'||!freePlay()||party&&!openVillage())return;
  const card=$('memory'),ctx=card.getContext('2d'),scale=renderer.getPixelRatio();
  const omit=[aimLine,aimRing,aimDot,skyMarks,locator];
+ if(cameraHidesPlayer)omit.push(P.m.root);
  if(party)for(const c of party.peers.values())if(c.tag)omit.push(c.tag);
  const visible=omit.filter(o=>o.visible);
  try{
@@ -5565,6 +5706,11 @@ function victoryPhoto(){
  $('postcard').showModal()
 }
 $('photoBtn').onclick=victoryPhoto;
+$('postcard').addEventListener('close',()=>{
+ if(!directPhoto)return;
+ directPhoto=false;
+ if(state==='paused'&&!document.querySelector('dialog[open]')&&$('pause').classList.contains('hidden'))resumeGame()
+});
 $('closePhoto').onclick=()=>$('postcard').close();
 
 // 성장 기록과 눈덩이 주머니
@@ -5640,6 +5786,11 @@ function syncBag(){
  const b=$('typePick');b.hidden=!live||town()||practiceStep!==null;
  $('visit').hidden=!live||!town()||!!(party&&(!openVillage()&&party.info.mode!=='show'||party.info.result||party.info.vote));
  $('tripTools').hidden=!live||!freePlay()||!!(party&&!openVillage());
+ const cameraButton=$('cameraBtn');
+ if(cameraButton.hidden!==$('tripTools').hidden){
+  cameraButton.hidden=$('tripTools').hidden;
+  if(!isTouch)cameraButton.lastElementChild.textContent=keyName(cameraKey())
+ }
  $('partyHud').hidden=!party||!live;
  if(b.hidden)return;
  const spec=currentBall(),t=types[kind];
@@ -5668,9 +5819,11 @@ function displayBag(){
  }
 }
 // 특별 경기는 정규 경기의 자동 저장을 덮어쓰지 않는다.
-const freePlay=()=>activity==='free';
+const working=()=>activity==='work';
+const freePlay=()=>activity==='free'||working();
 const activities={
- free:{title:'혼자 놀기',map:'winter',hint:'지도에서 눈꽃 장터를 찾아 간식도 먹고 쉬어 가요.'},
+ free:{title:'쉬는 마을',map:'winter',hint:'카메라로 사진을 찍고, 지도에서 눈꽃 장터를 찾아 쉬어 가요.'},
+ work:{title:'일하는 마을',map:'winter',hint:'공방에서 첫 주문을 받아요. 눈인형 하나에 동전 2개!'},
  trio:{title:'3 대 3 · 눈꽃 축제장',map:'fair',hint:'민준, 수아와 한 팀이에요. 빨강팀을 합쳐서 세 번 맞혀요.'},
  flag:{title:'깃발 뺏기',map:'playground',hint:'빨간 깃발을 가져와 파란 원에 돌아오세요. 맞으면 깃발을 놓쳐요.'},
  walk:{title:'우리 동네 산책',map:'town',hint:'번호가 있는 곳에서 경기를 열거나 눈사람을 만들어요.'},
@@ -5872,7 +6025,11 @@ function prepareWalk(){
  document.documentElement.classList.toggle('freePlay',freePlay());
  for(const r of stopRings)r.visible=!freePlay();
  for(const m of markerLabels)m.visible=false;
- if(freePlay()){pocketCoins=8;P.pitch=0;if(!party)loadFriends();region=-1;miniClock=0}
+ if(freePlay()){
+  P.pitch=0;if(!party)loadFriends();region=-1;miniClock=0;
+  $('workbench').hidden=!working();
+  if(working()){loadLedger();showDisplays();refreshWallet()}else pocketCoins=8
+ }
  completed=0;nearest=-1;progress=stops.map(()=>0);walkWait=0;
  C.m.root.visible=false;setFollowingOpponent(false);
  for(const m of walkMen)m.visible=false;
@@ -5881,13 +6038,15 @@ function endWalk(){
  clearMeal();if(shopBox.open)shopBox.close();orderAt=null;$('visit').removeAttribute('data-shop');
  if(freePlay()){
   $('tripTools').hidden=true;$('undoBreak').hidden=true;broken=null;
+  $('cameraBtn').hidden=true;$('workbench').hidden=true;
+  if(working()){closeOrder(false);clearDisplays();orderLook=null}
   sun.target.position.set(0,0,0);sun.position.set(-10,19,9)
  }
  document.documentElement.classList.remove('freePlay');
  for(const r of stopRings)r.visible=true;
  clearFriends();
  for(const m of walkMen)m.visible=false}
-function walkStatus(){if(party)return socialHUD();if(freePlay())return '눈사람 '+friends.length+'/'+friendLimit+' · 눈 '+P.ammo+'/'+maxAmmo;return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
+function walkStatus(){if(party)return socialHUD();if(working())return '판매 '+ledger.sales+' · 눈 '+P.ammo+'/'+maxAmmo;if(freePlay())return '눈사람 '+friends.length+'/'+friendLimit+' · 눈 '+P.ammo+'/'+maxAmmo;return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
 function walkTick(dt){
  if(freePlay())return freeTick(dt);
  walkWait-=dt;
@@ -6051,7 +6210,8 @@ function winterFriend([shape,face,cap,hue,scale]){
 }
 const locator=ringAt(scene,0,0,.96,.098,luminous(0x008882),.063);
 locator.visible=false;
-let siteOK=false,nearFriend=null,lastFriends=null;
+let siteOK=false,nearFriend=null;
+const friendCache=new Map(),villageKey=()=>working()?friendsKey+'.work':friendsKey;
 function addFriend(d){
  const g=winterFriend(d.look);g.position.set(d.x,0,d.z);g.rotation.y=d.angle;scene.add(g);
  const s=sizes[d.look[4]];
@@ -6062,12 +6222,12 @@ function clearFriends(){
  friends.length=0;nearFriend=null;locator.visible=false
 }
 function storeFriends(){
- lastFriends=friends.map(f=>f.d);
- try{localStorage.setItem(friendsKey,JSON.stringify(lastFriends));return true}catch{return false}
+ const lastFriends=friends.map(f=>f.d);friendCache.set(villageKey(),lastFriends);
+ try{localStorage.setItem(villageKey(),JSON.stringify(lastFriends));return true}catch{return false}
 }
 function loadFriends(){
- let values=lastFriends;
- if(!values)try{values=JSON.parse(localStorage.getItem(friendsKey))}catch{}
+ let values=friendCache.get(villageKey());
+ if(!values)try{values=JSON.parse(localStorage.getItem(villageKey()))}catch{}
  if(!Array.isArray(values))return;
  for(const d of values.slice(0,friendLimit)){
   if(!d||![d.x,d.z,d.angle].every(Number.isFinite)||Math.abs(d.x)>86||Math.abs(d.z)>83||!Array.isArray(d.look))continue;
@@ -6122,7 +6282,15 @@ function freeTick(dt){
  if(b.textContent!==name)b.textContent=name;
  b.disabled=!(nearFriend||siteOK)
 }
-$('freeStart').onclick=()=>startGame('free');
+$('freeStart').onclick=()=>{
+ loadLedger();
+ $('workSummary').textContent=ledger.sales?'판매 '+ledger.sales+'개 · 동전 '+ledger.coins+'개':'눈인형을 팔아 간식값을 벌어요.';
+ $('villageChoice').showModal()
+};
+$('exitChoice').onclick=()=>$('villageChoice').close();
+for(const [id,mode] of [['restStart','free'],['workStart','work']]){
+ $(id).onclick=()=>{$('villageChoice').close();startGame(mode)}
+}
 const makerBox=$('makerDialog'),studio=new THREE.Scene(),portraitLens=new THREE.PerspectiveCamera(33,1,.1,40);
 studio.background=new THREE.Color(0xc5e8ff);
 const lamp=new THREE.DirectionalLight(0xffecd9,2.1);lamp.position.set(-3,5,4);
@@ -6137,16 +6305,19 @@ for(const x of [-1.86,1.94]){
  }
 }
 let mannequin=null,spin=0,choices=[],buildSlot=-1,editing=null,dragSpin=null;
-function displayFriend(){
- const cv=renderer.domElement,w=cv.width,h=cv.height,side=Math.min(w,h),target=$('preview');
+function displayFriend(target=$('preview'),lookModel=mannequin,look=choices,angle=spin){
+ const cv=renderer.domElement,w=cv.width,h=cv.height;
+ const wide=target.id==='sampleDoll',ratio=wide?Math.max(1,target.clientWidth/target.clientHeight):1;
+ if(wide)target.width=Math.round(target.height*ratio);
+ const side=Math.min(w/ratio,h);
  portraitLens.aspect=w/h;
  portraitLens.fov=2*Math.atan(.29*h/side)*180/Math.PI;portraitLens.updateProjectionMatrix();
- const size=sizes[choices[4]],height=[2.52,2.66,2.07,1.73,2.13][choices[0]]+(choices[0]!==1&&[1,2].includes(choices[2])?.36:0);
+ const size=sizes[look[4]],height=[2.52,2.66,2.07,1.73,2.13][look[0]]+(look[0]!==1&&[1,2].includes(look[2])?.36:0);
  const mid=height*size*.49,dist=Math.max(4.78,height*(1.45+.82*size));
- portraitLens.position.set(0,mid+.165*dist,dist);portraitLens.lookAt(0,mid,0);mannequin.rotation.y=spin;
+ portraitLens.position.set(0,mid+.165*dist,dist);portraitLens.lookAt(0,mid,0);lookModel.rotation.y=angle;
  renderer.render(studio,portraitLens);
  const ctx=target.getContext('2d');
- ctx.drawImage(cv,(w-side)/2,(h-side)/2,side,side,0,0,target.width,target.height);
+ ctx.drawImage(cv,(w-side*ratio)/2,(h-side)/2,side*ratio,side,0,0,target.width,target.height);
  renderWorld()
 }
 function fitFriend(){
@@ -6633,6 +6804,7 @@ function openTrip(){
   b.lastChild.textContent=(peers?peers+'명 · ':'')+count+'개';b.setAttribute('aria-label',fields[i][0]+' 이동 · 눈사람 '+count+'개')
  });
  $('tripCount').textContent='눈사람 '+friends.length+' / '+friendLimit;
+ $('mapWork').hidden=!working();$('mapWork').textContent='눈인형 공방 · 동전 '+ledger.coins+'개';
  $('marketRoute').hidden=!marketOpen();tripBox.showModal()
 }
 function closeTrip(){tripBox.close();if(state==='paused')resumeGame()}
@@ -7137,7 +7309,119 @@ function onlineFrame(dt){
  }
  if(!openVillage()&&r.mode!=='show')locator.visible=false
 }
-// 가게 이용과 식사. 동전과 주문은 한 번의 마을 방문 동안만 유지한다.
+// 주문과 잔액은 일하는 마을에서만 기록한다. 판매용 인형은 마을 눈사람과 독립적이다.
+const ledgerKey='snowball-firstsnow2.work.v1',craft=$('craftBox');
+let ledger={sales:0,coins:0,stock:[]},temporaryWallet=false,orderLook=null,modelDoll=null;
+const counterDolls=new Map();
+function loadLedger(){
+ if(temporaryWallet)return;
+ try{
+  const book=JSON.parse(localStorage.getItem(ledgerKey));
+  if(!book||![book.sales,book.coins].every(v=>Number.isSafeInteger(v)&&v>=0)||!Array.isArray(book.stock))return;
+  ledger={sales:book.sales,coins:book.coins,stock:book.stock.slice(0,8).map(d=>
+   Array.isArray(d)&&d.length===5&&d.every((v,i)=>Number.isInteger(v)&&v>=0&&v<dressOptions[i].length-1)?d:null)}
+ }catch{}
+}
+function refreshWallet(){
+ $('workbench').innerHTML='공방<span>'+ledger.coins+'</span>';
+ $('workbench').setAttribute('aria-label','눈인형 공방 · 동전 '+ledger.coins+'개')
+}
+function saveLedger(){
+ try{localStorage.setItem(ledgerKey,JSON.stringify(ledger));temporaryWallet=false}catch{temporaryWallet=true}
+ refreshWallet()
+}
+function clearDisplays(){
+ for(const g of counterDolls.values())scene.remove(g);
+ counterDolls.clear()
+}
+function showDisplays(){
+ clearDisplays();
+ ledger.stock.forEach((look,i)=>{
+  if(!look)return;
+  const s=stalls[i],shelf=new THREE.Group();
+  shelf.position.set(s.x-1.11,1.72,s.z+1.12);
+  cube(shelf,woodMat,0,-.042,0,.88,.084,.62);
+  for(const x of [-.4,.4])cube(shelf,woodMat,x,.62,-.21,.032,1.28,.032);
+  const doll=winterFriend(look);doll.scale.setScalar(.346);doll.rotation.y=.18;
+  shelf.add(doll);scene.add(shelf);counterDolls.set(i,shelf)
+ })
+}
+function nextOrder(){
+ const t=ledger.sales;
+ return {shop:stalls[(t*3)%8],shape:[1,3,4,2,0][t%5],color:(t*5+3)%6}
+}
+function paintOrder(){
+ const {shop,shape,color}=nextOrder();
+ const hasSnow=P.ammo>=2,match=shape===orderLook[0]&&color===orderLook[3];
+ $('buyer').textContent=shop.owner+'네 '+shop.name+'  ·  주문 '+(ledger.sales+1);
+ $('wish').textContent=['빨간','귤색','초록','파란','보라','분홍'][color]+' 목도리를 두른 '+dressOptions[0][shape+1]+' 인형을 부탁해요!';
+ for(const b of $('dollOptions').querySelectorAll('button'))b.setAttribute('aria-pressed',String(orderLook[b.dataset.part]===+b.dataset.n));
+ if(modelDoll)studio.remove(modelDoll);
+ modelDoll=winterFriend(orderLook);studio.add(modelDoll);
+ displayFriend($('sampleDoll'),modelDoll,orderLook,.21);
+ $('sampleDoll').setAttribute('aria-label',[0,3,1].map(i=>dressOptions[i][orderLook[i]+1]).join(' · '));
+ const need=shape!==orderLook[0]?'모양':color!==orderLook[3]?'목도리 색':'';
+ $('craftInfo').textContent='눈덩이 '+P.ammo+'개 보유 · 재료 2개 · 동전 '+ledger.coins+'개\n'+
+  (!hasSnow?'눈밭에서 눈을 더 뭉쳐 주세요.':match?'주문과 딱 맞아요! 표정은 자유롭게 골라요.':'주문에 맞게 '+need+'을 골라 주세요.');
+ $('sellDoll').disabled=!match||!hasSnow;$('sellDoll').hidden=!hasSnow;
+ $('sellDoll').textContent='만들어 팔기 · 동전 +2';
+ $('findSnow').hidden=hasSnow
+}
+for(const part of [0,3,1]){
+ const line=document.createElement('div'),[label,...items]=dressOptions[part];
+ line.setAttribute('role','group');line.setAttribute('aria-label',label);
+ items.forEach((text,n)=>{
+  const btn=document.createElement('button');btn.textContent=text;
+  btn.dataset.n=n;btn.dataset.part=part;
+  if(part===3){
+   const swatch=document.createElement('i');
+   swatch.style.background='#'+thread[n].toString(16).padStart(6,'0');btn.prepend(swatch)
+  }
+  btn.onclick=()=>{orderLook[part]=n;paintOrder();sfx.pop()};
+  line.append(btn)
+ });
+ $('dollOptions').append(line)
+}
+function openOrder(){
+ if(!working()||meal||craft.open||!(state==='play'||shopBox.open||tripBox.open))return;
+ if(shopBox.open){shopBox.close();orderAt=null}
+ if(tripBox.open)tripBox.close();
+ state='paused';clearKeys();cancelCharge();resetTouchInput();
+ if(document.pointerLockElement)document.exitPointerLock();
+ loadLedger();refreshWallet();
+ orderLook??=[0,0,0,nextOrder().color===0?1:0,1];
+ craft.showModal();craft.scrollTop=0;paintOrder()
+}
+function closeOrder(resume=true){
+ if(!craft.open)return;
+ craft.close();
+ if(modelDoll)studio.remove(modelDoll);
+ modelDoll=null;
+ if(resume&&state==='paused')resumeGame()
+}
+addEventListener('resize',()=>{if(craft.open)paintOrder()});
+$('workbench').onclick=openOrder;
+$('shopWork').onclick=openOrder;
+$('mapWork').onclick=openOrder;
+$('exitCraft').onclick=()=>closeOrder();
+craft.oncancel=e=>{e.preventDefault();closeOrder()};
+$('findSnow').onclick=()=>{
+ closeOrder();
+ showHint(isTouch?(quick?'눈밭에 잠시 멈추면 눈을 뭉쳐요.':'눈밭에서 눈 뭉치기를 길게 눌러요.'):keyName(activeBindings.gather)+' 키를 눌러 눈을 뭉쳐요.')
+};
+$('sellDoll').onclick=()=>{
+ if(!craft.open||!working()||!orderLook||P.ammo<2)return;
+ const {shop,shape,color}=nextOrder();
+ if(orderLook[0]!==shape||orderLook[3]!==color)return;
+ const point=nearbyPoint(shop.x-1.15,shop.z+2.94);
+ if(!point){$('craftInfo').textContent='가게 앞에 빈자리가 필요해요.';return}
+ ledger.stock[shop.i]=[...orderLook];ledger.sales++;ledger.coins+=2;saveLedger();
+ P.ammo-=2;P.gatherT=0;updateHUD();orderLook=null;
+ closeOrder();showDisplays();goMarketPoint(point);sfx.pop();
+ showMsg('판매 완료 · 동전 +2','#fff0ac',1.55);
+ showHint(temporaryWallet?'이 창에서만 판매 기록을 보관할 수 있어요.':shop.owner+'네 가게에 전시했어요. 간식을 고르거나 공방에서 다음 주문을 받아요.');hintT=4
+};
+
 let pocketCoins=8,orderAt=null,includeFood=true,juice=-1,meal=null,shopSteam=0;
 const marketOpen=()=>freePlay()&&(!party||party.info.mode==='town');
 const shopBox=$('snackShop');
@@ -7165,7 +7449,7 @@ function closeShop(){
 }
 function shopList(){
  pauseForShop();orderAt=null;
- $('shopTitle').textContent='눈꽃 장터 · 동전 '+pocketCoins+'개';
+ $('shopTitle').textContent='눈꽃 장터 · 동전 '+balance()+'개';
  $('directory').hidden=false;$('counter').hidden=true;
 }
 function shopOrder(s){
@@ -7177,12 +7461,16 @@ function shopOrder(s){
  $('mainSnack').textContent=s.name+(s.i===7?' + 국물':'')+' · 동전 1개';
  price()
 }
+function balance(){return working()?ledger.coins:pocketCoins}
 function price(){
  const n=Number(includeFood)+Number(juice>=8);
  $('mainSnack').setAttribute('aria-pressed',String(includeFood));
  [...$('sips').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(juice===j+8)));
- $('priceTag').textContent='눈꽃 동전 '+pocketCoins+'개 보유 · '+(n>pocketCoins?'쉬면서 동전을 모아요':n?'합계 '+n+'개':'간식이나 음료를 골라요');
- $('paySnack').disabled=!n||n>pocketCoins
+ const wallet=balance(),short=n>wallet;
+ $('priceTag').textContent='동전 '+wallet+'개 보유 · '+(short?(working()?'동전 '+(n-wallet)+'개가 부족해요':'쉬면서 동전을 모아요'):n?'합계 '+n+'개':'간식이나 음료를 골라요');
+ $('shopInfo').textContent='간식을 한 번 더 누르면 음료만 살 수 있어요. '+(working()?'공방에서 눈인형을 하나 팔면 동전 2개를 받아요.':'8초 쉬면 동전이 1개씩 최대 8개까지 채워져요.');
+ $('shopWork').hidden=!working()||!short;
+ $('paySnack').disabled=!n||short
 }
 function freeSpot(x,z){
  return !obstacles.some(o=>distPtAABB(x,z,o)<.46)&&!friends.some(f=>Math.hypot(f.pos.x-x,f.pos.z-z)<1.52)
@@ -7231,13 +7519,15 @@ $('paySnack').onclick=()=>sitDown(true);$('restOnly').onclick=()=>sitDown(false)
 function sitDown(buy){
  const s=orderAt;if(!s||!marketOpen()||!shopBox.open||party&&!party.live)return;
  const cost=buy?Number(includeFood)+Number(juice>=8):0;
- if(cost>pocketCoins||buy&&!cost)return;
+ if(cost>balance()||buy&&!cost)return;
  const sides=party&&party.id%2===0?[1,-1]:[-1,1];
  const side=sides.find(k=>!party||![...party.peers.values()].some(c=>Math.hypot(c.dest.x-s.bx-.541*k,c.dest.z-s.z)<.58));
  if(!side){$('priceTag').textContent='두 자리 모두 찼어요. 다른 가게를 골라요.';return}
  const food=buy&&includeFood?s.i:-1,drink=buy?juice:-1;
  const cups=food===7?[12]:[];if(drink>=8)cups.push(drink);
- pocketCoins-=cost;
+ if(working()){
+  if(cost){ledger.coins-=cost;saveLedger()}
+ }else pocketCoins-=cost;
  const x=s.bx+side*.541,z=s.z;
  meal={shop:s,x,z,cost,food,cups,bites:food<0?0:3,sips:cups.length?3:0,extraSips:cups.length>1?3:0,time:0,active:'',progress:0,earn:0,items:[],from:P.pos.clone(),yaw:P.yaw,pitch:P.pitch};
  shopBox.close();orderAt=null;clearKeys();resetTouchInput();htmlRoot.classList.add('resting');
@@ -7405,7 +7695,7 @@ function arrange(a=meal){
  }
 }
 function mealLabel(text){
- $('yummy').textContent=text+'  ·  동전 '+pocketCoins+'개'
+ $('yummy').textContent=text+'  ·  동전 '+balance()+'개'
 }
 function eat(kind){
  const a=meal;if(!a||a.active||state!=='play'||$('leaveTable').open||!remaining(a,kind))return;
@@ -7548,7 +7838,7 @@ function mealTick(dt){
  if($('leaveTable').open)dt=0;
  P.yaw=Math.PI;P.kb.set(0,0,0);P.slide.set(0,0,0);
  seated(P,a.time+=dt);locator.visible=false;aimLine.visible=aimDot.visible=aimRing.visible=skyMarks.visible=false;
- if((a.earn+=dt)>=8){
+ if(!working()&&(a.earn+=dt)>=8){
   a.earn-=8;if(pocketCoins<8){pocketCoins++;mealLabel('쉬면서 동전 1개를 모았어요');sfx.pop()}
  }
  if(!a.active)return;
