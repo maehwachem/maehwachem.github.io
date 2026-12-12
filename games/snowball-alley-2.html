@@ -1072,6 +1072,11 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
 #bakeLegend{margin-top:5px;display:grid;grid-template-columns:2fr 2fr 1fr;font-size:14px}
 #bakeLegend span:nth-child(2){color:#006e54}
 #bakeLegend span:last-child{color:#b23926}
+#bakeHeat.firstSide #bakeBar{background:linear-gradient(90deg,#f4ce86 12%,var(--fillZone,#b9d4d2) 12% 44%,#f4ce86 44% 56%,#159476 56% 80%,#e16743 80%)}
+#bakeHeat.firstSide.choose{--fillZone:#159476}
+#bakeHeat.firstSide #bakeLegend{grid-template-columns:56fr 24fr 20fr}
+#bakeHeat.choose #bakeLegend span:first-child{color:#006e54}
+#bakeHeat.firstSide:not(.choose) #bakeLegend span:first-child{color:#496266}
 @media(orientation:portrait) and (max-height:670px){
  #bakery{width:min(94vw,60dvh);padding:7px 10px 10px}
  #bakery header{padding-bottom:6px}
@@ -2151,7 +2156,33 @@ for (const style of Object.values(fenceLooks)) {
   style.base = new THREE.MeshStandardMaterial({ color: style.base });
   style.mesh = new THREE.MeshBasicMaterial({ color: style.mesh, transparent: true, opacity: 0.17, side: THREE.DoubleSide, depthWrite: false });
 }
+// 통 입구에서 모인 종이가 위에서 살짝 벌어지고 끝은 앞으로 접힌다.
+// 얇은 종이이므로 각 면의 뒷면도 그려서 반대 자리에서도 접힌 선을 볼 수 있다.
+function foldedPaper(){
+ const vertices=[],colors=[];
+ function triangle(a,b,c,shade){
+  for(const point of [a,b,c,c,b,a]){
+   vertices.push(...point);
+   colors.push(shade,shade+(1-shade)*.22,shade+(1-shade)*.5)
+  }
+ }
+ const row=(height,width,offset,fold,rise)=>Array.from({length:7},(_,n)=>{
+  const u=(n-3)/3;
+  return [u*width, height+rise*u+.002*Math.sin(n*3), offset+(n%2?-1:1)*fold]
+ });
+ const rows=[row(-.004,.074,0,.004,0),row(.037,.086,-.008,.012,.002),
+  row(.094,.089,.006,.010,.008),row(.077,.09,.033,.009,.008)];
+ for(let r=1;r<rows.length;r++)for(let i=0;i<6;i++){
+  const a=rows[r-1],b=rows[r],shade=i%2?.99:.87;
+  triangle(a[i],a[i+1],b[i],shade);triangle(b[i],a[i+1],b[i+1],shade)
+ }
+ const mesh=new THREE.BufferGeometry();
+ mesh.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vertices),3));
+ mesh.setAttribute('color',new THREE.BufferAttribute(new Float32Array(colors),3));
+ mesh.computeVertexNormals();return mesh
+}
 const sceneryGeometry = {
+  tissue:foldedPaper(),
   box: new THREE.BoxGeometry(1, 1, 1),
   fir: new THREE.CylinderGeometry(0, 0.5, 1, 7),
   peak: new THREE.CylinderGeometry(0, 0.5, 1, 5),
@@ -2161,6 +2192,7 @@ const sceneryGeometry = {
   bulb: new THREE.SphereGeometry(0.5, 8, 6),
 };
 const sceneryMat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+const paperMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,emissive:0x555864});
 const sceneryGlow = new THREE.MeshBasicMaterial();
 const backdropSnow = 0xf4f8fb;
 
@@ -7074,8 +7106,18 @@ function winterLandscape(group,add){
   box(white,bx,1.031,z-.361,2.615,.066,.121);
   box(0xba6d42,bx,.68,z+1.02,2.48,.105,.711);
   box(tint,bx,.73,z+1.025,.25,.027,.73);
-  box(0xffdf90,bx,.824,z+1.06,.148,.17,.168);
-  ball(honey,bx,.98,z+1.069,.097,.155,.091)
+  // 식탁 중앙의 나무 냅킨통. 종이와 나무 테두리 사이에 인출구가 보이게 둔다.
+  const paperZ=z+.84;
+  box(0x965637,bx,.752,paperZ,.21,.017,.143);
+  box(0xd59a60,bx,.796,paperZ,.216,.078,.145);
+  box(0xf7c58a,bx,.84,paperZ,.224,.015,.153);
+  box(0x553227,bx,.849,paperZ,.182,.004,.034);
+  for(const side of [-1,1]){
+   box(0x87482d,bx,.827,paperZ+side*.073,.215,.005,.003);
+   box(0xffeed0,bx,.794,paperZ+side*.074,.064,.042,.003);
+   for(let k=0;k<3;k++)box(tint,bx,.794,paperZ+side*.076,.005,.032,.002,0,k*Math.PI/3)
+  }
+  put('tissue',0xffffff,bx,.851,paperZ,1,1,1)
  }
  // 풍차
  box(0xf6cf8d,-58,3.05,50,5.7,6.1,5);body(-58,50,5.7,5,8);
@@ -7107,7 +7149,7 @@ function winterLandscape(group,add){
  for(let j=-4;j<=4;j++)duck(58+Math.sin(j*.57)*11,51-Math.cos(j*.57)*8,1.16);
  for(const s of [-1,1])duck(58+s*6,58,.82);
  for(const [key,tile] of Object.entries(batches))for(const [shape,items] of Object.entries(tile)){
-  const mesh=new THREE.InstancedMesh(shape==='round'?sceneryGeometry.bulb:sceneryGeometry[shape],shape==='bulb'?sceneryGlow:sceneryMat,items.length);
+  const mesh=new THREE.InstancedMesh(shape==='round'?sceneryGeometry.bulb:sceneryGeometry[shape],shape==='tissue'?paperMat:shape==='bulb'?sceneryGlow:sceneryMat,items.length);
   items.forEach(([color,x,y,z,w,h,d,yaw,roll],i)=>{
    pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(0,yaw,roll,'YXZ');pose.updateMatrix();
    mesh.setMatrixAt(i,pose.matrix);mesh.setColorAt(i,tone.setHex(color))
@@ -7841,32 +7883,62 @@ const bakery=(()=>{
  const after={pour:'fill',spoon:'top',seal:'front',flip:'back',wrap:'bag',serve:'paid'};
  let step='',elapsed=0,clock=0,tick=0,firstHeat=0,lastHeat=0,earned=0,guest=0,flavor='',stop=false,notice='',noteTime=0,band=-1;
  const hot=()=>step==='front'||step==='back',perfect=t=>t>=2.4&&t<4.8;
+ // 반죽이 첫 방울 떨어진 뒤, 속을 고르거나 덮는 동안에도 앞면 시계는 이어진다.
+ const first={fill:1.5,dry:5.5,flip:7,late:10,burn:12.5};
+ let contact=0,filledAt=null,scorched='';
+ const onIron=()=>['pour','fill','spoon','top','seal','front'].includes(step);
+ const age=()=>Math.max(0,clock-contact);
+ const early=()=>['pour','fill'].includes(step);
+ const onTime=()=>filledAt!==null&&filledAt<first.dry;
+ // 앞면과 뒷면의 익는 속도가 달라도 같은 색, 같은 굽기 판정을 쓴다.
+ function heat(){
+  if(step==='back')return elapsed;
+  const t=age();
+  if(t<first.flip)return 2.4*t/first.flip;
+  if(t<first.late)return 2.4+2.4*(t-first.flip)/(first.late-first.flip);
+  return 4.8+1.2*(t-first.late)/(first.burn-first.late)
+ }
+ function meter(){
+  const front=onIron(),active=(front||step==='back')&&!stop;
+  $('bakeHeat').hidden=!active;$('bakeTrack').hidden=active;
+  if(!active)return;
+  const guide=$('bakeLegend');
+  guide.parentElement.classList.toggle('firstSide',front);
+  guide.parentElement.classList.toggle('choose',early());
+  const names=front?[early()?'속 넣기':onTime()?'속 성공':'속 늦음','뒤집기','곧 타요']:['익는 중','담기','곧 타요'];
+  names.forEach((label,i)=>guide.children[i].textContent=label);
+  bar.style.left=(front?age()/first.burn:elapsed/6)*100+'%'
+ }
  const orderNum=()=>ledger.bakes||0;
  function present(){
-  const filling=step==='fill',done=step==='paid',waiting=hot()&&elapsed<2.4,busy=step in span;
+  const filling=step==='fill',done=step==='paid',waiting=hot()&&heat()<2.4,busy=step in span;
+  const ready=age()>=first.fill,dry=age()>=first.dry;
   const rows={
-   start:['반죽 준비','빈 틀을 눌러 반죽을 부어요.','반죽 붓기'],
-   pour:['반죽 준비','꼬리까지 골고루 채워요.','붓는 중'],
-   fill:['속 고르기','손님이 고른 속을 넣어 주세요.','속 고르기'],
-   spoon:['속 넣기',flavor+'을 가운데에 올려요.','넣는 중'],
-   top:['반죽 덮기','남은 반죽으로 속을 덮어 주세요.','덮고 굽기'],
-   seal:['반죽 덮기','이제 앞면부터 구워요.','덮는 중'],
+   start:['반죽 준비','반죽을 부으면 바로 익기 시작해요.','반죽 붓기'],
+   pour:['반죽 준비','기포가 생기면 속을 넣어요.','붓는 중'],
+   fill:['속 고르기',!ready?'작은 기포가 올라올 때까지 기다려요.':dry?(age()>=first.late?'곧 타요! 서둘러 속을 넣어요.':'가장자리가 굳어요. 지금 넣어요!'):'기포가 보이죠? 주문한 속을 넣어요!','속 고르기'],
+   spoon:['속 넣기',onTime()?flavor+'을 가운데에 올려요.':'속을 조금 늦게 넣었어요.','넣는 중'],
+   top:['반죽 덮기',age()>=first.flip?'앞면이 다 익었어요. 얼른 덮어요!':'앞면이 익고 있어요. 속을 덮어요.','덮고 굽기'],
+   seal:['반죽 덮기','반죽을 덮는 동안에도 익어요.','덮는 중'],
    flip:['뒤집기','뒤집어서 뒷면도 노릇하게!','뒤집는 중'],
    wrap:['포장하기','갓 구운 붕어빵을 봉투에 담아요.','담는 중'],
    bag:['건네기','따뜻할 때 손님에게 건네주세요.','손님에게 건네기'],
    serve:['건네기','손님이 붕어빵을 받았어요.','건네는 중'],
-   paid:['판매 완료',earned===3?'보리  “노릇하게 잘 구웠네요!” 동전 +3':'보리  “덕분에 잘 팔렸어요!” 동전 +2','다음 손님'],
-   burn:['다시 굽기','빵이 탔어요. 다시 구워 볼까요?','새로 굽기']
+   paid:['판매 완료',earned===3?'보리  “노릇하게 잘 구웠네요!” 동전 +3':'보리  “고마워요!” 동전 +2','다음 손님'],
+   burn:['다시 굽기',scorched==='fill'?'속을 넣기 전에 반죽이 탔어요.':scorched==='top'?'덮기 전에 바닥이 탔어요.':'빵이 탔어요. 다시 구워 볼까요?','새로 굽기']
   };
   const verb=step==='front'?'뒤집기':'봉투에 담기';
-  const row=hot()?[step==='front'?'앞면 굽기':'뒷면 굽기',waiting?'초록 구간에서 눌러 주세요.':perfect(elapsed)?'노릇노릇해요. 지금 눌러요!':'곧 타요! 지금 눌러요!',waiting?'익는 중':verb]:rows[step];
+  const row=hot()?[step==='front'?'앞면 굽기':'뒷면 굽기',waiting?'초록 구간에서 눌러 주세요.':perfect(heat())?(step==='front'?'지금 뒤집어요!':'지금 봉투에 담아요!'):'곧 타요! 지금 눌러요!',waiting?'익는 중':verb]:rows[step];
   $('bakeWallet').textContent='동전 '+balance()+'개';
   $('bakeStep').textContent=stop?'잠깐 쉬는 중':row[0];
   $('bakeTip').textContent=stop?'만들던 붕어빵을 두고 나갈까요?':notice||row[1];
-  $('bakePay').textContent=stop?'이미 받은 동전은 그대로예요.':done&&temporaryWallet?'이 창에서만 동전을 보관할 수 있어요.':step==='burn'?'재료비는 들지 않아요.':done?'지금까지 구운 붕어빵 '+orderNum()+'마리':'기본 2개 · 양면 모두 노릇하면 동전 1개 더';
-  $('bakeHeat').hidden=!hot()||stop;
-  $('bakeTrack').hidden=hot()&&!stop;
-  const stage=['start','pour'].includes(step)?0:filling||step==='spoon'?1:['top','seal'].includes(step)?2:['wrap','bag','serve','paid'].includes(step)?4:3;
+  $('bakePay').textContent=stop?'이미 받은 동전은 그대로예요.':done&&temporaryWallet?'이 창에서만 동전을 보관해요.':step==='burn'?'재료비 없이 다시 구울 수 있어요.':
+   done?(earned===3?'속 넣기와 양면 굽기 모두 성공!':!onTime()?'다음엔 첫 초록 칸에서 속을 넣어 봐요.':'다음엔 양면 모두 초록 칸에서 꺼내 봐요.'):
+   filledAt!==null&&!onTime()?'속이 늦었어요 · 완성하면 동전 2개':'기본 2개 · 속 넣기와 양면 굽기 성공 시 +1';
+  meter();
+  $('redBean').disabled=$('custard').disabled=!ready;
+  const current=step==='burn'?scorched:step;
+  const stage=['start','pour'].includes(current)?0:['fill','spoon'].includes(current)?1:['top','seal'].includes(current)?2:['wrap','bag','serve','paid'].includes(current)?4:3;
   [...$('bakeTrack').children].forEach((el,i)=>el.className=done||i<stage?'done':i===stage?'current':'');
   $('redBean').hidden=$('custard').hidden=!filling||stop;
   $('backToBori').hidden=!done&&!stop;$('backToBori').textContent=stop?'그만하기':jobs.returnLabel()||'보리네로';
@@ -7878,13 +7950,14 @@ const bakery=(()=>{
  }
  function setStep(next){
   step=next;elapsed=0;notice='';band=-1;
-  if(hot()){bar.style.left='0%';noise(.25,2400,.048,'bandpass',.7)}
+  if(step==='pour')contact=clock+span.pour*.08;
+  if(step==='pour'||step==='back')noise(.25,2400,.048,'bandpass',.7)
   if(step==='burn')tone(235,100,.32,.08);
   present()
  }
  function start(){
   loadLedger();refreshWallet();guest=orderNum()%4;flavor=guest%2?'슈크림':'팥';
-  firstHeat=lastHeat=earned=0;stop=false;clock=0;tick=performance.now();setStep('start');draw()
+  firstHeat=lastHeat=earned=0;filledAt=null;scorched='';contact=0;stop=false;clock=0;tick=performance.now();setStep('start');draw()
  }
  function open(){
   if(!working()||!shopBox.open||panel.open||meal||party)return;
@@ -7914,20 +7987,20 @@ const bakery=(()=>{
   if(stop){pause();return}
   if(step==='start'){setStep('pour');sfx.pop()}
   else if(step==='top')setStep('seal');
-  else if(hot()&&elapsed>=2.4&&elapsed<6){
-   if(step==='front'){firstHeat=elapsed;setStep('flip');tone(320,145,.12,.09,'triangle')}
+  else if(hot()&&heat()>=2.4&&heat()<6){
+   if(step==='front'){firstHeat=heat();setStep('flip');tone(320,145,.12,.09,'triangle')}
    else{lastHeat=elapsed;setStep('wrap');sfx.pop()}
   }else if(step==='bag'){
    // 건넬 때 한 번만 정산하고 기존 눈인형 주문 순서와 진열 기록은 유지한다.
-   earned=perfect(firstHeat)&&perfect(lastHeat)?3:2;
+   earned=onTime()&&perfect(firstHeat)&&perfect(lastHeat)?3:2;
    loadLedger();ledger.bakes=orderNum()+1;ledger.coins+=earned;saveLedger();
    setStep('serve');sfx.win()
   }else if(step==='paid'||step==='burn')start()
  }
  function fillWith(v){
-  if(!panel.open||step!=='fill'||stop)return;
+  if(!panel.open||step!=='fill'||stop||age()<first.fill||age()>=first.burn)return;
   if(v!==flavor){notice=flavor+' 주문이에요. 다시 골라 주세요.';noteTime=clock+1.7;present();tone(245,181,.15,.05);return}
-  setStep('spoon');sfx.pop()
+  filledAt=age();setStep('spoon');sfx.pop()
  }
  function frame(now){
   if(!panel.open)return false;
@@ -7936,16 +8009,19 @@ const bakery=(()=>{
   if(stop||document.hidden)return true;
   clock+=dt;elapsed+=dt;
   if(notice&&clock>noteTime){notice='';present()}
-  if(step in span&&elapsed>=span[step])setStep(after[step]);
-  if(hot()){
-   if(elapsed>=6)setStep('burn');
-   else{
-    bar.style.left=(elapsed/6*100)+'%';
-    const next=elapsed<2.4?0:elapsed<4.8?1:2;
-    if(next!==band){
-     band=next;present();
+  if((onIron()&&age()>=first.burn)||(step==='back'&&elapsed>=6)){
+   scorched=step==='fill'?'fill':step==='spoon'||step==='top'?'top':step;
+   setStep('burn')
+  }else if(step in span&&elapsed>=span[step])setStep(after[step]);
+  if(onIron()||step==='back'){
+   bar.style.left=(step==='back'?elapsed/6:age()/first.burn)*100+'%';
+   const next=early()?(age()<first.fill?0:age()<first.dry?1:age()<first.late?2:3):
+    heat()<2.4?0:heat()<4.8?1:2;
+   if(next!==band){
+    band=next;present();
+    if(hot()||step==='fill'){
      if(band===1)tone(830,920,.14,.08);
-     if(band===2)tone(350,240,.16,.07)
+     if(band>=2)tone(350,240,.16,.07)
     }
    }
   }
@@ -8035,6 +8111,23 @@ const bakery=(()=>{
   for(let i=0;i<96;i++)oval(-110+i*83%224,-52+(i*i*7)%105,.95,.77,i%2?'#80332346':'#fff9bf7a');
   end()
  }
+ function openBatter(){
+  // 열린 틀에서는 생반죽이 보이고 가장자리부터 굳으며 기포가 터진다.
+  const t=age(),cooked=clamp((t-1.3)/6),brown=clamp((t-first.flip)/(first.burn-first.flip)),burnt=step==='burn';
+  pastry(-1);
+  ctx.save();ctx.clip(fish);
+  ctx.globalAlpha=cooked*.92;line(fish,'#d57821',4+15*cooked);
+  ctx.globalAlpha=brown;line(fish,'#643323',13+20*brown);
+  ctx.globalAlpha=burnt?.85:brown*.47;fill(fish,'#69301a');ctx.globalAlpha=1;
+  if(t>=first.fill)for(let i=0;i<34;i++){
+   const x=-102+i*79%212,y=Math.sin(i*7.3)*32;
+   const phase=(clock*1.17+i*.763)%1,r=(2.1+i%3)*Math.sin(phase*pi);
+   if(i>8+8*(t-first.fill)||r<.36)continue;
+   oval(x,y,r+1,r*.84+.6,burnt?'#392022':'#cb7b34');
+   if(!burnt&&phase<.8){oval(x,y-.6,r,r*.75,'#ffdc8d');oval(x-.5,y-1,r*.55,r*.32,'#fffbea')}
+  }
+  end()
+ }
  function paste(progress){
   const red=flavor==='팥',c=red?'#732d36':'#ec9828',light=red?'#a94945':'#ffd550';
   pose(-9,0,0,progress);
@@ -8057,8 +8150,9 @@ const bakery=(()=>{
   const turn=step==='flip',p=turn?ease(elapsed/.68):0;
   const a=Math.cos(p*pi),tilt=Math.sin(p*pi);
   box(29,143,303,138,18,'#663727');box(20,152,320,113,14,'#272837');
-  box(66,273,228,10,4,hot()?'#f45125':'#562e28');
-  if(hot())for(let i=0;i<14;i++)oval(76+16*i,277,5,3+Math.sin(i+clock*12),'#ffd333');
+  const heating=onIron()||step==='back';
+  box(66,273,228,10,4,heating?'#f45125':'#562e28');
+  if(heating)for(let i=0;i<14;i++)oval(76+16*i,277,5,3+Math.sin(i+clock*12),'#ffd333');
   pose(180,204-19*tilt);
   const h=68*Math.abs(a)+12*tilt;
   box(-151,-h,302,2*h+9,15,'#1b1e2a');
@@ -8072,7 +8166,7 @@ const bakery=(()=>{
   const pouring=step==='pour',t=clamp(elapsed/.83);
   if(['pour','fill','spoon','top','seal'].includes(step)){
    if(pouring){ctx.save();ctx.clip(fish);oval(-39+31*t,0,8+152*t,5+59*t,'#ffe9ae');end()}
-   else pastry(-1);
+   else openBatter();
    if(step==='spoon')paste(ease((elapsed-.24)/.26));
    if(step==='top'||step==='seal')paste(1);
    if(step==='seal'){
@@ -8081,10 +8175,12 @@ const bakery=(()=>{
   }
   if(['front','flip','back','burn'].includes(step)){
    pose(0,0,0,1,step==='back'||turn&&p>.5?-1:1);
-   pastry(turn?(p>.5?.35:firstHeat):step==='burn'?6:elapsed);end()
+   if(step==='burn'&&['fill','top'].includes(scorched)){
+    openBatter();if(scorched==='top')paste(1)
+   }else pastry(turn?(p>.5?.35:firstHeat):step==='burn'?6:heat());end()
   }
   end();
-  if(hot()||turn||step==='burn'){
+  if(hot()||turn||step==='burn'||onIron()&&age()>first.dry){
    for(let i=0;i<5;i++){
     const f=(clock*1.18+i*.23)%1;ctx.globalAlpha=(1-f)*.56;
     pose(-93+i*42+6*Math.sin(f*7+i),-36-63*f);line('M0 2Q-6 -6 0 -12T0 -27',step==='burn'?'#594e56':'#fff7e6',3);end()
@@ -8251,7 +8347,7 @@ const jobs=(()=>{
   const first=ledger.sales===0;
   const dialog={
    doll:[(first?'여행 온 손님이 기념품을 찾고 있어요. ':'다른 손님도 기념품을 찾으시네요. ')+dollName()+' 하나 만들어 줄래요? 한 개에 동전 2개 드릴게요.','눈덩이 2개 필요 · 지금 '+P.ammo+'개 있어요','제가 만들게요'],
-   bake:['눈이 오니 붕어빵을 찾는 손님이 많네요. 제가 반죽을 준비할 테니 한 마리 구워서 손님께 건네줄래요?','한 마리에 동전 2개 · 양면이 노릇하면 1개 더','제가 구워 볼게요'],
+   bake:['눈이 오니 붕어빵을 찾는 손님이 많네요. 제가 반죽을 준비할 테니 한 마리 구워서 손님께 건네줄래요?','한 마리에 동전 2개 · 세 번 모두 제때 하면 1개 더','제가 구워 볼게요'],
    soup:['제가 어묵을 더 끓이는 동안 손님 주문을 받아 줄래요? 꼬치 수를 맞추고 국물도 컵의 선까지 부탁해요.','손님 한 분께 건네면 동전 2개','제가 주문 받을게요'],
    wrap:['토끼 인형을 선물로 사 가는 손님이 있어요. 손님이 고른 포장지로 싸고 리본까지 묶어 줄래요?','선물 한 상자에 동전 2개','제가 포장할게요'],
    lodge:['산장에 손님이 곧 도착해요. 입구에 쌓인 눈을 쓸고 장작 세 개를 옮겨 불을 밝혀 줄래요?','산장에 불을 켜면 동전 3개','제가 길부터 치울게요'],
