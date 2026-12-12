@@ -1042,6 +1042,59 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  #trip #marketRoute{min-height:38px;margin-top:6px;padding:5px}
 }
 @media(max-width:365px){#meal button{font-size:14px;padding:7px 10px}#snackShop{padding:11px}#snackShop h2{font-size:21px}}
+#snackShop :is(#bakeJob,#bakeHere){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0;background:#0c7166;color:#fff;border:2px solid #fff8df;box-shadow:0 3px #094c43;font-size:17px}
+#snackShop :is(#bakeJob,#bakeHere)[hidden]{display:none}
+#snackShop :is(#bakeJob,#bakeHere) b{font:14px Jua,sans-serif;color:#583111;background:#ffdf83;padding:4px 6px;border-radius:8px}
+#bakery{color:#482d26;background:#fff8e8;width:min(94vw,428px);overflow:auto;border-color:#fffbec;padding:11px 13px 14px;box-shadow:0 6px #bc6533,0 14px 52px #1f162577;text-align:center;touch-action:manipulation}
+#bakery::backdrop{background:#14273cd4}
+#bakery header{padding:0 1px 9px;gap:6px}
+#bakery h2{font-size:clamp(20px,5.7vw,26px);color:#83311e}
+#bakery header button{background:#ffe6c1;box-shadow:none;color:#6a3319;border-radius:14px;min-width:39px}
+#bakeWallet{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:16px;padding:5px 9px;border-radius:20px;background:#ffedb9;color:#5a340e}
+#bakeWallet:before{content:"";width:12px;height:12px;border-radius:50%;background:#ffbe27;border:2px solid #e88a14;box-shadow:inset 1px 2px #ffe88d}
+#bakery #pan{display:block;width:100%;position:relative;aspect-ratio:360/306;overflow:hidden;padding:0;border:0;box-shadow:0 4px #b96839;border-radius:16px;background:#563229;transform:none}
+#bakery #pan:disabled{opacity:1;cursor:default}
+#iron{display:block;position:static;width:100%;height:100%;pointer-events:none}
+#bakeControls{padding-top:15px;display:flex;flex-direction:column;gap:8px}
+#bakeStep{color:#a34a21;font-size:15px}
+#bakeTip{font-size:clamp(17px,4.9vw,21px);line-height:1.22;word-break:keep-all}
+#bakeButtons{display:flex;gap:7px;margin:3px 0 2px}
+#bakeButtons button{min-height:51px;flex:1;padding:6px 4px;font-size:clamp(16px,4.9vw,20px);background:#fff;border-color:#edd7af;box-shadow:0 4px #d7af7e;color:#55352b;white-space:nowrap}
+#bakeButtons button:disabled{opacity:1;background:#f2dfc3!important;color:#76513b!important;border-color:#f2dfc3;box-shadow:0 4px #dbbea3!important}
+#bakeButtons #bakeAction{background:#c34224;box-shadow:0 4px #8a2f17;color:white;border-color:#fff9df;flex:1.4}
+#bakeButtons #bakeAction.ready{background:#007668;box-shadow:0 4px #08483d}
+#bakeButtons #redBean{background:#853846;color:#fff;box-shadow:0 4px #552330}
+#bakeButtons #custard{background:#ffda70;box-shadow:0 4px #cc8c24}
+#bakePay{font-size:14px;color:#7f513f;line-height:1.25}
+#bakeHeat{padding:4px 4px 0}
+#bakeBar{height:15px;border-radius:12px;position:relative;background:linear-gradient(90deg,#f4ce86 40%,#159476 40% 80%,#e16743 80%);box-shadow:inset 0 2px #42120233}
+#bakeBar i{position:absolute;top:-5px;left:0;width:8px;height:25px;border-radius:6px;background:#311c27;border:2px solid white;box-shadow:0 1px 4px #63392b99;transform:translateX(-50%)}
+#bakeLegend{margin-top:5px;display:grid;grid-template-columns:2fr 2fr 1fr;font-size:14px}
+#bakeLegend span:nth-child(2){color:#006e54}
+#bakeLegend span:last-child{color:#b23926}
+@media(orientation:portrait) and (max-height:670px){
+ #bakery{width:min(94vw,60dvh);padding:7px 10px 10px}
+ #bakery header{padding-bottom:6px}
+ #bakeControls{padding-top:11px;gap:5px}
+ #bakeButtons button{min-height:46px}
+ #bakeTip{font-size:17px}
+ #bakePay{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:660px){
+ #bakery{width:min(96vw,810px);padding:7px 10px 12px}
+ #bakery section{display:grid;grid-template-columns:min(48%,calc(105dvh - 72px)) 1fr;gap:13px;align-items:center}
+ #bakery header{padding-bottom:6px}
+ #bakeControls{padding-top:0;gap:6px}
+ #bakeButtons button{min-height:45px;font-size:16px}
+ #bakeTip{font-size:18px}
+ #bakePay{font-size:13px}
+}
+#bakeTrack,#bakeHeat{height:43px}
+#bakeTrack{display:flex;align-items:center;gap:5px;font-size:15px}
+#bakeTrack span{flex:1;background:#f4e8d4;border-radius:10px;padding:6px 0;color:#805945}
+#bakeTrack span.current{background:#a73f28;color:white}
+#bakeTrack span.done{color:#116359;background:#d1ede3}
+#bakery #bakeTrack[hidden]{display:none}
 #cameraBtn{position:fixed;z-index:16;left:9px;top:9px;width:45px;height:45px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;background:#163c60ef;border:1.5px solid #fffe;color:white;cursor:pointer;box-shadow:0 3px #18334b59;touch-action:manipulation}
 #cameraBtn svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;fill:none;flex:none}
 #cameraBtn small{position:absolute;right:-4px;bottom:-4px;font:13px Jua,sans-serif;color:#17365b;border-radius:7px;padding:1px 4px;background:#ffdf7e}
@@ -1156,10 +1209,31 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
   <div class="ammorow"><span>내 눈덩이</span><span id="ammoMe"></span><span class="vs" id="ammoRivalLabel">상대</span><span id="ammoCpu"></span></div>
 </div>
 <button id="typePick" hidden></button><canvas width="180" height="180" id="miniWalk" aria-label="동네에서 내 위치"></canvas><button id="visit" hidden></button>
+<dialog class="onlineBox" id="bakery" aria-labelledby="bakeTitle">
+ <header><h2 id="bakeTitle">보리네 붕어빵</h2><span id="bakeWallet"></span><button id="quitBake" aria-label="아르바이트 마치기">×</button></header>
+ <section>
+  <button id="pan" aria-label="붕어빵 틀"><canvas id="iron" width="720" height="612"></canvas></button>
+  <div id="bakeControls">
+   <div id="bakeStep"></div>
+   <div id="bakeTip" role="status"></div>
+   <div id="bakeTrack" aria-hidden="true"><span>반죽</span><span>속</span><span>덮기</span><span>굽기</span><span>포장</span></div>
+   <div id="bakeHeat" hidden>
+    <div id="bakeBar"><i></i></div><div id="bakeLegend"><span>익는 중</span><span>노릇해요</span><span>곧 타요</span></div>
+   </div>
+   <div id="bakeButtons">
+    <button id="bakeAction" class="hot"></button>
+    <button id="redBean" hidden>팥 넣기</button><button id="custard" hidden>슈크림 넣기</button>
+    <button id="backToBori" hidden>가게로</button>
+   </div>
+   <div id="bakePay"></div>
+  </div>
+ </section>
+</dialog>
 <dialog id="snackShop" class="onlineBox" aria-labelledby="shopTitle">
  <header><h2 id="shopTitle">눈꽃 장터</h2><button id="shopExit" aria-label="가게 닫기">×</button></header>
  <section id="directory">
   <p>가게를 고르면 주인에게 바로 찾아가요.</p>
+  <button id="bakeJob" hidden>붕어빵 알바 <b>동전 2~3개</b></button>
   <div id="shops"></div>
   <small>모든 가게에 음료와 2인용 식탁이 있어요. 쉬기만 해도 좋아요.</small>
  </section>
@@ -1168,6 +1242,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
   <button id="mainSnack" aria-pressed="true"></button>
   <div id="sips"></div>
   <p id="priceTag" role="status"></p>
+  <button id="bakeHere" hidden>붕어빵 알바 시작 <b>동전 2~3개</b></button>
   <button id="shopWork" hidden>산장 기념품점으로 이동</button>
   <button id="paySnack" class="hot">사서 앉기</button>
   <button id="restOnly">그냥 쉬기 · 무료</button>
@@ -1435,7 +1510,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
     </details>
     <section class="guideGroup">
      <h3>혼자 놀기 · 아홉 지역</h3>
-     <p>쉬는 마을과 함께 놀기에서는 식탁에서 쉬면 동전이 다시 채워져요. 일하는 마을에서는 공방에서 눈인형을 만들어 산장 마을 기념품점에 팔아요. 지도에서 가게로 바로 갈 수 있어요. 두 마을의 눈사람은 따로 저장돼요.</p>
+     <p>쉬는 마을과 함께 놀기에서는 식탁에서 쉬면 동전이 다시 채워져요. 일하는 마을에서는 공방에서 눈인형을 만들어 산장 마을 기념품점에 팔아요. 지도에서 눈꽃 장터를 열면 붕어빵 알바도 할 수 있어요. 두 마을의 눈사람은 따로 저장돼요.</p>
      <p>왼쪽 위 카메라를 누르면 식탁에서도 사진을 찍을 수 있어요. 사진에 별명과 버튼은 나오지 않아요.</p>
      <p>지도에서 가고 싶은 곳을 골라요. 시간 제한 없이 눈사람을 만들고 이 브라우저에 최대 72개까지 저장해요. 다른 기기나 브라우저로는 옮겨지지 않아요.</p>
      <p>가까이 가면 다시 꾸밀 수 있어요. 세 번 맞히면 무너지고, 같은 놀이에서 마지막으로 부순 눈사람은 되돌릴 수 있어요.</p>
@@ -4656,6 +4731,7 @@ function update(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.max(.001,Math.min(0.065, (now - last) / 1000)); last = now;
+  if(bakery.frame(now))return;
   if (state !== 'paused' && state !== 'over') update(dt);
   else if (state === 'over') {
     updateFighter(P, dt);
@@ -5835,7 +5911,7 @@ const working=()=>activity==='work';
 const freePlay=()=>activity==='free'||working();
 const activities={
  free:{title:'쉬는 마을',map:'winter',hint:'카메라로 사진을 찍고, 지도에서 눈꽃 장터를 찾아 쉬어 가요.'},
- work:{title:'일하는 마을',map:'winter',hint:'공방에서 산장 기념품점의 주문을 받아요. 눈인형 하나에 동전 2개!'},
+ work:{title:'일하는 마을',map:'winter',hint:'공방에서 눈인형을 만들거나 지도에서 눈꽃 장터의 붕어빵 알바를 찾아요.'},
  trio:{title:'3 대 3 · 눈꽃 축제장',map:'fair',hint:'민준, 수아와 한 팀이에요. 빨강팀을 합쳐서 세 번 맞혀요.'},
  flag:{title:'깃발 뺏기',map:'playground',hint:'빨간 깃발을 가져와 파란 원에 돌아오세요. 맞으면 깃발을 놓쳐요.'},
  walk:{title:'우리 동네 산책',map:'town',hint:'번호가 있는 곳에서 경기를 열거나 눈사람을 만들어요.'},
@@ -6052,14 +6128,14 @@ function endWalk(){
  if(freePlay()){
   $('tripTools').hidden=true;$('undoBreak').hidden=true;broken=null;
   $('cameraBtn').hidden=true;$('workbench').hidden=true;
-  if(working()){closeOrder(false);clearDisplays();orderLook=null}
+  if(working()){bakery.reset();closeOrder(false);clearDisplays();orderLook=null}
   sun.target.position.set(0,0,0);sun.position.set(-10,19,9)
  }
  document.documentElement.classList.remove('freePlay');
  for(const r of stopRings)r.visible=true;
  clearFriends();
  for(const m of walkMen)m.visible=false}
-function walkStatus(){if(party)return socialHUD();if(working())return '판매 '+ledger.sales+' · 눈 '+P.ammo+'/'+maxAmmo;if(freePlay())return '눈사람 '+friends.length+'/'+friendLimit+' · 눈 '+P.ammo+'/'+maxAmmo;return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
+function walkStatus(){if(party)return socialHUD();if(working())return '눈인형 '+ledger.sales+' · 눈 '+P.ammo+'/'+maxAmmo;if(freePlay())return '눈사람 '+friends.length+'/'+friendLimit+' · 눈 '+P.ammo+'/'+maxAmmo;return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
 function walkTick(dt){
  if(freePlay())return freeTick(dt);
  walkWait-=dt;
@@ -6298,7 +6374,7 @@ function freeTick(dt){
 }
 $('freeStart').onclick=()=>{
  loadLedger();
- $('workSummary').textContent=ledger.sales?'판매 '+ledger.sales+'개 · 동전 '+ledger.coins+'개':'산장 기념품점에 눈인형을 팔아요.';
+ $('workSummary').textContent='눈인형 공방과 붕어빵 알바'+(ledger.sales||ledger.bakes?' · 동전 '+ledger.coins+'개':'');
  $('villageChoice').showModal()
 };
 $('exitChoice').onclick=()=>$('villageChoice').close();
@@ -6905,6 +6981,7 @@ function openTrip(){
  cabinTile.querySelector('span').textContent=working()?'산장 기념품점':'산장 마을';
  $('tripCount').textContent='눈사람 '+friends.length+' / '+friendLimit;
  $('mapWork').hidden=!working();$('mapWork').textContent='산장 기념품점으로 이동 · 동전 '+ledger.coins+'개';
+ $('marketRoute').textContent=working()?'눈꽃 장터 · 간식과 붕어빵 알바':'눈꽃 장터 · 간식과 음료 고르기';
  $('marketRoute').hidden=!marketOpen();tripBox.showModal()
 }
 function closeTrip(){tripBox.close();if(state==='paused')resumeGame()}
@@ -7414,14 +7491,15 @@ function onlineFrame(dt){
 }
 // 주문과 잔액은 일하는 마을에서만 기록한다. 판매용 인형은 마을 눈사람과 독립적이다.
 const ledgerKey='snowball-firstsnow2.work.v1',craft=$('craftBox');
-let ledger={sales:0,coins:0,stock:[]},temporaryWallet=false,orderLook=null,modelDoll=null;
+let ledger={sales:0,coins:0,stock:[],bakes:0},temporaryWallet=false,orderLook=null,modelDoll=null;
 const counterDolls=new Map();
 function loadLedger(){
  if(temporaryWallet)return;
  try{
   const book=JSON.parse(localStorage.getItem(ledgerKey));
   if(!book||![book.sales,book.coins].every(v=>Number.isSafeInteger(v)&&v>=0)||!Array.isArray(book.stock))return;
-  ledger={sales:book.sales,coins:book.coins,stock:book.stock.slice(0,8).map(d=>
+  const bakes=Number.isSafeInteger(book.bakes)&&book.bakes>=0?book.bakes:0;
+  ledger={sales:book.sales,coins:book.coins,bakes,stock:book.stock.slice(0,8).map(d=>
    Array.isArray(d)&&d.length===5&&d.every((v,i)=>Number.isInteger(v)&&v>=0&&v<dressOptions[i].length-1)?d:null)}
  }catch{}
 }
@@ -7552,6 +7630,313 @@ $('sellDoll').onclick=()=>{
 let pocketCoins=8,orderAt=null,includeFood=true,juice=-1,meal=null,shopSteam=0;
 const marketOpen=()=>freePlay()&&(!party||party.info.mode==='town');
 const shopBox=$('snackShop');
+// 가게를 연 동안은 기존 마을의 일시정지 상태를 유지하고 조리 시간만 따로 센다.
+const bakery=(()=>{
+ const panel=$('bakery'),act=$('bakeAction'),pan=$('pan'),bar=$('bakeBar').firstElementChild;
+ const span={pour:.83,spoon:.8,seal:.83,flip:.68,wrap:.75,serve:.83};
+ const after={pour:'fill',spoon:'top',seal:'front',flip:'back',wrap:'bag',serve:'paid'};
+ let step='',elapsed=0,clock=0,tick=0,firstHeat=0,lastHeat=0,earned=0,guest=0,flavor='',stop=false,notice='',noteTime=0,band=-1;
+ const hot=()=>step==='front'||step==='back',perfect=t=>t>=2.4&&t<4.8;
+ const orderNum=()=>ledger.bakes||0;
+ function present(){
+  const filling=step==='fill',done=step==='paid',waiting=hot()&&elapsed<2.4,busy=step in span;
+  const rows={
+   start:['반죽 준비','빈 틀을 눌러 반죽을 부어요.','반죽 붓기'],
+   pour:['반죽 준비','꼬리까지 골고루 채워요.','붓는 중'],
+   fill:['속 고르기','손님이 고른 속을 넣어 주세요.','속 고르기'],
+   spoon:['속 넣기',flavor+'을 가운데에 올려요.','넣는 중'],
+   top:['반죽 덮기','남은 반죽으로 속을 덮어 주세요.','덮고 굽기'],
+   seal:['반죽 덮기','이제 앞면부터 구워요.','덮는 중'],
+   flip:['뒤집기','뒤집어서 뒷면도 노릇하게!','뒤집는 중'],
+   wrap:['포장하기','갓 구운 붕어빵을 봉투에 담아요.','담는 중'],
+   bag:['건네기','따뜻할 때 손님에게 건네주세요.','손님에게 건네기'],
+   serve:['건네기','손님이 붕어빵을 받았어요.','건네는 중'],
+   paid:['판매 완료',earned===3?'양면이 노릇해요! 동전 +3':'한 마리 판매 완료! 동전 +2','다음 손님'],
+   burn:['다시 굽기','빵이 탔어요. 다시 구워 볼까요?','새로 굽기']
+  };
+  const verb=step==='front'?'뒤집기':'봉투에 담기';
+  const row=hot()?[step==='front'?'앞면 굽기':'뒷면 굽기',waiting?'초록 구간에서 눌러 주세요.':perfect(elapsed)?'노릇노릇해요. 지금 눌러요!':'곧 타요! 지금 눌러요!',waiting?'익는 중':verb]:rows[step];
+  $('bakeWallet').textContent='동전 '+balance()+'개';
+  $('bakeStep').textContent=stop?'잠깐 쉬는 중':row[0];
+  $('bakeTip').textContent=stop?'만들던 붕어빵을 두고 나갈까요?':notice||row[1];
+  $('bakePay').textContent=stop?'이미 받은 동전은 그대로예요.':done&&temporaryWallet?'이 창에서만 동전을 보관할 수 있어요.':step==='burn'?'재료비는 들지 않아요.':done?'지금까지 구운 붕어빵 '+orderNum()+'마리':'기본 2개 · 양면 모두 노릇하면 동전 1개 더';
+  $('bakeHeat').hidden=!hot()||stop;
+  $('bakeTrack').hidden=hot()&&!stop;
+  const stage=['start','pour'].includes(step)?0:filling||step==='spoon'?1:['top','seal'].includes(step)?2:['wrap','bag','serve','paid'].includes(step)?4:3;
+  [...$('bakeTrack').children].forEach((el,i)=>el.className=done||i<stage?'done':i===stage?'current':'');
+  $('redBean').hidden=$('custard').hidden=!filling||stop;
+  $('backToBori').hidden=!done&&!stop;$('backToBori').textContent=stop?'그만하기':'가게로';
+  act.hidden=filling&&!stop;act.disabled=!stop&&(busy||waiting);act.textContent=stop?'계속하기':row[2];
+  act.classList.toggle('ready',!stop&&(hot()&&!waiting||step==='bag'||done));
+  pan.disabled=stop||busy||waiting||filling||done||step==='burn';
+  pan.setAttribute('aria-label',row[2]);
+  $('quitBake').setAttribute('aria-label',stop?'계속하기':'아르바이트 마치기')
+ }
+ function setStep(next){
+  step=next;elapsed=0;notice='';band=-1;
+  if(hot()){bar.style.left='0%';noise(.25,2400,.048,'bandpass',.7)}
+  if(step==='burn')tone(235,100,.32,.08);
+  present()
+ }
+ function start(){
+  loadLedger();refreshWallet();guest=orderNum()%4;flavor=guest%2?'슈크림':'팥';
+  firstHeat=lastHeat=earned=0;stop=false;clock=0;tick=performance.now();setStep('start');draw()
+ }
+ function open(){
+  if(!working()||!shopBox.open||panel.open||meal||party)return;
+  if(orderAt!==stalls[0]){
+   const p=marketArrival(stalls[0].x,stalls[0].z+2.25);
+   if(!p){$('shopTitle').textContent='붕어빵집 앞이 붐벼요';return}
+   clearBalls();goMarketPoint(p);shopOrder(stalls[0])
+  }
+  shopBox.close();renderWorld();panel.showModal();panel.scrollTop=0;start()
+ }
+ function reset(){
+  if(panel.open)panel.close();
+  stop=false;step='';tick=0
+ }
+ function leave(){
+  reset();
+  if(working())shopOrder(stalls[0])
+ }
+ function pause(){
+  if(!panel.open)return;
+  if(['start','paid','serve','burn'].includes(step)){leave();return}
+  stop=!stop;tick=performance.now();present()
+ }
+ function action(){
+  if(!panel.open||!working()||party)return;
+  if(stop){pause();return}
+  if(step==='start'){setStep('pour');sfx.pop()}
+  else if(step==='top')setStep('seal');
+  else if(hot()&&elapsed>=2.4&&elapsed<6){
+   if(step==='front'){firstHeat=elapsed;setStep('flip');tone(320,145,.12,.09,'triangle')}
+   else{lastHeat=elapsed;setStep('wrap');sfx.pop()}
+  }else if(step==='bag'){
+   // 건넬 때 한 번만 정산하고 기존 눈인형 주문 순서와 진열 기록은 유지한다.
+   earned=perfect(firstHeat)&&perfect(lastHeat)?3:2;
+   loadLedger();ledger.bakes=orderNum()+1;ledger.coins+=earned;saveLedger();
+   setStep('serve');sfx.win()
+  }else if(step==='paid'||step==='burn')start()
+ }
+ function fillWith(v){
+  if(!panel.open||step!=='fill'||stop)return;
+  if(v!==flavor){notice=flavor+' 주문이에요. 다시 골라 주세요.';noteTime=clock+1.7;present();tone(245,181,.15,.05);return}
+  setStep('spoon');sfx.pop()
+ }
+ function frame(now){
+  if(!panel.open)return false;
+  if(tick&&now-tick<30)return true;
+  const dt=tick?Math.min(.16,Math.max(0,(now-tick)/1000)):0;tick=now;
+  if(stop||document.hidden)return true;
+  clock+=dt;elapsed+=dt;
+  if(notice&&clock>noteTime){notice='';present()}
+  if(step in span&&elapsed>=span[step])setStep(after[step]);
+  if(hot()){
+   if(elapsed>=6)setStep('burn');
+   else{
+    bar.style.left=(elapsed/6*100)+'%';
+    const next=elapsed<2.4?0:elapsed<4.8?1:2;
+    if(next!==band){
+     band=next;present();
+     if(band===1)tone(830,920,.14,.08);
+     if(band===2)tone(350,240,.16,.07)
+    }
+   }
+  }
+  draw();return true
+ }
+ $('bakeJob').onclick=$('bakeHere').onclick=open;
+ $('redBean').onclick=()=>fillWith('팥');$('custard').onclick=()=>fillWith('슈크림');
+ act.onclick=pan.onclick=action;
+ $('quitBake').onclick=pause;$('backToBori').onclick=leave;
+ panel.oncancel=e=>{e.preventDefault();pause()};
+ panel.addEventListener('keydown',e=>{if(e.repeat)e.preventDefault()});
+ document.addEventListener('visibilitychange',()=>{tick=0});
+ // 장터와 같은 색의 천막, 손님과 주물 틀을 작업대 가까이에서 그린다.
+ const ctx=$('iron').getContext('2d',{alpha:false,willReadFrequently:true}),pi=Math.PI;
+ const fish=new Path2D('M-117 -4 Q-112 -34 -67 -44 Q-51 -49 -26 -48 Q-8 -62 22 -55 L15 -45 Q47 -40 73 -17 Q93 -32 118 -33 Q114 -13 104 0 Q114 15 118 33 Q94 33 73 17 Q46 37 20 42 L24 53 Q4 56 -18 46 Q-74 50 -103 26 Q-119 13 -117 -4Z');
+ function grad(a,b,y,h){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+ function fill(p,c){ctx.fillStyle=c;ctx.fill(p)}
+ function line(p,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(typeof p==='string'?new Path2D(p):p)}
+ function box(x,y,w,h,r,c){const p=new Path2D();p.roundRect(x,y,w,h,r);fill(p,c)}
+ function oval(x,y,w,h,c,r=0){const p=new Path2D();p.ellipse(x,y,w,h,r,0,pi*2);fill(p,c)}
+ function label(t,x,y,size,c){ctx.font=size+'px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(t,x,y+1)}
+ function pose(x,y,a=0,s=1,sy=s){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,sy)}
+ const end=()=>ctx.restore(),clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>(1-Math.cos(clamp(v)*pi))*.5;
+ function face(color,smile){
+  const ink='#432833',cap=color,skin='#ffcc9d';
+  oval(0,40,36,31,cap);oval(0,-4,33,31,ink);
+  for(const s of [-1,1]){
+   oval(s*29,1,6,7,skin);
+   if(guest===1)oval(s*29,10,8,14,ink,-s*.3)
+  }
+  oval(0,0,30,26,skin);
+  for(const s of [-1,1]){
+   pose(11*s,3);
+   if(smile)line('M-3 1Q0 -5 3 1',ink,2.3);
+   else{oval(0,0,2.6,4.3,ink);oval(1,-1,1,1.3,'white')}
+   oval(8*s,6,5,2.7,'#f38170');end()
+  }
+  if(smile)oval(0,12,4,3.8,'#ab3831');else line('M-4 10Q0 16 4 10',ink,2);
+  for(let i=-3;i<=3;i++)oval(i*8,-11,5,6+Math.cos(i)*3,ink,.4);
+  oval(0,-23,34,18,cap);oval(0,-42,8,8,'#fffbe8');
+  box(-35,-22,70,12,6,cap);
+  for(let i=-4;i<=4;i++)box(i*7-1,-20,3,9,1.5,'#ffffff32');
+  oval(0,-16,6,6,'#ffe8b6');oval(0,-16,3.3,3.3,'#e85033');
+  box(-31,21,62,14,7,'#e45334');box(11,26,13,26,5,'#cf3623');
+  box(11,39,13,3,1,'#ffe6bb')
+ }
+ function street(){
+  box(0,0,360,140,0,grad('#42587c','#ffa876',0,120));
+  for(const x of [0,107,276,337]){
+   const y=x%37+29;box(x,y,75,95,0,'#425375');box(x,y-4,75,7,4,'#f2eff4');
+   for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(x+5+i*17,y+8+j*20,8,12,1,(i+j)%3?'#ffd890':'#657396')
+  }
+  for(let i=0;i<23;i++)oval((i*79+5*Math.sin(clock+i))%360,(i*31+clock*17)%119,1.6,1.6,'#fff9');
+  for(let i=0;i<10;i++){const x=i*36,col=i%2?'#fff2cc':'#d14535';box(x,0,36,12,0,col);oval(x+18,12,18,9,col)}
+  for(const x of [12,347]){box(x-5,0,10,125,0,'#80422e');oval(x,49,12,19,'#ec7335');oval(x,47,8,16,'#ffda86');box(x-7,29,14,5,2,'#703b2d');box(x-7,65,14,5,2,'#703b2d')}
+  pose(83,75+1.2*Math.sin(clock*3));face(['#138378','#ed9f21','#5686be','#9a609f'][guest],step==='paid'||step==='serve');end();
+  const speech=step==='paid'?'잘 먹을게요!':step==='burn'?'한 번 더 부탁해요!':flavor+' 하나 주세요!';
+  box(138,38,188,47,18,'#66352955');box(138,35,188,47,18,'#fff9e9');
+  fill(new Path2D('M142 54L127 68L151 69Z'),'#fff9e9');label(speech,232,59,19,'#5c2e23');
+  box(0,108,360,198,0,'#88462c');
+  for(let i=0;i<7;i++){
+   box(0,111+i*30,360,28,2,i%2?'#cf7947':'#e69759');
+   for(let j=0;j<3;j++)box((j*125+i*73)%356,116+j*8+i*30,56,2,1,'#9f522634')
+  }
+
+ }
+ function marks(c,d){
+  line('M-57 -40Q-22 0 -56 40 M-110 6Q-97 14 -91 3 M-35 -4Q-12 -3 -7 17Q-25 21 -35 9 M78 -8L103 -21 M81 0H97 M78 8L103 21 M-14 -39Q5 -36 24 -32',c,3.5);
+  oval(-82,-12,10,10,c);oval(-82,-12,6.5,6.5,d);oval(-82,-12,4.2,4.2,c);
+  for(let j=-2;j<=2;j++)for(let i=0;i<4;i++){
+   const x=-18+i*20+(j%2?8:0),y=j*14;
+   if(x>36&&Math.abs(j)>1||x<0&&j>=0||x>54)continue;
+   pose(x,y);line('M0 -6 Q12 0 0 6',c,3);end()
+  }
+  for(let i=0;i<3;i++){pose(-32+i*5,-31);line('M0 0l5 7',c,2);end()}
+ }
+ function pastry(t){
+  const raw=t<0,heat=clamp(t/2.8),dark=clamp((t-4.35)/1.55);
+  const tint=(a,b,c)=>'rgb('+a.map((v,i)=>Math.round((v+(b[i]-v)*heat)*(1-dark)+c[i]*dark)).join(',')+')';
+  const edge=tint([218,161,87],[147,65,15],[49,26,25]);
+  const crust=tint([255,230,162],[241,147,42],[71,39,29]);
+  const top=tint([255,250,212],[255,203,87],[110,57,35]);
+  fill(fish,grad(top,crust,-42,80));line(fish,edge,raw?2:4);
+  if(raw){line('M-100 -13Q-93 -27 -68 -32','#fffeed',5);return}
+  pose(0,2);marks('#fff0a844',crust);end();marks(edge,top);
+  ctx.save();ctx.clip(fish);
+  for(let i=0;i<96;i++)oval(-110+i*83%224,-52+(i*i*7)%105,.95,.77,i%2?'#80332346':'#fff9bf7a');
+  end()
+ }
+ function paste(progress){
+  const red=flavor==='팥',c=red?'#732d36':'#ec9828',light=red?'#a94945':'#ffd550';
+  pose(-9,0,0,progress);
+  oval(0,0,64,22,c);
+  for(let i=0;i<15;i++){
+   const x=-51+i*29%105,y=Math.sin(i*2)*10;
+   oval(x,y,red?10:12,red?7:9,light,.49);oval(x+1,y-3,4,1.4,red?'#db8870':'#fff0a4',.41)
+  }
+  end()
+ }
+ function pitcher(t){
+  const a=Math.sin(pi*t);
+  pose(-40+110*t,-54-(1-a)*85,-1.07*a);
+  fill(new Path2D('M0 0L16 -7L68 -7L66 43Q40 54 17 43L13 10Z'),'#fff2cb');
+  line('M67 0C104 -4 99 40 66 34','#ffecc2',9);
+  box(17,22,50,8,0,'#e25b37');oval(41,-5,26,6,'#a66742');oval(41,-3,24,4,'#ffe196');end()
+ }
+ function iron(){
+  // 뒤집을 때는 틀의 두께와 회전축을 유지하고 반대 면의 굽기를 보여 준다.
+  const turn=step==='flip',p=turn?ease(elapsed/.68):0;
+  const a=Math.cos(p*pi),tilt=Math.sin(p*pi);
+  box(29,143,303,138,18,'#663727');box(20,152,320,113,14,'#272837');
+  box(66,273,228,10,4,hot()?'#f45125':'#562e28');
+  if(hot())for(let i=0;i<14;i++)oval(76+16*i,277,5,3+Math.sin(i+clock*12),'#ffd333');
+  pose(180,204-19*tilt);
+  const h=68*Math.abs(a)+12*tilt;
+  box(-151,-h,302,2*h+9,15,'#1b1e2a');
+  ctx.save();ctx.scale(1,Math.max(.01,Math.abs(a)));
+  box(-151,-68,302,136,15,grad('#828994','#454553',-68,136));
+  box(-147,-64,294,128,13,grad('#4a4a54','#30313b',-64,128));
+  for(const x of [-134,134])for(const y of [-50,50]){
+   oval(x,y,5,5,'#202333');oval(x,y-1,4,4,'#898894');box(x-3,y-2,6,1.6,1,'#21212e')
+  }
+  line(fish,'#797787',11);line(fish,'#161621',8);fill(fish,'#242531');marks('#46454f','#171722');
+  const pouring=step==='pour',t=clamp(elapsed/.83);
+  if(['pour','fill','spoon','top','seal'].includes(step)){
+   if(pouring){ctx.save();ctx.clip(fish);oval(-39+31*t,0,8+152*t,5+59*t,'#ffe9ae');end()}
+   else pastry(-1);
+   if(step==='spoon')paste(ease((elapsed-.24)/.26));
+   if(step==='top'||step==='seal')paste(1);
+   if(step==='seal'){
+    ctx.save();ctx.clip(fish);oval(-28+30*t,0,138*t,63*t,'#fff0bb');end()
+   }
+  }
+  if(['front','flip','back','burn'].includes(step)){
+   pose(0,0,0,1,step==='back'||turn&&p>.5?-1:1);
+   pastry(turn?(p>.5?.35:firstHeat):step==='burn'?6:elapsed);end()
+  }
+  end();
+  if(hot()||turn||step==='burn'){
+   for(let i=0;i<5;i++){
+    const f=(clock*1.18+i*.23)%1;ctx.globalAlpha=(1-f)*.56;
+    pose(-93+i*42+6*Math.sin(f*7+i),-36-63*f);line('M0 2Q-6 -6 0 -12T0 -27',step==='burn'?'#594e56':'#fff7e6',3);end()
+   }
+   ctx.globalAlpha=1
+  }
+  if(pouring||step==='seal'){
+   const x=140+110*t-180;
+   if(t<.91&&t>.08)line('M'+x+' '+(-54-(1-Math.sin(pi*t))*85)+' Q'+x+' -23 '+(x-7)+' 0','#ffe6a3',8);
+   pitcher(t)
+  }
+  if(step==='spoon'){
+   const k=1-Math.sin(pi*clamp(elapsed/.8));
+   pose(103*k,-130*k,-.57);
+   line('M0 0H150','#875034',13);line('M0 0H72','#c8c8cd',7);oval(-8,0,29,16,'#d6d6de');
+   if(elapsed<.4)oval(-11,0,25,14,flavor==='팥'?'#8b333a':'#ffc838');
+   end()
+  }
+  end();
+  for(const x of [11,349]){box(x-7,184,14,42,6,'#482938');box(x-6,185,12,35,6,'#823c2c')}
+ }
+ function packageFish(){
+  const wrap=step==='wrap'?ease(elapsed/.75):1,serve=step==='serve'?ease(elapsed/.83):step==='paid'?1:0;
+  {
+   const pack=()=>pose(180-97*serve,211+170*(1-wrap)-77*serve,-.13+.24*serve,1-.48*serve);
+   pack();box(-63,-49,126,121,6,'#b97139');end();
+   // 틀에서 들어 올린 빵 한 마리가 봉투의 앞뒷면 사이로 들어간다.
+   if(wrap<1){
+    pose(180-6*wrap,204-36*wrap-36*Math.sin(pi*wrap),-.46*wrap,1-.53*wrap,-1+.53*wrap);
+   }else{pack();pose(0,-44,-.33,.47,-.47)}
+   pastry(lastHeat);end();if(wrap>=1)end();
+   pack();
+   box(-63,-28,126,113,4,grad('#ffe1a3','#e5a664',-28,113));
+   for(let i=-6;i<=6;i++)fill(new Path2D('M'+(i*10-4)+' -28l4 -4l5 4Z'),'#ffdda2');
+   box(-63,58,126,6,0,'#ac4527');label('보리네',0,35,18,'#a33d21');
+   pose(0,5,.08,.24);fill(fish,'#ad462b');oval(-84,-14,7,7,'#ffe0a4');end();
+
+   end()
+  }
+  if(step==='paid'){
+   for(let j=0;j<earned;j++){
+    const x=180+38*(j-(earned-1)/2),y=206+Math.sin(clock*4+j)*4;
+    oval(x,y,17,17,'#c77719');oval(x,y-3,16,16,'#ffea7a');oval(x,y-3,13,13,'#ffb925');label('★',x,y-2,18,'#fff4b2')
+   }
+   label('동전 +'+earned,180,247,22,'#fff0b2')
+  }
+ }
+ function draw(){
+  ctx.setTransform(2,0,0,2,0,0);ctx.lineCap=ctx.lineJoin='round';
+  street();iron();
+  if(['wrap','bag','serve','paid'].includes(step))packageFish();
+  const reach=step==='paid'?1:step==='serve'?ease((elapsed-.33)/.5):0;
+  for(const s of [-1,1])oval(83+s*31,112+reach*(17+3*s),11-reach*2,8+reach*3,'#ffe9bf',.1*s)
+ }
+
+ return {frame,reset}
+})();
 function shoppingSpot(){
  if(!marketOpen()||fieldIndex(P.pos)!==5||meal)return null;
  const at=stalls.find(s=>P.pos.z>s.z+1.31&&P.pos.z<s.z+4.9&&Math.abs(P.pos.x-s.x)<2.94);
@@ -7577,6 +7962,7 @@ function closeShop(){
 function shopList(){
  pauseForShop();orderAt=null;
  $('shopTitle').textContent='눈꽃 장터 · 동전 '+balance()+'개';
+ $('bakeJob').hidden=!working();
  $('directory').hidden=false;$('counter').hidden=true;
 }
 function shopOrder(s){
@@ -7596,7 +7982,9 @@ function price(){
  const wallet=balance(),short=n>wallet;
  $('priceTag').textContent='동전 '+wallet+'개 보유 · '+(short?(working()?'동전 '+(n-wallet)+'개가 부족해요':'쉬면서 동전을 모아요'):n?'합계 '+n+'개':'간식이나 음료를 골라요');
  $('shopInfo').textContent='간식을 한 번 더 누르면 음료만 살 수 있어요. '+(working()?'산장 기념품점에서 눈인형을 하나 팔면 동전 2개를 받아요.':'8초 쉬면 동전이 1개씩 최대 8개까지 채워져요.');
- $('shopWork').hidden=!working()||!short;
+ $('bakeHere').hidden=!working()||orderAt!==stalls[0];
+ if(working()&&orderAt===stalls[0])$('shopInfo').textContent='붕어빵 알바는 재료비 없이 바로 시작할 수 있어요.';
+ $('shopWork').hidden=!working()||!short||orderAt===stalls[0];
  $('paySnack').disabled=!n||short
 }
 function freeSpot(x,z){
