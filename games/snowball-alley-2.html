@@ -2228,6 +2228,26 @@ scene.add(aimDot);
 const keys = {};
 let crouchToggle = false, mouseAimFallback = false, locked = false, keyboardInput = false;
 let followingOpponent = isTouch;
+// 한 번의 이동 입력에는 하나의 기준 방향을 쓴다. 회전한 카메라를 매 프레임
+// 다시 기준으로 삼으면 옆으로 밀고 있는 동안 캐릭터가 원을 그린다.
+let moveBearing=null,focusOnMove=false,manualLook=0,returnToTarget=0;
+function releaseDirection(){
+  moveBearing=null;focusOnMove=false;
+}
+function turnByHand(delta){
+  if(!delta)return;
+  P.yaw+=delta;
+  if(!skyView){
+    manualLook=.32;focusOnMove=false;
+    if(moveBearing!==null&&!isTouch)moveBearing+=delta;
+  }
+}
+function faceTravel(target,dt,run){
+  const delta=angDiff(P.yaw,target);
+  const limit=(run?6.5:5.4)*dt;
+  const ease=1-Math.exp(-(run?14:11)*dt);
+  P.yaw+=Math.abs(delta)<.002?delta:Math.max(-limit,Math.min(limit,delta*ease));
+}
 
 function setFollowingOpponent(enabled) {
   followingOpponent = enabled;
@@ -2343,7 +2363,7 @@ document.addEventListener('mousemove', e => {
   if (practiceStep === null && followingOpponent && Math.abs(e.movementX) > Math.max(3, Math.abs(e.movementY))) {
     setFollowingOpponent(false);
   }
-  if (practiceStep !== null || !followingOpponent || pushing) P.yaw -= e.movementX * 0.0024;
+  if (practiceStep !== null || !followingOpponent || pushing) turnByHand(-e.movementX * .0024);
   P.pitch = Math.max(-0.12, Math.min(1.25, P.pitch - e.movementY * 0.0022));
 });
 canvas.addEventListener('mousedown', e => {
@@ -2370,7 +2390,8 @@ function nearestSnow(){
  return best;
 }
 function centerView(){
- if(town()){P.yaw=0;P.pitch=0;return}
+ if(town()){P.pitch=0;manualLook=0;thumb.look=0;return}
+ focusOnMove=moveBearing!==null;manualLook=returnToTarget=0;
  thumb.look=0;thumb.manual=false;thumb.offset=0;thumb.seek=null;thumb.bearing=null;
  if(!pushing&&practiceStep===null){
    setFollowingOpponent(true);
@@ -2386,7 +2407,7 @@ function quickTurn(targetYaw,dt){
  const amount=angDiff(P.yaw,targetYaw)*(1-Math.exp(-8*dt));
  P.yaw+=Math.max(-3.65*dt,Math.min(3.65*dt,amount));
 }
-function updateThumb(dt){
+function updateThumb(dt,travel){
  thumb.look=Math.max(0,thumb.look-dt);
  if(thumb.wait>0){
    thumb.wait-=dt;
@@ -2394,6 +2415,7 @@ function updateThumb(dt){
    else if(!P.winding&&P.throwCd<=0){thumb.wait=0;playerThrow()}
  }
  if((thumb.shot!==null&&thumb.manual)||touch.aimId!==null||P.winding||pushing||thumb.look>0)return;
+ if(travel||returnToTarget>0)return;
  if(thumb.bearing!==null){
    if(darkTarget()||Math.abs(angDiff(P.yaw,thumb.bearing))<.045)thumb.bearing=null;
    else{quickTurn(thumb.bearing,dt);return}
@@ -2421,6 +2443,7 @@ function setRunToggle(active) {
   runButton.setAttribute('aria-pressed', String(active));
 }
 function resetMoveTouch() {
+  releaseDirection();
   touch.moveId = null;
   if(quick)setRunToggle(false);
   joyBase.classList.remove('fast');
@@ -2431,6 +2454,7 @@ function resetMoveTouch() {
 }
 
 function resetTouchInput() {
+  manualLook=returnToTarget=0;
   cancelCharge();
   endThumb();
   if(quick)stopAutoGather();
@@ -2477,7 +2501,7 @@ tLayer.addEventListener('touchmove', e => {
           touch.turnDrag+=Math.hypot(dx,dy);
           if(touch.turnDrag>7){
             thumb.seek=null;thumb.bearing=null;thumb.look=1.2;
-            P.yaw-=dx*.0048*sens;
+            turnByHand(-dx*.0048*sens);
             P.pitch=Math.max(-.12,Math.min(1.25,P.pitch-dy*.004*sens));
           }
           continue;
@@ -2486,7 +2510,7 @@ tLayer.addEventListener('touchmove', e => {
           touch.turnDrag = Math.abs(dx) > Math.abs(dy) ? touch.turnDrag + dx : 0;
           if (Math.abs(touch.turnDrag) >= 9) setFollowingOpponent(false);
         }
-        if (practiceStep !== null || !followingOpponent || pushing) P.yaw -= dx * 0.0062 * sens;
+        if (practiceStep !== null || !followingOpponent || pushing) turnByHand(-dx * .0062 * sens);
         P.pitch = Math.max(-0.12, Math.min(1.25, P.pitch - dy * 0.0032 * sens));
       }
     }
@@ -2884,7 +2908,7 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
   }
   const practice = mode === 'practice', side=!!activities[mode];
   if (!side && !practice && !saved && readSoloRound() && !confirm('새 경기를 시작하면 저장된 1인 경기를 덮어써요. 시작할까요?')) return;
-  $('panel').close(); leaveLobby(); clearWinter(); clearKeys(); priorFollow=isTouch;setFollowingOpponent(isTouch||skyView);
+  $('panel').close(); leaveLobby(); clearWinter(); clearKeys(); priorFollow=quick;setFollowingOpponent(quick||skyView);
   activity=side?mode:'';kind=[0,1,2].includes(saved?.kind)?saved.kind:0;
   cancelCharge();pendingBall=null;
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
@@ -3027,7 +3051,7 @@ if (isTouch) {
   const hudHead=document.createElement('div');hudHead.id='hudHead';
   const applyMobile=enabled=>{
     if(enabled!==quick){
-      resetTouchInput();quick=enabled;setFollowingOpponent(true);
+      resetTouchInput();quick=enabled;setFollowingOpponent(!town()&&(quick||skyView));
       try{localStorage.setItem(phoneModeKey,quick?'quick':'classic')}catch{}
     }
     document.documentElement.classList.toggle('quick',quick);
@@ -3038,7 +3062,7 @@ if (isTouch) {
      $('hud').prepend($('scoreMode'));$('hud').after($('stageNotice'));hudHead.remove();
      throwButton.textContent='던지기';
     }
-    $('ctlText').innerHTML=quick?'<b>왼쪽</b>을 짧게 밀면 걷고, 길게 밀면 달려요.<br><b>던지기</b>를 톡 누르거나 끌어서 조준한 뒤 손을 떼요.<br><b>오른쪽 빈 곳</b>을 밀면 둘러보고, 탭하면 다시 상대를 봐요.<br><b>눈밭</b> 어디서든 멈추면 눈을 뭉쳐요. 파란 원 안에서는 더 빨라요.':classicCopy;
+    $('ctlText').innerHTML=quick?'<b>왼쪽</b>을 조금 밀면 걷고, 멀리 밀면 달려요.<br><b>던지기</b>를 톡 누르거나 끌어서 조준한 뒤 손을 떼요.<br><b>오른쪽 빈 곳</b>을 밀면 둘러보고, 탭하면 다시 상대를 봐요.<br><b>눈밭</b> 어디서든 멈추면 눈을 뭉쳐요. 파란 원 안에서는 더 빨라요.':classicCopy;
     updatePracticeCopy();
     if(state==='paused'){$('hint').classList.add('hidden');$('prompt').classList.add('hidden')}
   };
@@ -3320,7 +3344,7 @@ function updateKeyboardAim(dt) {
   const turn = Number(!!actionHeld('aimLeft')) - Number(!!actionHeld('aimRight'));
   const tilt = Number(!!actionHeld('aimUp')) - Number(!!actionHeld('aimDown'));
   if (turn && followingOpponent) setFollowingOpponent(false);
-  P.yaw += turn * 1.8 * dt;
+  turnByHand(turn * 1.8 * dt);
   P.pitch = Math.max(-0.12, Math.min(1.25, P.pitch + tilt * 1.1 * dt));
 }
 function movementIntent() {
@@ -3332,6 +3356,21 @@ function movementIntent() {
 function updatePlayer(dt) {
   let {mx,my,run}=movementIntent();
   if(holding)holdTime=Math.min(1.45,holdTime+dt);
+  manualLook=Math.max(0,manualLook-dt);
+  returnToTarget=Math.max(0,returnToTarget-dt);
+  const walking=Math.hypot(mx,my)>.025&&P.stun<=0;
+  if(!walking||skyView)releaseDirection();
+  else if(moveBearing===null){
+    moveBearing=P.yaw;
+    thumb.bearing=null;thumb.seek=null;
+  }
+  // 직접 조준하거나 명시적으로 상대를 추적할 때에도 이동 경로는 유지한다.
+  const travel=walking&&!skyView&&!focusOnMove&&(town()||quick||!followingOpponent);
+  if(travel&&quick&&!town())returnToTarget=.8;
+  const aiming=touch.aimId!==null||manualLook>0||P.winding||holding||thumb.shot!==null;
+  if(travel&&!aiming&&!(P.gathering&&!quick)){
+    faceTravel(moveBearing+Math.atan2(-mx,my),dt,run);
+  }
   if(town()){
     if(followingOpponent)setFollowingOpponent(false);
     if(skyView&&(mx||my)&&!(thumb.manual&&(thumb.shot!==null||P.winding)))P.yaw=Math.atan2(-mx,my);
@@ -3340,7 +3379,7 @@ function updatePlayer(dt) {
       if(!P.winding&&P.throwCd<=0){thumb.wait=0;playerThrow()}
     }
   }
-  else if(quick)updateThumb(dt);
+  else if(quick)updateThumb(dt,travel);
   else if (practiceStep === null && followingOpponent && !pushing) {
     const target = playerGoal();
     if (!darkTarget()&&canTrackTarget(target)) turnTo(P, yawTo(P.pos, target.pos), dt, 12);
@@ -3363,7 +3402,7 @@ function updatePlayer(dt) {
   if (P.stun > 0 || P.gathering) mx = my = 0;
   const speed = pushing ? 3.2 : P.crouchAmt > 0.5 ? 2.0 : run && !P.crouch ? RUN_SPEED : WALK_SPEED;
   // 하늘 시점에서는 캐릭터가 돌아도 조이스틱의 북쪽은 항상 화면 위쪽이다.
-  const axis=skyView?0:P.yaw;
+  const axis=skyView?0:(moveBearing??P.yaw);
   const f = fwd(axis), r = rightV(axis);
   const stride=speed*(playerStyle===2&&practiceStep===null?1.13:1)*(town()?1.25:1);
   const vx=(f.x*my+r.x*mx)*stride,vz=(f.z*my+r.z*mx)*stride;
@@ -3708,12 +3747,12 @@ function switchView(){
  if(!['play','countdown'].includes(state))return;
  skyView=!skyView;resetCamera();syncViewLabel();
  try{localStorage.setItem(viewStore,skyView?'on':'off')}catch{}
- if(!isTouch&&practiceStep===null&&!town()){
+ if(!quick&&practiceStep===null&&!town()){
    if(skyView){priorFollow=followingOpponent;setFollowingOpponent(true)}
    else setFollowingOpponent(priorFollow)
  }
  $('viewBtn').blur();$('skyPointer').hidden=true;
- showHint(skyView?'하늘에서 내려다보기 · 화면 위쪽이 북쪽이에요':'등 뒤에서 앞을 보기 · 캐릭터가 보는 쪽이 앞이에요');hintT=2.2;
+ showHint(skyView?'하늘에서 내려다보기 · 화면 위쪽이 북쪽이에요':'등 뒤에서 앞을 보기 · 이동하는 쪽으로 시선이 돌아가요');hintT=2.2;
 }
 $('viewBtn').onclick=switchView;
 const skyMarks=new THREE.Group();skyMarks.visible=false;scene.add(skyMarks);
@@ -3780,6 +3819,7 @@ function skyCamera(dt){
  camera.position.copy(camPos);camera.lookAt(center.x,0,center.z);
 }
 function resetCamera() {
+  releaseDirection();manualLook=returnToTarget=0;
   skyCenter=null;
   cameraDistance = null;
   cameraSide = null;
@@ -3792,8 +3832,10 @@ function updateCamera(dt) {
   const fov=skyView?42:65;
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   if(skyView)return skyCamera(dt);
-  const ca = P.crouchAmt;
-  const pivot = new V3(P.pos.x, 1.6 - ca * 0.3, P.pos.z);
+  // 눈 뭉치기는 몸만 숙인다. 자동 보충 때 시점이 울타리 아래로
+  // 내려가서 장애물 회피 때문에 갑자기 앞으로 당겨지지 않도록 한다.
+  const ca=P.crouch?P.crouchAmt:0;
+  const pivot = new V3(P.pos.x, 1.65 - ca * .3, P.pos.z);
   const f = fwd(P.yaw), r = rightV(P.yaw);
   const narrow=camera.aspect<.9; const cp = pushing ? (narrow?-.31:-.19) : P.pitch * (isTouch ? 0.4 : 0.5) - (narrow?.262:.132);
   const look = new V3(f.x * Math.cos(cp), Math.sin(cp), f.z * Math.cos(cp));
@@ -3889,7 +3931,7 @@ function updatePrompt(dt) {
     else if(canGather&&!P.winding&&thumb.shot===null&&!P.ammo&&practiceStep!==2)text='눈밭에서 멈추면 눈을 뭉쳐요';
     else if(!P.ammo&&!canGather)text='빙판이에요 · 가까운 눈밭으로 이동해요';
     else if(thumb.shot!==null&&thumb.manual)text='손을 떼면 던져요';
-    else if(thumb.look>.5&&practiceStep===null&&!darkTarget())text=skyView?'오른쪽 빈 곳을 톡 눌러 상대 조준':'오른쪽 빈 곳을 톡 눌러 상대 보기';
+    else if(!town()&&thumb.look>.5&&practiceStep===null&&!darkTarget())text=skyView?'오른쪽 빈 곳을 톡 눌러 상대 조준':'오른쪽 빈 곳을 톡 눌러 상대 보기';
   }
   if(P.gathering&&canGather&&nearPile(P)&&!pushing)text='빠르게 뭉치는 중 · '+P.ammo+'/'+maxAmmo;
   if(holding&&holdTime>.29&&!pushing&&practiceStep===null){
@@ -4072,7 +4114,7 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
   $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요.';
-  $('viewHelp').textContent='등 뒤에서 앞을 보면 캐릭터가 향하는 쪽이 앞이에요. 하늘에서 내려다보면 화면 위쪽이 항상 북쪽이에요. '+(isTouch?'화면 위의 보기 버튼':viewKey().toUpperCase()+' 키')+'을 눌러 바꿔 보세요.';
+  $('viewHelp').textContent='등 뒤에서는 걷거나 뛰는 쪽으로 시선이 따라가요. 이동을 멈췄다가 다시 움직이면 지금 보는 쪽이 앞이에요. 하늘에서 내려다보면 화면 위쪽이 항상 북쪽이에요. '+(isTouch?'화면 위의 보기 버튼':viewKey().toUpperCase()+' 키')+'을 눌러 바꿔 보세요.';
  $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
 };
