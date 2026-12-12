@@ -659,10 +659,6 @@
           {
             "label": "온도 기록기",
             "url": "https://maehwachem.github.io/science-tools/sensor/temp.html"
-          },
-          {
-            "label": "이전 프로젝트 (GitHub)",
-            "url": "https://github.com/maehwachem/microbit-web-visualizer"
           }
         ],
         "kind": "tool"
