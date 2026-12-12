@@ -392,7 +392,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #result #photoBtn{background:#118675;box-shadow:0 3px #095c55}
 #postcard{width:min(92vw,880px,126vh);padding:10px;border:0;background:#fffef6;border-radius:15px;color:#244870;text-align:center;}
 #postcard::backdrop{background:#0c244dd6}
-#postcard canvas{display:block;width:100%;height:auto;border-radius:8px}
+#postcard canvas{display:block;width:100%;height:auto;max-height:calc(90dvh - 86px);object-fit:contain;border-radius:8px}
 #postcard button{margin:10px 6px 4px;padding:8px 18px;font-size:17px}
 #postcard a{font-size:17px;text-decoration:none;padding:8px 18px}
 #bRun{padding:0;white-space:nowrap}
@@ -537,10 +537,9 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
  .sky:not(.quick) #stageNotice{top:85px}
  .sky #hud #stageNotice{position:static}
  .sky #msg{top:11%;font-size:19px;max-width:45vw}
- .sky #hint,.sky #prompt{bottom:5px;top:auto;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 384px);font-size:13px;line-height:1.15;padding:6px 9px}
 }
 @media(max-width:620px),(orientation:portrait){
- .sky.quick #hint,.sky.quick #prompt,.sky.quick #practiceCard:not(.hidden) ~ #prompt{top:auto;bottom:0;left:50%;max-width:100vw;width:100%;font-size:12px;line-height:1.15;padding:3px 4px;box-sizing:border-box;border-radius:0;min-width:0}
+ .sky.quick #practiceCard:not(.hidden) ~ #prompt{top:auto;bottom:max(4px,env(safe-area-inset-bottom))}
  .sky.quick{--foot:max(31px,env(safe-area-inset-bottom))}
  .sky #msg{top:39%}
  .sky.quick #hudHead{flex-direction:column}
@@ -879,7 +878,7 @@ html.party.racing #bThrow,html.party.racing #bGather,html.party.racing #prompt,h
 }
 @media(max-width:350px){.onlineBox{padding:12px}#partyCode strong{font-size:16px}#partyCode button{font-size:13px}}
 @media(orientation:portrait){
- html.party.freePlay.roam #hint,html.party.freePlay.roam #prompt{max-width:55vw;left:50%;top:69px;font-size:13px}
+ html.party.freePlay.roam:not(.sky) #hint,html.party.freePlay.roam:not(.sky) #prompt{max-width:55vw;left:50%;top:69px;font-size:13px}
  html.party.freePlay.roam #stageNotice{font-size:clamp(11px,3.37vw,15px)}
 }
 html.party.freePlay.roam.racing #bThrow:not(.hidden),html.party.freePlay.roam.contest #bThrow:not(.hidden){display:none!important}
@@ -940,6 +939,36 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
  #winterDoor .saveNote{padding:6px 8px}
  #winterDoor .saveNote p{line-height:1.26}
  #winterDoor .entryTabs button{font-size:15px;padding:5px}
+}
+</style>
+<style>
+/* 시점 전환과 별도로 이동 방향에 따른 회전만 잠근다. */
+#lookLock{position:fixed;z-index:15;top:10px;left:172px;height:43px;min-width:46px;padding:0 9px;border:1.5px solid #ffffffca;border-radius:13px;background:#163e63ed;color:white;box-shadow:0 2px 0 #18334b55;font:15px/1.1 Jua,sans-serif;cursor:pointer;touch-action:manipulation}
+#lookLock[aria-pressed=true]{background:#ffe08a;color:#173756;border-color:#fff5cd}
+#lookLock small{margin-left:6px;font-size:13px}
+#viewBtn.hidden + #lookLock,.sky #lookLock,.racing #lookLock{display:none}
+.phone #lookLock small{display:none}
+.quick #lookLock{left:61px}
+@media(max-width:620px),(orientation:portrait){
+ #lookLock,.quick #lookLock{left:9px;top:64px;height:46px;width:48px;padding:0 5px;word-break:keep-all;font-size:14px}
+ #lookLock small{display:none}
+ html.freePlay #lookLock{top:auto;bottom:calc(var(--foot,22px) + 125px);left:12px;width:79px}
+ html:not(.freePlay):not(.sky) :is(#hint,#prompt){max-width:calc(100vw - 130px);min-width:0;box-sizing:border-box}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .phone #lookLock{left:165px;top:9px;width:auto;padding:0 7px}
+ .quick #lookLock{left:61px}
+}
+/* 위에서 볼 때 안내의 위쪽 위치와 아래쪽 위치를 동시에 지정하지 않는다. */
+html.sky body :is(#hint,#prompt){top:auto;bottom:max(4px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:max-content;height:fit-content;min-width:0;max-width:min(90vw,540px);box-sizing:border-box;line-height:1.18;white-space:normal;word-break:keep-all;padding:5px 10px;border-radius:10px;pointer-events:none;font-size:14px}
+html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:14px;line-height:1.15;padding:5px 8px}
+@media(orientation:landscape){
+ html.sky body :is(#hint,#prompt){max-width:min(490px,max(155px,100vw - 422px));font-size:13px}
+ html.sky #partyHud #partyToast{top:17%;max-width:48vw}
+}
+@media(orientation:portrait){
+ html.sky body :is(#hint,#prompt){max-width:96vw;font-size:12px;padding:3px 7px}
+ html.sky #partyHud #partyToast{top:70px}
 }
 </style>
 </head>
@@ -1040,6 +1069,7 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
   <p id="practiceText"></p>
 </div>
 <button id="viewBtn" class="hidden" aria-label="하늘에서 내려다보기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span id="viewLabel">위에서 보기</span><span id="viewKey"></span></button>
+<button id="lookLock" aria-pressed="false"><span>시선 고정</span><small></small></button>
 <div id="skyPointer" hidden><i>↑</i><span></span></div>
 <button id="pauseBtn" class="hidden">Ⅱ</button>
 <div id="prompt" class="hidden"><span id="ptext"></span><span id="gbar"><i></i></span></div>
@@ -1208,6 +1238,7 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
   <div class="card">
     <h2>잠시 멈춤</h2><p id="goalText"></p><p id="loadout"></p><p id="thumbHelp">던지기를 톡 누르거나 끌었다 놓아 직접 겨눠요. 오른쪽 빈 곳을 누르면 상대를 다시 봐요.</p>
     <label class="opt hidden"><span>두 엄지 조작<small>멀리 밀면 달리기 · 눈밭에서 멈추면 자동으로 눈 뭉치기</small></span><input type="checkbox" class="simpleOption"></label>
+    <button class="btn ghost hidden" id="snapTown">기념사진 찍기</button>
       <button class="btn" id="resumeBtn">계속하기</button><br>
     <button class="btn ghost" id="toMenuBtn">처음 화면으로</button>
   </div>
@@ -2490,12 +2521,52 @@ let crouchToggle = false, mouseAimFallback = false, locked = false, keyboardInpu
 let followingOpponent = isTouch;
 // 한 번의 이동 입력에는 하나의 기준 방향을 쓴다. 회전한 카메라를 매 프레임
 // 다시 기준으로 삼으면 옆으로 밀고 있는 동안 캐릭터가 원을 그린다.
+let lookLocked=false,trackedPeer=null;
+const lockStore='snowball-firstsnow2.look-lock.v1';
+try{lookLocked=localStorage.getItem(lockStore)==='on'}catch{}
+function lockKey(){
+ const used=[...Object.values(activeBindings),viewKey(),typeKey(),tripKey(),'z'];
+ return [...'lkjuhniotyvb1234567890asdfgrqwe'].find(k=>!used.includes(k))
+}
+function syncLock(){
+ const b=$('lookLock');
+ b.setAttribute('aria-pressed',String(lookLocked));
+ b.firstElementChild.textContent=lookLocked?'고정 해제':'시선 고정';
+ b.lastElementChild.textContent=lockKey().toUpperCase();
+ b.title=lookLocked?'이동하는 쪽으로 시선 돌리기':'보고 있는 방향을 유지하며 이동하기';
+}
+function toggleLook(){
+ if(skyView||racing()||!['play','countdown'].includes(state))return;
+ lookLocked=!lookLocked;trackedPeer=null;
+ thumb.bearing=thumb.seek=null;manualLook=returnToTarget=thumb.look=0;
+ releaseDirection();setFollowingOpponent(!lookLocked&&!town()&&quick);
+ try{localStorage.setItem(lockStore,lookLocked?'on':'off')}catch{}
+ syncLock();$('lookLock').blur();
+ showHint(lookLocked?(duelLive()||!town()&&practiceStep===null?
+   (isTouch?'시선 고정 · 오른쪽 빈 곳을 톡 누르면 상대를 따라봐요':'시선 고정 · '+keyName(activeBindings.track)+' 키로 상대를 따라봐요'):
+   '시선 고정 · 옆이나 뒤로 걸어도 앞을 봐요'):'이동하는 쪽으로 시선이 돌아가요');hintT=1.8
+}
+$('lookLock').onclick=toggleLook;
+function peerInSight(){
+ const side=mineNow()?.side;
+ const candidates=[...party.peers.values()].filter(c=>c.placed&&(!side||c.side!==side));
+ const cost=c=>Math.abs(angDiff(P.yaw,yawTo(P.pos,c.pos)))+.025*dist2(P.pos,c.pos);
+ return candidates.sort((a,b)=>cost(a)-cost(b))[0]||null
+}
+function trackPeer(){
+ trackedPeer=peerInSight();
+ $('hint').classList.add('hidden');hintT=0;
+ if(!trackedPeer)tell('아직 상대가 없어요');
+ else tell(trackedPeer.nick+' 따라보기',1050)
+}
 let moveBearing=null,focusOnMove=false,manualLook=0,returnToTarget=0;
 function releaseDirection(){
   moveBearing=null;focusOnMove=false;
 }
 function turnByHand(delta){
   if(!delta)return;
+  trackedPeer=null;
+  if(lookLocked&&!skyView&&followingOpponent)setFollowingOpponent(false);
   P.yaw+=delta;
   if(!skyView){
     manualLook=.32;focusOnMove=false;
@@ -2531,6 +2602,9 @@ addEventListener('keydown', e => {
   if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
   const k = gameKey(e);
   if(party&&k==='tab'){e.preventDefault();openRoom();return}
+  if(k===lockKey()&&!skyView&&!racing()){
+    e.preventDefault();if(!e.repeat)toggleLook();return
+  }
   if(k===viewKey()){
     e.preventDefault();if(!e.repeat)switchView();return
   }
@@ -2540,7 +2614,10 @@ addEventListener('keydown', e => {
   if (state !== 'play') return;
   if(town()&&(!freePlay()||k!==activeBindings.throw)&&[activeBindings.throw,activeBindings.fort,activeBindings.roller].includes(k)){if(!e.repeat)visit();return}
   if (k === activeBindings.crouchToggle && !e.repeat) crouchToggle = !crouchToggle;
-  if (k === activeBindings.track && !e.repeat && practiceStep === null) setFollowingOpponent(!followingOpponent);
+  if (k === activeBindings.track && !e.repeat && practiceStep === null){
+    if(duelLive()&&lookLocked&&!skyView){if(trackedPeer){trackedPeer=null;tell('상대 따라보기 해제',900)}else trackPeer()}
+    else setFollowingOpponent(!followingOpponent);
+  }
   if ((k === activeBindings.pause || k === 'escape') && !teamSession?.round) pauseGame();
   if(freePlay()&&!e.repeat&&k===tripKey()){e.preventDefault();openTrip();return}
   if(freePlay()&&!e.repeat&&k==='z'&&broken&&!Object.values(activeBindings).includes(k)&&k!==typeKey()){e.preventDefault();undoBreak();return}
@@ -2653,7 +2730,11 @@ function nearestSnow(){
  return best;
 }
 function centerView(){
- if(town()){P.pitch=0;manualLook=0;thumb.look=0;return}
+ if(town()){
+   P.pitch=0;manualLook=0;thumb.look=0;
+   if(duelLive()&&lookLocked&&!skyView)trackPeer();
+   return
+ }
  focusOnMove=moveBearing!==null;manualLook=returnToTarget=0;
  thumb.look=0;thumb.manual=false;thumb.offset=0;thumb.seek=null;thumb.bearing=null;
  if(!pushing&&practiceStep===null){
@@ -2690,7 +2771,7 @@ function updateThumb(dt,travel){
  thumb.seek=null;
  if(practiceStep!==null)return;
  P.pitch+=(.3-P.pitch)*(1-Math.exp(-5*dt));
- if(P.ammo>0&&followingOpponent&&!darkTarget()){
+ if((P.ammo>0||lookLocked&&!skyView)&&followingOpponent&&!darkTarget()){
    const target=playerGoal();
    if(canTrackTarget(target))quickTurn(yawTo(P.pos,target.pos),dt);
  }
@@ -2760,7 +2841,7 @@ tLayer.addEventListener('touchmove', e => {
       const dx = t.clientX - touch.ax, dy = t.clientY - touch.ay; touch.ax = t.clientX; touch.ay = t.clientY;
       if (state === 'play' || state === 'countdown') {
         const sens = +$('optSens').value;
-        if(quick){
+        if(quick||lookLocked&&!skyView){
           touch.turnDrag+=Math.hypot(dx,dy);
           if(touch.turnDrag>7){
             thumb.seek=null;thumb.bearing=null;thumb.look=1.2;
@@ -2784,7 +2865,7 @@ const tEnd = e => {
     if (t.identifier === touch.moveId) resetMoveTouch();
     if (t.identifier === touch.aimId){
       touch.aimId=null;
-      if(quick&&e.type==='touchend'){
+      if((quick||lookLocked&&!skyView)&&e.type==='touchend'){
         if(touch.turnDrag<=7)centerView();else thumb.look=1.2;
       }
     }
@@ -2807,7 +2888,7 @@ throwButton.addEventListener('touchstart',e=>{
  if(!quick){holdBall('classic');return}
  if(thumb.shot!==null||touch.aimId!==null||P.stun>0)return;
  if(P.ammo<=0&&!pushing){
-   if(!canPack(P)){thumb.seek=nearestSnow();thumb.bearing=null;thumb.look=0}
+   if(!canPack(P)&&(!lookLocked||skyView)){thumb.seek=nearestSnow();thumb.bearing=null;thumb.look=0}
    return;
  }
  holdBall('touch');
@@ -2822,7 +2903,8 @@ throwButton.addEventListener('touchmove',e=>{
    const dx=t.clientX-thumb.x,dy=t.clientY-thumb.y,sens=+$('optSens').value;
    if(!thumb.manual&&Math.hypot(dx,dy)<10)continue;
    if(!thumb.manual){thumb.yaw=P.yaw;thumb.pitch=P.pitch}
-   thumb.manual=true;
+   thumb.manual=true;trackedPeer=null;
+   if(lookLocked&&!skyView)setFollowingOpponent(false);
    const side=Math.sign(dx)*Math.max(0,Math.abs(dx)-12);
    thumb.offset=side*.0047*sens;
    P.yaw=thumb.yaw-thumb.offset;
@@ -3172,7 +3254,7 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
   }
   const practice = mode === 'practice', side=!!activities[mode];
   if (!side && !practice && !saved && readSoloRound() && !confirm('새 경기를 시작하면 저장된 1인 경기를 덮어써요. 시작할까요?')) return;
-  $('panel').close(); leaveLobby(); clearWinter(); clearKeys(); priorFollow=quick;setFollowingOpponent(quick||skyView);
+  $('panel').close(); leaveLobby(); clearWinter(); clearKeys(); priorFollow=quick&&!lookLocked;trackedPeer=null;setFollowingOpponent(priorFollow||skyView);
   activity=side?mode:'';kind=[0,1,2].includes(saved?.kind)?saved.kind:0;
   cancelCharge();pendingBall=null;
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
@@ -3232,6 +3314,7 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
 function pauseGame() {
   if (state !== 'play') return;
   cancelCharge();
+  $('snapTown').classList.toggle('hidden',!freePlay()||!!party&&!openVillage());
   $('loadout').textContent=party?'다른 친구들의 놀이는 계속돼요. 처음 화면으로 가면 방을 나가요.':town()?'동네 산책과 특별 경기는 이어하기 기록을 바꾸지 않아요.':ballHelp();
   $('goalText').textContent=party?playRules[party.info.mode]:activities[activity]?.hint||mapCfg.hint||'';state = 'paused'; $('pause').classList.remove('hidden');
   clearKeys();
@@ -3245,6 +3328,7 @@ function resumeGame() {
   $('pause').classList.add('hidden'); requestLock(); state = 'play'; last = performance.now();
 }
 function toMenu() {
+  if($('postcard').open)$('postcard').close();
   leaveRoom();
   saveSoloRound();
   soloRound = null;
@@ -3316,7 +3400,7 @@ if (isTouch) {
   const hudHead=document.createElement('div');hudHead.id='hudHead';
   const applyMobile=enabled=>{
     if(enabled!==quick){
-      resetTouchInput();quick=enabled;setFollowingOpponent(!town()&&(quick||skyView));
+      resetTouchInput();quick=enabled;setFollowingOpponent(!town()&&((quick&&!lookLocked)||skyView));
       try{localStorage.setItem(phoneModeKey,quick?'quick':'classic')}catch{}
     }
     document.documentElement.classList.toggle('quick',quick);
@@ -3345,6 +3429,7 @@ if (isTouch) {
   const applyLayout = value => {
     keyboardLayout = value === 'custom' && customBindings ? 'custom' : value === 'right' ? 'right' : 'left';
     activeBindings = keyboardLayout === 'custom' ? customBindings : presetBindings(keyboardLayout);
+    if(!$('viewBtn').classList.contains('hidden'))syncLock();
     clearKeys();
     for (const select of selects) select.value = keyboardLayout;
     const key = action => keyName(activeBindings[action]);
@@ -3632,13 +3717,17 @@ function updatePlayer(dt) {
     thumb.bearing=null;thumb.seek=null;
   }
   // 직접 조준하거나 명시적으로 상대를 추적할 때에도 이동 경로는 유지한다.
-  const travel=walking&&!skyView&&!focusOnMove&&(town()||quick||!followingOpponent);
+  const travel=walking&&!skyView&&!lookLocked&&!focusOnMove&&(town()||quick||!followingOpponent);
   if(travel&&quick&&!town())returnToTarget=.8;
   const aiming=touch.aimId!==null||manualLook>0||P.winding||holding||thumb.shot!==null;
   if(travel&&!aiming&&!(P.gathering&&!quick)){
     faceTravel(moveBearing+Math.atan2(-mx,my),dt,run);
   }
   if(town()){
+    if(trackedPeer){
+      if(!duelLive()||!lookLocked||skyView||!trackedPeer.placed)trackedPeer=null;
+      else if(!aiming&&dist2(P.pos,trackedPeer.pos)>.6)quickTurn(yawTo(P.pos,trackedPeer.pos),dt)
+    }
     if(followingOpponent)setFollowingOpponent(false);
     if(skyView&&(mx||my)&&!(thumb.manual&&(thumb.shot!==null||P.winding)))P.yaw=Math.atan2(-mx,my);
     if(freePlay()&&thumb.wait>0){
@@ -4004,6 +4093,7 @@ const viewStore='snowball-firstsnow2.sky.v1';
 try{skyView=localStorage.getItem(viewStore)==='on'}catch{}
 const viewKey=()=>['v','b','n','m','j','h','k','i','u','y','t','o','l','z','x','1','2','3','4','5'].find(k=>!Object.values(activeBindings).includes(k));
 function syncViewLabel(){
+ syncLock();
  document.documentElement.classList.toggle('sky',skyView);
  const label=skyView?'뒤에서 보기':'위에서 보기',direction=skyView?'등 뒤에서 앞을 보기':'하늘에서 내려다보기';
  $('viewLabel').textContent=label;$('viewKey').textContent=viewKey().toUpperCase();
@@ -4013,14 +4103,14 @@ function syncViewLabel(){
 }
 function switchView(){
  if(!['play','countdown'].includes(state))return;
- skyView=!skyView;resetCamera();syncViewLabel();
+ trackedPeer=null;releaseDirection();thumb.seek=thumb.bearing=null;skyView=!skyView;resetCamera();syncViewLabel();
  try{localStorage.setItem(viewStore,skyView?'on':'off')}catch{}
- if(!quick&&practiceStep===null&&!town()){
+ if((!quick||lookLocked)&&practiceStep===null&&!town()){
    if(skyView){priorFollow=followingOpponent;setFollowingOpponent(true)}
    else setFollowingOpponent(priorFollow)
  }
  $('viewBtn').blur();$('skyPointer').hidden=true;
- showHint(skyView?'하늘에서 내려다보기 · 화면 위쪽이 북쪽이에요':'등 뒤에서 앞을 보기 · 이동하는 쪽으로 시선이 돌아가요');hintT=2.2;
+ showHint(skyView?'위에서 보기 · 화면 위가 북쪽이에요':lookLocked?'등 뒤에서 보기 · 시선 고정 중':'등 뒤에서 보기 · 이동하는 쪽을 봐요');hintT=1.7;
 }
 $('viewBtn').onclick=switchView;
 const skyMarks=new THREE.Group();skyMarks.visible=false;scene.add(skyMarks);
@@ -4067,7 +4157,7 @@ function skyCamera(dt){
  const thin=camera.aspect<.95;
  const baseSpan=town()?(thin?28:21):thin?Math.min(39,Math.max(28,16/camera.aspect)):Math.max(20,Math.min(26,38/camera.aspect));
  const target=practiceStep!==null?snowman:playerGoal();
- const goal=town()?null:quick&&!P.ammo&&!canPack(P)&&!pushing?nearestSnow():darkTarget()||practiceStep===2?null:target?.pos;
+ const goal=duelLive()?peerInSight()?.pos:town()?null:quick&&!P.ammo&&!canPack(P)&&!pushing?nearestSnow():darkTarget()||practiceStep===2?null:target?.pos;
  const distance=goal?Math.max(Math.abs(P.pos.z-goal.z)*(slope()?1.09:1),Math.abs(P.pos.x-goal.x)/camera.aspect):0;
  const want=Math.max(baseSpan,Math.min(thin?47:31,distance*(thin?1.56:1.36)));
  const span=skyCenter?skyCenter.y+(want-skyCenter.y)*(1-Math.exp(-2.1*dt)):want;
@@ -4382,8 +4472,8 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  if(b.dataset.open==='gear')drawProfile();
  if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
-  $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요.';
-  $('viewHelp').textContent='등 뒤에서는 걷거나 뛰는 쪽으로 시선이 따라가요. 이동을 멈췄다가 다시 움직이면 지금 보는 쪽이 앞이에요. 하늘에서 내려다보면 화면 위쪽이 항상 북쪽이에요. '+(isTouch?'화면 위의 보기 버튼':viewKey().toUpperCase()+' 키')+'을 눌러 바꿔 보세요.';
+  $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요. 함께 놀 때는 모두 같은 날씨를 사용해요. 혼자 놀기와 함께 놀기 마을에서는 잠시 멈춤을 누르면 기념사진을 찍을 수 있어요.';
+  $('viewHelp').textContent='등 뒤에서 볼 때는 이동하는 쪽을 봐요. '+(isTouch?'시선 고정 버튼':lockKey().toUpperCase()+' 키')+'을 누르면 앞을 보며 옆이나 뒤로 움직여요. 대결 중 고정한 상태에서 '+(isTouch?'오른쪽 빈 곳을 톡 누르면':keyName(activeBindings.track)+' 키를 누르면')+' 상대를 따라봐요. 직접 방향을 돌리면 다시 그쪽을 봐요. 하늘에서 내려다보면 화면 위쪽이 항상 북쪽이에요. '+(isTouch?'화면 위의 보기 버튼':viewKey().toUpperCase()+' 키')+'을 눌러 바꿔 보세요.';
  $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
 };
@@ -5059,8 +5149,35 @@ function restoreChapter(data){
 }
 // 결승의 캐릭터와 경기장을 그대로 사용해 저장할 수 있는 사진을 만든다.
 let portraitKids=null;
+// 별명과 조준선, 버튼이 없는 현재 장면을 기기에만 저장한다.
+$('snapTown').onclick=()=>{
+ if(state!=='paused'||!freePlay()||party&&!openVillage())return;
+ const card=$('memory'),ctx=card.getContext('2d'),scale=renderer.getPixelRatio();
+ const omit=[aimLine,aimRing,aimDot,skyMarks,locator];
+ if(party)for(const c of party.peers.values())if(c.tag)omit.push(c.tag);
+ const visible=omit.filter(o=>o.visible);
+ try{
+  for(const o of visible)o.visible=false;
+  renderer.setPixelRatio(1);
+  const k=1440/Math.max(innerWidth,innerHeight);
+  card.width=Math.round(innerWidth*k);card.height=Math.round(innerHeight*k);
+  renderer.setSize(card.width,card.height,false);
+  renderWorld();ctx.drawImage(canvas,0,0);
+  $('getPhoto').download='골목눈싸움2-'+fields[fieldIndex(P.pos)][0]+'.png';
+  $('getPhoto').href=card.toDataURL('image/png');
+ }finally{
+  for(const o of visible)o.visible=true;
+  renderer.setPixelRatio(scale);renderer.setSize(innerWidth,innerHeight);
+  renderWorld()
+ }
+ $('postcard').setAttribute('aria-label','겨울 마을 기념사진');
+ $('postcard').showModal()
+};
 function victoryPhoto(){
  if(mapId!=='castle'||state!=='over'||P.score<3)return;
+ $('memory').width=1440;$('memory').height=900;
+ $('getPhoto').download='우리동네-눈의성.png';
+ $('postcard').setAttribute('aria-label','눈의 성 기념사진');
  if(!portraitKids){
   portraitKids=new THREE.Group();
   for(let i=0;i<5;i++){
@@ -5267,10 +5384,16 @@ function activityStatus(){
  }
  return '내 편 · 민준, 수아'
 }
+// 경기에서는 서버의 남은 시간, 시간 제한이 없는 마을에서는 공통 시각을 기준으로 삼는다.
+function sharedSky(){
+ if(openVillage())return Math.floor(Date.now()/24000)%5;
+ const duration=party.info.mode==='show'?120:90;
+ return Math.floor(Math.max(0,duration-party.left)/24)%5
+}
 function activityTick(dt){
  roundClock+=dt;
- if(!weather&&mapId!=='lamps'){
-   const next=Math.floor(roundClock/24)%5;
+ if((party||!weather)&&mapId!=='lamps'){
+   const next=party?sharedSky():Math.floor(roundClock/24)%5;
    if(next!==weatherIndex){setSky(next);showHint(next?skies[next]:'눈이 잦아들어요');hintT=1.6}
  }
  for(const o of obstacles)if(o.cool>0&&(o.cool-=dt)<=0)o.cap.visible=true;
@@ -5383,7 +5506,7 @@ function buildTown(g,roaming=false){
  }
  sign(g,'우리 학교',-21,2.26,13.04,6,1.4,0,'#216284');
  groundDisc(g,-16,2,3.4,3.25,ice,.021);ringAt(g,-16,2,2.8,.06,snowMat,.032);
- for(const [x,z] of [[-9,-10],[-3,-12],[7,-12],[15,-12],[21,13],[1,3]]){
+ for(const [x,z] of [[-9,-10],[-3,-12],[7,-12],[15,-12],[21,13],[roaming?14:1,3]]){
   cube(g,woodMat,x,1.55,z,.12,3.1,.12);orb(g,glow,x,3.16,z,.35,.49,.35)
  }
  for(let i=0;i<8;i++)cube(g,i%2?ice:snowMat,17.5+i,1.75,-24,1,3.5,.98);
@@ -5869,14 +5992,79 @@ function winterLandscape(group,add){
  // 산장 마을
  for(const s of [-1,1])for(let j=-1;j<=1;j++)cabin(-58+s*11,j*10-6,j===0?0xc35738:0xb48151,1.08);
  cabin(-58,-9,0x9e473b,1.32);
+ // 장터 좌판과 간판이 같은 메뉴를 사용한다. 장식은 주변 풍경과 함께 묶어 그린다.
+ const marketMenus=['붕어빵','호떡','군고구마','귤 가게'];
+ function marketGoods(x,z,menu){
+  const item=marketMenus[menu],iron=0x363746,crust=0xd7832c;
+  const oval=(color,dx,y,dz,w,h,d,roll=0)=>round(color,x+dx,y,z+dz,w,h,d,0,roll);
+  const plank=(color,dx,y,dz,w,h,d)=>box(color,x+dx,y,z+dz,w,h,d);
+  plank(0xda9457,0,1.37,0,5.1,.08,2.73);
+  plank(item==='호떡'||item==='군고구마'?iron:0x9b5230,0,1.44,.55,4.24,.10,1.46);
+  for(const side of [-1,1])plank(0xe4aa6c,side*2.12,1.51,.55,.09,.18,1.47);
+  if(item==='붕어빵'){
+   for(let i=-1;i<=1;i++){
+    const u=i*1.36;
+    // 붕어 모양 틀에서 구운 몸통, 갈라진 꼬리, 지느러미와 비늘
+    for(const side of [-1,1])oval(crust,u+.44,1.83+side*.11,.86,.25,.52,.18,-side*.72);
+    oval(crust,u-.06,2.09,.86,.42,.24,.16,.25);
+    oval(0xf1a445,u-.13,1.83,.86,.98,.68,.38);
+    oval(0x63341c,u-.36,1.91,1.022,.106,.106,.056);
+    oval(0xad511b,u-.49,1.75,.99,.15,.045,.04,.16);
+    oval(crust,u-.15,1.8,1.046,.10,.34,.036);
+    for(let b=0;b<3;b++)for(let k=0;k<2;k++)
+     oval(0xc86d25,u+.12*b,1.78+.14*k,1.037-.032*b,.058,.113,.044,.51)
+   }
+  }else if(item==='호떡'){
+   for(let i=-2;i<=2;i++){
+    const u=.81*i;
+    for(let j=0;j<2+(i%2===0);j++){
+     const y=1.56+.132*j;
+     oval(0xffce70,u,y,.86,.80,.195,.74);
+     oval(0xc57a27,u,y+.063,.86,.62,.087,.58)
+    }
+    if(i%2===0){
+     put('dial',0xf8ba53,x+u,1.89,z+.24,.83,.79,.15);
+     oval(0xc07221,u,1.89,.32,.64,.60,.049);
+     for(const [dx,dy] of [[-.16,.12],[.09,.18],[.16,-.02]])
+      oval(0xeaa44b,u+dx,1.89+dy,.346,.16,.14,.028)
+    }
+   }
+  }else if(item==='군고구마'){
+   for(let i=-2;i<=2;i++){
+    const u=.78*i;
+    oval(0x893146,u,1.72,.78,.90,.46,.50,i%2?.3:-.24);
+    oval(0x713141,u,1.73,.37,.43,.46,.92);
+    if(i%2===0){
+     for(const side of [-1,1]){
+      const dx=u+side*.23;
+      oval(0x9d3b53,dx,1.99,.84,.46,.65,.48,side*.47);
+      oval(0xffb72c,dx-side*.073,2.09,1.025,.39,.40,.16,side*.47);
+      oval(0xffdf76,dx-side*.077,2.13,1.086,.26,.23,.07)
+     }
+    }
+   }
+  }else{
+   for(const dx of [-1.05,1.05]){
+    plank(0xc77b39,dx,1.56,1.25,2.03,.22,.09);
+    for(const side of [-1,1])plank(0xedb46d,dx+side*.98,1.59,.6,.08,.23,1.32);
+    for(let layer=0;layer<2;layer++)for(let i=0;i<3-layer;i++){
+     const u=dx+(i-1+layer*.5)*.60,y=1.78+.43*layer;
+     oval(i===1?0xff8b0c:0xffa51f,u,y,.94-.22*layer,.62,.56,.59);
+     oval(0x39792f,u+.09,y+.27,1-.22*layer,.31,.11,.16,.48);
+     oval(0xffdf6e,u-.13,y+.13,1.16-.22*layer,.105,.065,.045,-.5)
+    }
+   }
+  }
+ }
+
  // 눈꽃 장터
  for(const s of [-1,1])for(let j=0;j<4;j++){
   const x=58+s*7,z=-15+j*7,col=[red,0x107d72,0x334d9e,0xb44665][j];
   box(brown,x,.68,z,5,1.36,2.62);body(x,z,5,2.62,3.05);
   for(const t of [-1,1])box(brown,x+t*2.23,1.85,z,.17,3.7,.18);
   for(let k=-5;k<=5;k++)box(k%2?white:col,x+k*.5,3.28,z,.49,.55,3.7);
-  for(let k=-3;k<=3;k++)ball(k%2?honey:red,x+.58*k,1.53,z+.88,.56,.56,.56);
-  sign(group,['붕어빵','호떡','군고구마','귤 가게'][j],x,2.67,z+1.61,3.55,.89,0,s<0?'#9b3434':'#146e61')
+  marketGoods(x,z,j);
+  sign(group,marketMenus[j],x,2.91,z+1.91,3.25,.72,0,'#'+col.toString(16).padStart(6,'0'))
  }
  // 풍차
  box(0xf6cf8d,-58,3.05,50,5.7,6.1,5);body(-58,50,5.7,5,8);
@@ -6197,14 +6385,15 @@ function labelPeer(c,text,wave=false){
  });mat.needsUpdate=true
 }
 function dropPeer(c){
+ if(trackedPeer===c)trackedPeer=null;
  scene.remove(c.m.root);c.tag?.material.map?.dispose();c.tag?.material.dispose()
 }
 function applyRoom(info){
  const a=party,changed=a.round!==info.round,initial=a.round===-1,ending=info.result&&!a.info.result,judging=info.vote&&!a.info.vote;
  a.info=info;
  if(changed){
-  clearRace();clearFlights();a.score=0;a.total=[0,0];a.round=info.round;a.wait=openVillage()?0:3;
-  a.left=info.mode==='show'?120:90;
+  trackedPeer=null;clearRace();clearFlights();a.score=0;a.total=[0,0];a.round=info.round;a.wait=openVillage()?0:3;
+  a.left=info.mode==='show'?120:90;setSky(sharedSky());
   if(!initial){a.voted=false;closePanels()}
   region=-1;
   maxAmmo=5;P.ammo=5;P.gatherT=0;P.wave=0;
@@ -6256,6 +6445,7 @@ function applyRoom(info){
  if(roomPanel.open)paintRoom()
 }
 function closePanels(){
+ if($('postcard').open)$('postcard').close();
  if(makerBox.open)leaveMaker();
  if(tripBox.open)closeTrip();
  if(roomPanel.open)roomPanel.close();
