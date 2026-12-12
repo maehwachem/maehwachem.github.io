@@ -885,6 +885,63 @@ html.party.racing #bThrow,html.party.racing #bGather,html.party.racing #prompt,h
 html.party.freePlay.roam.racing #bThrow:not(.hidden),html.party.freePlay.roam.contest #bThrow:not(.hidden){display:none!important}
 html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
 </style>
+<style>
+#playInvite{display:block;margin:13px auto 0;color:#173956;font:15px/1.3 Jua,sans-serif;text-align:center;word-break:keep-all;text-shadow:0 1px 3px #fff,0 0 6px #fff}
+#playInvite+#tools{margin-top:7px}
+#winterDoor .noAccount{margin:8px 0 12px;color:#075e58;font-size:17px}
+#winterDoor .roomTip{color:#355774;font-size:15px;margin:0 0 12px;line-height:1.3}
+#winterDoor #doorNote:empty{display:none}
+#winterDoor #doorNote{margin:10px 0 0}
+#winterDoor .saveNote{border-radius:14px;background:#fff;border:1px solid #c1dced;padding:9px 11px;margin:8px 0 12px;font-size:14px;line-height:1.36;color:#2e506d}
+#winterDoor .saveNote p{margin:0;font-size:inherit}
+#winterDoor .saveNote p+p{margin-top:5px}
+.saveNote strong{font-weight:400;color:#07685e}
+.saveNote p:last-child strong{color:#ab371b}
+#winterDoor label,#winterDoor input,#winterDoor select{font-size:16px}
+#winterDoor .nickHelp{font-size:14px;color:#45607a;margin-left:8px}
+#partyPanel .roomEnd{margin:10px 0 0;color:#435d75;font-size:14px}
+#help .guideGroup{text-align:left;background:#eaf5ff;border-radius:14px;padding:12px 14px;margin:10px 0;color:#214663}
+#help .guideGroup:first-of-type{background:#e5f6f2;color:#095b51}
+#help .guideGroup h3,#help .guideGroup summary{margin:0;color:inherit;font:19px/1.25 Jua,sans-serif}
+#help .guideGroup p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#25425d}
+#help .guideGroup b{color:inherit;font-weight:400}
+#help .guideGroup summary{cursor:pointer}
+#help .guideGroup strong{font-weight:400;color:#a2341c}
+#help .guideGroup #snowRules{padding:0;background:none}
+#help #helpDone{background:#176c65;color:white;border-radius:15px;margin-top:12px;padding:10px 22px;font-size:17px}
+@media(max-width:360px),(max-height:690px){
+ #winterDoor{padding:10px 13px}
+ #winterDoor .entryTabs{margin:8px 0 12px}
+ #winterDoor .noAccount{font-size:16px;margin:4px 0 7px}
+ #winterDoor .roomTip,#winterDoor input,#winterDoor select{margin-bottom:8px}
+ #winterDoor .saveNote{padding:7px 9px}
+ #playInvite{font-size:13px;margin-top:11px}
+ #panel:has(#help:not([hidden])){padding:12px 14px}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #splash h1{margin-bottom:6px}
+ #playInvite{font-size:13px;margin-top:9px}
+ #playInvite+#tools{margin-top:3px}
+ #winterDoor{width:min(96vw,680px);padding:10px 14px}
+ #winterDoor[open]{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-items:center}
+ #winterDoor header,#winterDoor .noAccount,#winterDoor>label,#winterDoor .entryTabs,#winterDoor #partyCreate,#winterDoor #partyJoin{grid-column:1}
+ #winterDoor #partyCreate:not([hidden]),#winterDoor #partyJoin:not([hidden]){display:contents}
+ #winterDoor #partyCreate label,#winterDoor #partyJoin label{grid-column:1;grid-row:5}
+ #winterDoor .roomTip{grid-column:2;grid-row:1/3}
+ #winterDoor .saveNote{grid-column:2;grid-row:3/5;margin:0;align-self:center}
+ #winterDoor #enterWinter{grid-column:2;grid-row:5;align-self:start}
+ #winterDoor #doorNote{grid-column:1/3}
+ #winterDoor .noAccount,#winterDoor .entryTabs,#winterDoor input,#winterDoor select,#winterDoor .roomTip{margin:0}
+ #winterDoor .roomTip{margin:0}
+}
+@media(max-width:340px) and (orientation:portrait){
+ #winterDoor .noAccount{font-size:15px}
+ #winterDoor .roomTip{font-size:14px}
+ #winterDoor .saveNote{padding:6px 8px}
+ #winterDoor .saveNote p{line-height:1.26}
+ #winterDoor .entryTabs button{font-size:15px;padding:5px}
+}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -908,17 +965,23 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
 <button id="typePick" hidden></button><canvas width="180" height="180" id="miniWalk" aria-label="동네에서 내 위치"></canvas><button id="visit" hidden></button>
 <dialog id="winterDoor" class="onlineBox" aria-labelledby="winterTitle">
  <header><h2 id="winterTitle">함께 놀기</h2><button id="doorClose" aria-label="닫기">×</button></header>
- <p>별명만 정하고 친구를 초대해요.</p>
- <label>내 별명<input id="nickname" autocomplete="off" maxlength="8" placeholder="예) 눈송이" /></label>
+ <p class="noAccount">가입·로그인 없이 최대 10명까지!</p>
+ <label>내 별명<span class="nickHelp">실명은 쓰지 마세요.</span><input id="nickname" autocomplete="off" maxlength="8" placeholder="예) 눈송이" /></label>
  <div class="entryTabs"><button id="newTab" aria-pressed="true">방 만들기</button><button id="joinTab" aria-pressed="false">초대받았어요</button></div>
  <div id="partyCreate">
   <label>방 크기<select id="partyCap"><option value="8">최대 8명</option><option value="10">최대 10명 · 5대5 가능</option></select></label>
-  <p>마을에서 만나 눈싸움, 눈 요새 만들기, 썰매, 스케이트, 눈사람 대회를 골라요.</p>
+  <p class="roomTip">초대 링크나 8자리 방 코드로 친구를 초대해요.</p>
  </div>
- <div id="partyJoin" hidden><label>방 코드<input id="codeInput" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="8자리" /></label></div>
- <button id="enterWinter" class="hot">새 방 열기</button>
+ <div id="partyJoin" hidden><label>방 코드<input id="codeInput" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="8자리" /></label>
+  <p class="roomTip">초대 링크를 열면 코드가 자동으로 입력돼요.</p>
+ </div>
+ <div class="saveNote" id="saveNote">
+  <p><strong>혼자 놀기</strong>에서 만든 눈사람은 이 브라우저에 최대 72개까지 저장돼요.</p>
+  <p><strong>함께 놀기</strong>에서는 별명과 작품이 보여요. 모두 나가거나 20분간 활동이 없으면 방이 닫히고 작품도 사라져요.</p>
+ </div>
+ <button id="enterWinter" aria-describedby="saveNote" class="hot">새 방 열기</button>
  <p id="doorNote" role="status"></p>
- <small>실명은 쓰지 마세요. 별명과 놀이 기록은 같은 방에 보여요. 함께 만든 작품은 방이 닫히면 사라져요.</small>
+
 </dialog>
 <dialog class="onlineBox" id="partyPanel" aria-labelledby="roomTitle">
  <header><h2 id="roomTitle">함께 놀기</h2><button id="roomClose" aria-label="방으로 돌아가기">×</button></header>
@@ -936,6 +999,7 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
   <p id="partyRules"></p><button id="partyGo" class="hot">다 같이 시작</button>
   <button id="earlyJudge" hidden>지금 투표 시작</button>
  </div>
+ <p class="roomEnd">모두 나가거나 20분간 활동이 없으면 방이 닫히고 함께 만든 작품도 사라져요.</p>
  <button id="roomPlay">마을로 돌아가기</button>
  <button id="roomLeave">방 나가기</button>
 </dialog>
@@ -997,7 +1061,8 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
     <button class="btn hidden" id="continueSolo">이어하기</button>
       <div id="starts"><button id="go"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 24 5 20Z" fill="currentColor"/></svg><span id="goLabel">눈싸움 시작</span></button>
       <button id="freeStart"><svg viewBox="0 0 28 30" aria-hidden="true"><path d="M7 18 1 13m20 5 6-5" stroke="currentColor" stroke-width="2.6"/><circle cx="14" cy="20" r="9"/><circle cx="14" cy="8" r="7"/><path stroke="#ffbf4a" stroke-width="3.8" d="M7 13h14"/><g fill="#175574"><circle cx="11" cy="7" r="1.2"/><circle cx="17" cy="7" r="1.2"/><circle cx="14" cy="19" r="1.4"/><circle cx="14" cy="24" r="1.4"/></g></svg>혼자 놀기</button>
-      <button id="winterStart"><svg viewBox="0 0 30 26" aria-hidden="true"><circle cx="10" cy="7" r="6"/><circle cx="23" cy="9" r="4"/><path d="M0 24v-3a10 7 0 0 1 20 0v3M22 24v-4q0-3-2-5 10-1 10 8v1"/></svg>함께 놀기</button></div>
+      <button id="winterStart" aria-describedby="playInvite"><svg viewBox="0 0 30 26" aria-hidden="true"><circle cx="10" cy="7" r="6"/><circle cx="23" cy="9" r="4"/><path d="M0 24v-3a10 7 0 0 1 20 0v3M22 24v-4q0-3-2-5 10-1 10 8v1"/></svg>함께 놀기</button></div>
+      <span id="playInvite">함께 놀기 · 가입 없이 별명으로 최대 10명까지</span>
       <div id="tools">
         <button data-open="atlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>동네 지도</button>
         <button data-open="gear"><svg viewBox="0 0 24 24"><path d="M8 3L2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg>내 캐릭터</button>
@@ -1076,8 +1141,35 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
   <button class="btn ghost" id="titleBookBtn" aria-haspopup="dialog">내 칭호 0/7</button>
     </div>
     <div id="help" hidden><h2>놀이 방법</h2>
-    <p>친구를 세 번 맞히면 이겨요. 상대가 팔을 들면 숙이거나 옆으로 피해요.</p>
-    <p><b>함께 놀기</b>에서 별명으로 방을 만들거나 코드로 참가해요. 오른쪽 방 버튼에서 방장이 놀이를 골라요. PC에서는 Tab으로 방을 열고, 마우스를 쓸 때는 Esc로 멈출 수 있어요. 방 메뉴를 봐도 경기는 계속돼요. 눈사람은 만든 사람이 허용해야 친구들도 부술 수 있어요.</p><p id="snowGuide"></p><p id="viewHelp"></p><p><b>혼자 놀기</b>에서는 상대와 시간 제한이 없어요. 눈밭의 고리에 눈사람을 세우고, 가까이 가면 다시 꾸밀 수 있어요. 지도를 누르면 다른 지역으로 바로 갈 수 있어요. 내가 만든 눈사람을 세 번 맞히면 무너져요. 같은 놀이에서 마지막으로 부순 눈사람은 되돌릴 수 있어요. 이 브라우저에 최대 72개까지 저장돼요.</p><p id="snowRules"></p>
+    <section class="guideGroup">
+     <h3>함께 놀기 · 최대 10명</h3>
+     <p>회원가입이나 로그인 없이 별명으로 참여해요. 실명은 쓰지 마세요.</p>
+     <p><b>초대하기</b>　방 크기를 8명 또는 10명으로 고르고 ‘새 방 열기’를 눌러요. 초대 링크나 8자리 방 코드를 친구에게 보내세요.</p>
+     <p><b>참여하기</b>　초대 링크를 열고 별명을 적어요. 코드만 받았다면 ‘함께 놀기 → 초대받았어요’에서 입력해요.</p>
+     <p><b>놀이 고르기</b>　오른쪽 방 버튼을 누르면 방장이 놀이를 바꿀 수 있어요. PC에서는 Tab 키로 열어요. 방 메뉴를 보는 동안에도 경기는 계속돼요.</p>
+     <p><strong>모두 나가거나 20분간 활동이 없으면 방이 닫히고 함께 만든 작품도 사라져요.</strong> 연결이 끊기면 서버가 40초간 재접속을 기다려요.</p>
+    </section>
+    <details class="guideGroup" open>
+     <summary>온라인 경기와 겨울 놀이터</summary>
+     <p><b>자유 눈싸움</b>　2명부터 시작해요. 먼저 5점을 얻으면 이겨요.</p>
+     <p><b>팀 대결</b>　2대2는 6점, 3대3은 9점, 5대5는 15점을 먼저 얻으면 이겨요. 5대5는 10명 방에서 열어요.</p>
+     <p>두 경기 모두 상대를 한 번 맞히면 1점이에요. 90초가 지나면 점수가 높은 쪽이 이기고, 점수가 같으면 비겨요.</p>
+     <p><b>눈 요새</b>　다 같이 눈벽 8개를 쌓아요. 내가 만든 벽 앞에서 눈벽 버튼을 다시 누르면 치울 수 있어요.</p>
+     <p><b>썰매와 스케이트</b>　금빛 고리를 순서대로 통과해요. 썰매는 8개, 스케이트는 7개예요.</p>
+     <p><b>눈사람 대회</b>　한 사람당 한 작품을 만들고 친구 작품에 한 표씩 투표해요.</p>
+     <p>마을에서 친구의 눈사람을 부수려면 만든 사람이 ‘다시 꾸미기’에서 허용해야 해요.</p>
+    </details>
+    <section class="guideGroup">
+     <h3>혼자 놀기 · 아홉 지역</h3>
+     <p>지도에서 가고 싶은 곳을 골라요. 시간 제한 없이 눈사람을 만들고 이 브라우저에 최대 72개까지 저장해요. 다른 기기나 브라우저로는 옮겨지지 않아요.</p>
+     <p>가까이 가면 다시 꾸밀 수 있어요. 세 번 맞히면 무너지고, 같은 놀이에서 마지막으로 부순 눈사람은 되돌릴 수 있어요.</p>
+    </section>
+    <details class="guideGroup">
+     <summary>혼자 하는 눈싸움 · 10단계</summary>
+     <p>기본 대결에서는 컴퓨터 친구를 세 번 맞히면 이겨요. 단계마다 목표가 달라지니 시작할 때 안내를 확인해요.</p>
+     <p id="snowGuide"></p><p id="snowRules"></p>
+    </details>
+    <p id="viewHelp"></p>
       <div class="key-layout-row hidden">
         <label class="opt key-layout">키보드 배치
           <select class="key-layout-select"><option value="left">왼손 이동</option><option value="right">오른손 이동</option><option value="custom">사용자 설정</option></select>
@@ -1089,6 +1181,7 @@ html.party.freePlay.roam.contest #visit{bottom:calc(var(--foot,25px) + 28px)}
       <p class="sub">상대가 <b style="color:#d33;font-weight:400">팔을 번쩍 들면</b> 곧 던진다는 신호예요. 상대가 사라지면 눈 위의 발자국을 찾아봐요.</p>
       <label class="opt"><span>조준 보조<small>목표가 화면 가운데 근처에 있으면 알아서 겨눠요</small></span><input type="checkbox" id="optAssist"></label>
       <label class="opt" id="sensRow"><span style="white-space:nowrap">시야 감도</span><input type="range" id="optSens" min="0.6" max="2.2" step="0.1" value="1.3"></label>
+      <button id="helpDone" type="button">닫기</button>
     </div>
   </dialog>
 </div>
@@ -4294,7 +4387,7 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
 };
-$('close').onclick=()=>$('panel').close();
+$('helpDone').onclick=$('close').onclick=()=>$('panel').close();
 $('panel').onclick=e=>{if(e.target===$('panel')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
 let homeLevel=0;
 function chooseHomeLevel(index){
@@ -5948,7 +6041,7 @@ const playNames={town:'함께 놀기',battle:'자유 눈싸움',team:'팀 대결
 const playRules={
  town:'지도에서 만날 곳을 정해요. 눈사람을 만들고 친구들과 눈을 던져요.',
  battle:'2명 이상 · 먼저 5번 맞히거나 90초 동안 가장 많이 맞히면 승리!',
- team:'파랑과 빨강으로 자동 배정돼요. 90초 안에 팀원 수의 3배만큼 맞히면 승리!',
+ team:'파랑과 빨강으로 자동 배정돼요. 2대2는 6점, 3대3은 9점, 5대5는 15점이 목표예요. 90초가 지나면 점수가 높은 팀이 이겨요.',
  fort:'함께 눈벽 8개를 세워요. 내 눈벽 앞에서 눈벽 버튼을 다시 누르면 치워요.',
  sled:'썰매로 눈길 위 금빛 고리 8개를 순서대로 통과해요. 방향을 바꿀 때는 미리 돌아요.',
  skate:'별빛 호수에서 금빛 고리 7개를 통과해요. 손을 떼면 서서히 멈춰요.',
@@ -6212,7 +6305,8 @@ function paintRoom(){
 $('partyKind').onchange=()=>{
  const v=$('partyKind').value,mode=v.slice(0,4)==='team'?'team':v;
  $('partyGo').hidden=party?.info.mode==='town'&&mode==='town';
- $('partyRules').textContent=playRules[mode];
+ $('partyRules').textContent=mode==='team'?
+  '총 '+(+v.at(-1)*2)+'명이 필요해요. 먼저 '+(+v.at(-1)*3)+'점을 얻거나 90초가 지났을 때 앞선 팀이 이겨요.':playRules[mode];
  $('partyGo').textContent=party?.info.mode===mode&&!openVillage()?'다시 시작':mode==='town'?'함께 놀기로 이동':'다 같이 시작'
 };
 $('partyGo').onclick=()=>{
