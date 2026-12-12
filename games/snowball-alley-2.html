@@ -6265,12 +6265,6 @@ function dish(n,emit,left=3){
  }else if(n===2){
   o(0x8b2846,0,0,0,.26,.115,.119,.11);
   o(0xffb62d,-.063,.019,.032,.113,.097,.056,.19);o(0xffdf6b,-.059,.023,.058,.082,.064,.009,.25)
- }else if(n===3&&left<3){
-  for(let i=0;i<left;i++){
-   const x=(i-(left-1)/2)*.051;
-   o(0xff9819,x,0,0,.055,.121,.106);
-   o(0xffde84,x-.009,.01,.047,.009,.081,.01)
-  }
  }else if(n===3){
   o(0xff8911,0,0,0,.143,.127,.137);o(0x238145,.018,.066,0,.078,.027,.043,.44)
  }else if(n===4){
@@ -6281,12 +6275,12 @@ function dish(n,emit,left=3){
   b(cream,0,.068,0,.18*left/3,.022,.15);
   if(left===3){o(red,0,.108,0,.067,.081,.067);o(0x439446,0,.142,0,.059,.018,.04)}
  }else if(n===6||n===7){
-  b(stick,0,.028-.04*(3-left),0,.012,.317-.08*(3-left),.012);
-  if(n===6)for(let i=0;i<left;i++)o([0x78b958,cream,0xf28193][i],0,-.027+.081*i,0,.087,.086,.087);
+  b(stick,0,.049,0,.014,.36,.014);
+  if(n===6)for(let i=0;i<left;i++)o([0x78b958,cream,0xf28193][i],0,.012+.09*i,0,.087,.086,.087);
   else for(let i=0;i<2*left;i++){
    const s=i%2?1:-1;
-   b(i%2?0xd78c39:0xf8c572,0,-.052+i*.04,0,.134,.028,.084,.31*s);
-   o(0xe7a34e,s*.056,-.032+i*.04,0,.038,.056,.083)
+   b(i%2?0xd78c39:0xf8c572,0,-.008+i*.04,0,.134,.028,.084,.31*s);
+   o(0xe7a34e,s*.056,.012+i*.04,0,.038,.056,.083)
   }
  }else{
   const cold=n===10||n===11,tone=[0x653019,0xffb028,0xff931e,0xff92ab,0xc67a2c][n-8],mug=n===8?0xc63638:n===9?0x1a9589:cream;
@@ -7054,7 +7048,7 @@ function raceFrame(){
 function sendMotion(){
  wSend({t:'move',x:P.pos.x,z:P.pos.z,yaw:P.yaw,duck:!!meal||P.crouch,pack:P.gathering,
   tray:meal?[meal.bites,meal.cups[0]??-1,meal.sips,meal.cups[1]??-1,
-   meal.active==='bite'?1:meal.active==='sip'?2:0,Math.min(30,Math.round(meal.progress*30/mealDuration))]:undefined})
+   meal.active==='bite'?1:meal.active==='sip'?2:0,meal.active?Math.min(30,Math.round(meal.progress*30/mealDuration(meal))):meal.food>=0&&!meal.bites?30:0]:undefined})
 }
 function socialTargets(){
  if(!party)return friends;
@@ -7220,6 +7214,96 @@ function sitDown(buy){
  if(party)sendMotion();
  sfx.pop()
 }
+// 그릇과 껍질, 도구는 음식 개수와 별도로 자리를 떠날 때까지 둔다.
+function foodPart(parent,shape,color,x,y,z,w,h,d,roll=0){
+ const part=new THREE.Mesh(typeof shape==='string'?sceneryGeometry[shape]:shape,trimMaterial(color));
+ part.scale.set(w,h,d);part.position.set(x,y,z);part.rotation.z=roll;parent.add(part);
+ return part
+}
+function foodGroup(parent,x=0,y=0,z=0){
+ const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g
+}
+const rindShape=new THREE.SphereGeometry(1,8,12,-Math.PI/5,Math.PI*2/5);
+const lobeShape=new THREE.SphereGeometry(1,12,8,0,Math.PI*2,0,Math.PI/2);
+function placeSetting(a){
+ const n=a.food;
+ if(![3,5,6,7].includes(n))return;
+ const base=foodGroup(scene,a.x,0,a.z),pieces=[];
+ const setup=base.userData={kind:'bite',n,pieces,left:a.bites};
+ a.items.push(base);
+ const part=foodPart;
+ if(n===6||n===7){
+  // 손잡이부터 끝까지 한 막대. 같은 자리에 남은 음식은 미끄러지지 않는다.
+  const rod=setup.rod=foodGroup(base,-.142,.768+(a.bites?(n===6?.047:.076):.01),1.035);
+  rod.rotation.z=-Math.PI/2;
+  part(rod,'cup',0x9a5220,0,-.014,0,.02,.464,.02);
+  part(rod,'cup',0x612d13,0,-.229,0,.022,.025,.022);
+  for(let i=0;i<a.bites;i++){
+   const g=foodGroup(rod,0,.005+i*.094,0);
+   pieces.push(g);
+   if(n===6){
+    part(g,'bulb',[0x72b649,0xfff4d9,0xfa8097][i],0,0,0,.094,.093,.094);
+    part(g,'bulb',0xfff5cf,-.018,.016,.041,.017,.012,.008)
+   }else for(const sign of [-1,1]){
+    part(g,'box',sign>0?0xc97c36:0xffcd7e,0,sign*.021,0,.124,.029,.084,sign*.32);
+    part(g,'bulb',0xe99f49,-sign*.053,sign*.012,0,.035,.057,.084)
+   }
+  }
+  setup.rest=rod.position.clone()
+ }else if(n===3){
+  part(base,'cup',0x489bb5,-.184,.769,1.118,.346,.016,.267);
+  part(base,'cup',0xbce9ec,-.184,.78,1.118,.329,.008,.249);
+  const peel=setup.peel=foodGroup(base),flaps=setup.flaps=[];
+  for(let j=0;j<5;j++){
+   const hinge=foodGroup(peel);hinge.rotation.y=Math.PI+j*Math.PI*.4;
+   const flap=foodGroup(hinge);flaps.push(flap);
+   part(flap,rindShape,0xff880a,0,.071,0,.081,.071,.081);
+   const lining=part(flap,rindShape,0xffe4a5,0,.071,0,.075,.067,.075);
+   lining.material=peelLining;
+   if(!j)part(flap,'bulb',0x30884b,-.008,.144,0,.067,.022,.041,.23)
+  }
+  for(let i=0;i<a.bites;i++){
+   const g=foodGroup(base);pieces.push(g);
+   part(g,lobeShape,0xff7805,0,-.022,0,.029,.079,.059);
+   part(g,'bulb',0xffcd65,0,-.021,0,.057,.016,.116);
+   part(g,'bulb',0xffe6ad,0,.013,.046,.009,.051,.011);
+   for(const side of [-1,1])part(g,'bulb',0xffca70,side*.028,.002,0,.004,.052,.006)
+  }
+  citrusPose(setup,a.bites===3?0:1)
+ }else{
+  part(base,'cup',0x57a7c0,-.114,.772,.958,.324,.017,.292);
+  part(base,'cup',0xf8fcff,-.114,.783,.958,.304,.01,.273);
+  for(let i=0;i<a.bites;i++){
+   const g=foodGroup(base,-.047-i*.067,.853,.955);
+   pieces.push(g);
+   for(let j=0;j<5;j++)part(g,'box',j%2?0xfffae3:0xf2b265,0,j*.026-.052,0,.065,.026,.13);
+   part(g,'box',0xfff8ee,0,.075,0,.065,.02,.13);
+   if(i===2){
+    part(g,'bulb',0xf33442,0,.111,0,.061,.065,.071);
+    part(g,'bulb',0x58a638,0,.143,0,.044,.011,.036)
+   }
+  }
+  const fork=setup.fork=foodGroup(base,-.183,.782,1.146);
+  part(fork,'box',0x368ca5,-.067,0,0,.176,.026,.034);
+  part(fork,'box',0x9db3c6,.039,0,0,.074,.012,.022);
+  part(fork,'box',0xaac5d3,.068,0,0,.031,.012,.059);
+  for(const z of [-.024,0,.024])part(fork,'box',0xc5deed,.105,0,z,.061,.01,.012);
+  setup.rest=fork.position.clone()
+ }
+}
+const peelLining=new THREE.MeshStandardMaterial({color:0xffbc54,side:THREE.DoubleSide,roughness:.85});
+function citrusPose(u,t){
+ const lift=easeMeal(t,.12,.31)*(1-easeMeal(t,.71,.94)),open=easeMeal(t,.34,.76);
+ const separate=easeMeal(t,.56,.91);
+ u.peel.position.set(-.139+.04*lift-.047*open,.77+.202*lift+.039*open,.924-.323*lift+.194*open);
+ u.peel.scale.y=1-.68*open;
+ u.flaps.forEach((f,i)=>f.rotation.z=1.255*easeMeal(t,.32+i*.058,.541+i*.058));
+ for(const [i,g] of u.pieces.entries()){
+  g.position.set(-.139+.04*lift+(1-i)*(.035+.032*separate),.831+.218*lift-.031*separate,.924-.323*lift-.056*separate);
+  g.rotation.z=(1-i)*.13*separate;g.rotation.y=0
+ }
+}
+
 const dishMats=new Map();
 function servePortion(g,n,left){
  if(g.userData.left===left)return;
@@ -7241,10 +7325,12 @@ function syncTray(c,s){
  const v=c.tray;
  if(!v||!c.m.root.visible)return clearTray(c);
  const [bites,cup,sips,extra,act,step]=v;
- const key=[c.dest.x,c.dest.z,bites,cup,sips,extra,act].join('/');
+ // 대기 상태의 마지막 프레임은 식사를 마친 자리다. 음료만 주문한 자리와 구별한다.
+ const served=!!bites||(!act&&step===30)||(act===2&&c.dinner?.food===s.i);
+ const key=[c.dest.x,c.dest.z,bites,cup,sips,extra,act,served].join('/');
  if(c.dinner?.key!==key){
   clearTray(c);
-  c.dinner={key,x:c.dest.x,z:s.z,food:s.i,bites,sips,cups:[cup,extra].filter(n=>n>=8),items:[],active:['','bite','sip'][act]};
+  c.dinner={key,x:c.dest.x,z:s.z,food:served?s.i:-1,bites,sips,cups:[cup,extra].filter(n=>n>=8),items:[],active:['','bite','sip'][act]};
   arrange(c.dinner)
  }
  if(act)liftSnack(c,c.dinner,step/30)
@@ -7253,18 +7339,18 @@ function arrange(a=meal){
  for(const o of a.items)o.removeFromParent();
  a.items=[];
  function add(n,dx,dz,kind){
-  const g=new THREE.Group(),flat=n===6||n===7;
-  if(flat)g.rotation.z=-Math.PI/2;
-  g.position.set(a.x+dx,.767+(flat?(n===7?.077:.044):dishHeight[n]),a.z+dz);
+  const g=new THREE.Group();
+  g.position.set(a.x+dx,.767+dishHeight[n],a.z+dz);
   g.userData={n,kind,home:g.position.clone()};
   servePortion(g,n,kind==='bite'?a.bites:kind==='sip'?a.sips:3);
   scene.add(g);a.items.push(g)
  }
- if(a.bites)add(a.food,-.142,.897,'bite');
- a.cups.forEach((n,j)=>add(n,.105+j*.197,.893+j*.151,j?'extra':'sip'));
+ if([3,5,6,7].includes(a.food))placeSetting(a);
+ else if(a.bites)add(a.food,-.142,.897,'bite');
+ a.cups.forEach((n,j)=>add(n,a.food===3?.203:.124+j*.19,a.food===3?1.015:.89+j*.151,j?'extra':'sip'));
  if(a!==meal)return;
  $('bite').hidden=!a.bites;$('sip').hidden=!a.sips;
- $('bite').textContent='한입 먹기 · '+a.bites;
+ $('bite').textContent=(a.food===3&&a.bites===3?'귤 까서 먹기':a.food===3||a.food===5?'한 조각':a.food===6?'한 알 먹기':'한입 먹기')+' · '+a.bites;
  $('sip').textContent=(a.sips?dishName(a.cups[0]):'')+' · '+a.sips;
  $('sip').disabled=$('bite').disabled=false
 }
@@ -7275,6 +7361,7 @@ function eat(kind){
  const a=meal;if(!a||a.active||state!=='play'||!(kind==='bite'?a.bites:a.sips))return;
  a.active=kind;a.progress=0;
  $('sip').disabled=$('bite').disabled=true;
+ if(kind==='bite'&&a.food===3&&a.bites===3)return mealLabel('먼저 껍질을 까요');
  mealLabel((kind==='bite'?dishName(a.food):dishName(a.cups[0]))+' '+(kind==='bite'?'냠냠!':'한 모금!'))
 }
 $('bite').onclick=()=>eat('bite');$('sip').onclick=()=>eat('sip');
@@ -7292,7 +7379,11 @@ function stand(){
 }
 $('standUp').onclick=stand;
 // 식탁에서는 몸을 앞으로 조금 숙이고, 어깨와 장갑 사이에 팔꿈치를 둔다.
-const mealDuration=2.08;
+function mealDuration(a){
+ if(a.active!=='bite')return 2.08;
+ if(a.food===3&&a.bites===3)return 4.8;
+ return [3,5,6,7].includes(a.food)?2.52:2.08
+}
 const easeMeal=(t,a,b)=>THREE.MathUtils.smoothstep(t,a,b);
 function makeDiningPose(m){
  const rig=new THREE.Group();m.root.add(rig);
@@ -7390,19 +7481,103 @@ function mealTick(dt){
   a.earn-=8;if(pocketCoins<8){pocketCoins++;mealLabel('쉬면서 동전 1개를 모았어요');sfx.pop()}
  }
  if(!a.active)return;
+ const duration=mealDuration(a);
+ if(a.food===3&&a.bites===3&&a.active==='bite'&&a.progress<duration/2&&a.progress+dt>=duration/2)mealLabel('한 조각씩 냠냠!');
  a.progress+=dt;
- if(a.progress<mealDuration)return liftSnack(P,a,a.progress/mealDuration);
+ if(a.progress<duration)return liftSnack(P,a,a.progress/duration);
  const sip=a.active==='sip';
  if(sip){if(!--a.sips){a.cups.shift();if(a.cups.length)a.sips=3}}
  else a.bites--;
  a.active='';arrange();sfx.pop();
  mealLabel(a.bites||a.sips?(sip?'기분 좋은 한 모금!':'맛있다!'):'잘 먹었어요! 더 쉬어도 좋아요')
 }
+function reachFood(m,index,point,amount){
+ const hand=new V3(index?-.328:.328,.768,-.45);
+ hand.lerp(new V3(-point.x,Math.max(.855,point.y),-point.z),amount);
+ tableArm(m,m.dining.arms[index],hand)
+}
+function eatAtTable(c,a,u,t){
+ const m=c.m,n=u.n,peeling=n===3&&a.bites===3;
+ const phase=(a,b,d,e)=>easeMeal(t,a,b)*(1-easeMeal(t,d,e));
+ const nod=k=>{
+  m.upper.rotation.x=-k;m.upper.position.z=.66*Math.sin(k);
+  m.upper.position.y+=.66*(1-Math.cos(k))
+ };
+ if(peeling&&t<.5){
+  const p=t*2,pick=phase(.015,.067,.457,.499);
+  citrusPose(u,p);
+  nod(.245*pick*(1-.56*phase(.063,.14,.36,.468)));
+  m.face.rotation.x=-.218*pick;
+  m.face.rotation.z=.087*Math.sin(p*Math.PI*3)*pick;
+  const fruit=u.pieces[1].position;
+  const pull=phase(.16,.24,.38,.47);
+  reachFood(m,0,fruit.clone().add(new V3(-.145,-.048,-.053)),pick);
+  reachFood(m,1,u.peel.position.clone().add(new V3(.129+.043*pull,.13-.095*pull,-.044)),pick);
+  return
+ }
+ if(peeling)t=(t-.5)*2;
+ const piece=u.pieces.at(-1);if(!piece)return;
+ const take=phase(.02,.16,.84,.99),lift=phase(.16,.37,.69,.86);
+ const joy=phase(.49,.61,.83,.99);
+ const chew=phase(.54,.59,.8,.9)*(.5-.5*Math.cos((t-.54)*41));
+ const ate=t>=.555;
+ nod(.269*take*(1-.72*lift));
+ m.face.rotation.x=-.036-.155*take+.179*lift+.036*chew;
+ m.face.rotation.z=(n===5?-.067:.067)*joy;
+ m.face.rotation.y=(n===3?-.126:.116)*take;
+ const front=new V3(0,-.09,-.32).applyEuler(m.face.rotation).add(m.face.position).applyEuler(m.upper.rotation).add(m.upper.position);
+ const mouth=new V3(-front.x,front.y,.026-front.z);
+ if(u.rod){
+  const rod=u.rod;
+  // 손잡이와 장갑은 한 좌표를 기준으로 회전한다. 음식은 막대 끝을 지난 후에만 입으로 이동한다.
+  const angle=-Math.PI/2+.42*lift;
+  rod.rotation.z=angle;
+  const anchor=new V3(0,-.21,0).applyEuler(rod.rotation);
+  const grip=u.rest.clone().add(new V3(-.21,0,0)).lerp(new V3(-.38,.993,.587),lift);
+  grip.y+=.032*Math.sin(Math.PI*lift);
+  if(a.bites===1)grip.y-=(u.rest.y-.778)*easeMeal(t,.69,.86);
+  rod.position.copy(grip).sub(anchor);
+  reachFood(m,0,grip.clone().add(new V3(0,-.008,-.025)),take);
+  const slide=easeMeal(t,.31,.455);
+  const start=.005+.094*(a.bites-1);
+  const end=.218+(n===6?.055:.074);
+  const food=new V3(0,start+(end-start)*slide,0).applyEuler(rod.rotation).add(rod.position);
+  food.lerp(mouth,easeMeal(t,.455,.535));
+  piece.position.copy(food).sub(rod.position).applyAxisAngle(new V3(0,0,1),-angle);
+  const pick=phase(.145,.308,.568,.79);
+  reachFood(m,1,food.clone().add(new V3(.121,-.046,-.057)),pick)
+ }else if(n===3){
+  citrusPose(u,1);
+  const up=phase(.155,.458,.569,.8);
+  piece.position.lerp(mouth,up);piece.position.y+=.047*Math.sin(up*Math.PI);
+  piece.rotation.z=.32*up;
+  piece.rotation.y=1.35*up;
+  reachFood(m,0,piece.position.clone().add(new V3(-.13,-.068,-.045)),phase(0,.155,.568,.79))
+ }else{
+  // 케이크는 접시에 두고 포크로 한 조각만 들어 올린다.
+  const fork=u.fork,src=new V3(-.047-(a.bites-1)*.067,.853,.955);
+  const spear=phase(.145,.327,.77,.914),up=phase(.334,.499,.601,.768);
+  fork.rotation.z=-.66*phase(.15,.25,.33,.45)+.407*up;
+  const point=new V3(.119,0,0).applyEuler(fork.rotation);
+  const tip=src.clone().lerp(mouth,up);
+  tip.y+=.098*phase(.143,.224,.239,.327)-.031*up;
+  tip.z+=.028*up;
+  fork.position.lerpVectors(u.rest,tip.clone().sub(point),spear);
+  piece.position.copy(up>0?tip:src);piece.rotation.z=-.52*up;
+  piece.scale.setScalar(1-.42*up);
+  reachFood(m,0,new V3(-.092,0,0).applyEuler(fork.rotation).add(fork.position).add(new V3(0,.035,-.024)),phase(.01,.139,.91,1))
+ }
+ piece.visible=!ate;
+ u.left=a.bites-Number(ate);
+ expression(m,phase(.412,.493,.545,.615),phase(.464,.535,.735,.841),joy,chew,false)
+}
+
 function liftSnack(c,a,t){
  const o=a.items.find(g=>g.userData.kind===a.active);
  if(!o)return;
+ if(o.userData.pieces)return eatAtTable(c,a,o.userData,t);
  const n=o.userData.n,m=c.m,sip=a.active==='sip',side=sip?1:-1;
- const straw=n===10||n===11,stick=n===6||n===7,home=o.userData.home;
+ const straw=n===10||n===11,home=o.userData.home;
  const cycle=(a,b,c,d)=>easeMeal(t,a,b)*(1-easeMeal(t,c,d));
  const reach=cycle(0,.16,.81,.97),lift=cycle(.16,.44,.57,.81);
  const lastBite=!sip&&a.bites===1;
@@ -7421,20 +7596,19 @@ function liftSnack(c,a,t){
  const mouth=new V3(0,-.092,-.318).applyEuler(m.face.rotation).add(m.face.position).applyEuler(m.upper.rotation).add(m.upper.position);
  const lip=new V3(a.x-mouth.x,mouth.y,a.z-mouth.z);
  const left=sip?a.sips:a.bites;
- const zAngle=stick?-Math.PI*.5*(1-lift)-.65*lift:sip?0:.25*lift;
+ const zAngle=sip?0:.25*lift;
  o.rotation.set(sip?(straw?-.13:-.65)*tilt:0,0,zAngle);
  const edge=sip?new V3(straw?.033:0,straw?.242:dishHeight[n],straw?0:-.071):
-   stick?new V3(0,(n===6?.171:.187)-(3-left)*.081,-.026):
    new V3(n===0?[0,.039,.078,.124][left]:.036*left,0,-.032);
  const target=lip.sub(edge.applyEuler(o.rotation));
  o.position.lerpVectors(home,target,lift);
  o.position.y+=.065*Math.sin(Math.PI*lift);
- const hold=new V3(a.x-o.position.x-side*(sip?.155:stick?.08:.10),o.position.y-(sip?.008:stick?.085:.068),a.z-o.position.z+.036);
+ const hold=new V3(a.x-o.position.x-side*(sip?(straw||n===12?.143:.164):.10),o.position.y-(sip?.008:.068),a.z-o.position.z+.036);
  hold.y=Math.max(.868,hold.y);
  const hand=new V3(-side*.328,.768,-.45).lerp(hold,grasp);
  tableArm(m,m.dining.arms[sip?1:0],hand);
  servePortion(o,n,left-(t>=.5?1:0));
- expression(m,cycle(.32,.423,.49,sip?.6:.54),cycle(.41,.48,.745,.86),relish,chew,sip)
+ expression(m,cycle(.32,.423,sip?.573:.49,sip?.65:.54),cycle(.41,.48,.745,.86),relish,chew,sip)
 }
 function marketTick(dt){
  if(!marketOpen())return;
