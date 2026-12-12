@@ -611,6 +611,100 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 }
 
 </style>
+<style>#atlas[hidden],#rounds[hidden],#typePick[hidden],#visit[hidden],#reward[hidden]{display:none!important}
+#profile{border:1px solid #ffffff85;background:#102e51ce;border-radius:24px;color:#ffedb4;padding:6px 15px;font-family:inherit;font-size:clamp(14px,1.2vw,18px);cursor:pointer}
+#tools{grid-template-columns:repeat(3,1fr)}
+#panel:has(#atlas:not([hidden])){width:min(780px,95vw);padding:18px;background:#f8fcff}
+#panel button,#atlas select{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#panel #atlas h2{margin:0 0 12px;line-height:1.2;font-size:25px}
+#atlas .mapBody{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:center}
+#illustration{position:relative;overflow:hidden;border-radius:20px;border:2px solid #a4c9e1}
+#illustration>svg{display:block;width:100%}
+#pins button{position:absolute;transform:translate(-50%,-50%);font-size:17px;line-height:1;color:#f5ffff;background:#63788f;border:2px solid white;border-radius:50%;width:10.1%;aspect-ratio:1;min-width:31px;padding:0;box-shadow:0 3px #294f74}
+#pins .open{background:#137a87}#pins .won{color:#63380a;background:#ffc963}
+#pins [aria-pressed=true]{background:#f4583c;box-shadow:0 3px #a73a32,0 0 0 6px #fc724742;animation:floatPin 2s ease-in-out infinite}
+@keyframes floatPin{50%{transform:translate(-50%,-59%)}}
+#mapText{font-size:19px;color:#153b61;margin:0 0 6px}
+#mapGo,#atlasOptions .pair button,#allGames,#weather,#styles button{border:none;border-radius:12px;font-size:16px;padding:10px 4px;color:#205078;background:#e0ecf9}
+#mapGo{width:100%;background:#f35a3e;box-shadow:0 3px #b23926;color:#fff;font-size:18px}
+#mapGo:disabled{background:#64778d;box-shadow:0 3px #40566f}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+#atlasOptions .pair [data-activity=walk],#atlasOptions .pair [data-activity=build]{background:#d3f2ed;color:#066e72}
+#weatherRow{display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;margin-top:10px}
+#weather{font-size:15px;padding:5px 12px;background:white;border:1px solid #89acc4}
+#allGames{background:none;text-decoration:underline;font-size:15px;padding-bottom:3px}
+#rank,#reward{background:#133961;color:#fff2cd;border-radius:15px;padding:11px 7px;font-size:15px;line-height:1.45;margin:8px auto}
+#rank b{font-size:19px;font-weight:400}
+#rank progress{display:block;width:90%;margin:3px auto;accent-color:#f6aa25}
+#styles{display:flex;gap:5px;margin:15px 0}
+#styles button{flex:1;font-size:17px;border:2px solid transparent}
+#styles button[aria-pressed=true]{background:#ccefeb;border-color:#138384;color:#095b5d}
+#styles small{display:block;font-size:13px;margin-top:5px;line-height:1.2;word-break:keep-all}
+#styles i,#typePick i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;box-shadow:0 1px 3px #1234}
+#typePick,#visit{position:fixed;z-index:12;cursor:pointer;touch-action:none;background:#12375bf2;border-radius:15px;border:1.5px solid #fff;color:#fff;font:16px Jua,sans-serif;box-shadow:0 3px #18365363;right:18px;bottom:22px;min-height:47px;padding:5px 14px;white-space:nowrap}
+#typePick i{background:var(--tone)}
+#typePick small{display:block;color:#c5ecff;font-size:13px}
+#visit{background:#e05233;font-size:19px;min-width:120px}
+#visit:disabled{background:#285072d9}
+#loadout{word-break:keep-all;font-size:15px;color:#165879}
+.roam #bThrow,.roam #bFocus,.roam .scorebar,.roam .ammorow,.roam #thumbHelp,.roam #offL,.roam #offR,.roam #bCrouch{display:none!important}
+.phone #typePick{top:auto;left:10px;bottom:12px;right:auto;padding:5px 9px;font-size:14px}
+.phone #visit{bottom:35px;right:20px}
+@media(orientation:portrait),(max-width:619px){
+ #panel:has(#atlas:not([hidden])){max-width:435px;padding:12px}
+ #atlas .mapBody{display:block}#illustration{width:min(100%,47vh);margin:auto}
+ #mapText{font-size:17px;margin-top:6px}
+ #atlasOptions .pair button{padding:8px 3px}
+ #atlasOptions .pair{margin-top:9px;gap:5px}
+ #weatherRow{margin-top:6px}
+ #tools{gap:5px}#tools button{gap:3px}
+ #splash #profile{font-size:14px;padding:4px 12px}
+ .phone #typePick{bottom:calc(var(--foot,20px) + 149px)}
+ .phone:not(.quick) #typePick{bottom:224px}
+ #typePick small{font-size:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #splash #profile{font-size:13px;padding:3px 10px}
+ #panel:has(#atlas:not([hidden])){width:min(760px,96vw);padding:10px 16px}
+ #panel #atlas h2{font-size:20px;margin:0 0 6px}
+ #illustration{width:min(100%,96vh);margin:auto}
+ #atlas .mapBody{grid-template-columns:1.35fr 1fr;gap:9px}
+ #mapText{font-size:16px;margin:0 0 4px}
+ #mapGo,#atlasOptions .pair button{font-size:15px;padding:8px 1px}
+ #atlasOptions .pair{gap:5px;margin-top:9px}
+ #weatherRow{margin-top:6px}
+ #allGames{padding:6px 4px}
+ .phone #typePick{left:calc(var(--edge,12px) + 141px);bottom:10px;min-height:43px}
+ .phone:not(.quick) #typePick{left:12px;bottom:10px}
+}
+@media(max-width:367px){#tools svg{display:none}#tools button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#pins [aria-pressed=true]{animation:none}}
+#miniWalk{display:none}
+.roam #miniWalk{display:block;position:fixed;top:75px;right:13px;width:86px;background:#123a5ce0;border:2px solid #fff;border-radius:20px;pointer-events:none;z-index:9}
+.roam #hud .scorebar{display:none}
+.roam #hud #stageNotice{position:static}
+@media(orientation:portrait){.roam #miniWalk{top:168px;width:70px}}
+@media(orientation:landscape) and (pointer:coarse){.quick #typePick{left:auto;bottom:auto;right:calc(var(--edge) + 86px);top:9px}.sky.quick #typePick{right:104px;top:8px}}
+@media(orientation:portrait){.quick #typePick{left:12px;bottom:calc(var(--foot,20px) + 120px)}}
+@media(max-width:655px) and (orientation:landscape){.quick #typePick{left:10px;right:auto;top:auto;bottom:7px}.quick #joyBase{bottom:55px}}
+.flagRun .scorebar{display:none}
+@media(max-width:655px) and (orientation:landscape){.quick #typePick{left:auto;right:69px;top:6px;bottom:auto;padding:3px 6px;min-height:40px}.quick #joyBase{bottom:var(--foot)}.quick #hudHead{flex-direction:column}}
+@media(max-width:655px) and (min-width:621px) and (orientation:landscape){.quick #typePick{right:98px}}
+@media(max-width:655px) and (orientation:landscape){
+ .quick:not(.sky) #msg{top:37%}
+ .quick:not(.sky) #hudHead{flex-direction:row}
+ .quick:not(.sky) #hudHead #stageNotice{position:static}
+}
+@media(max-width:579px) and (orientation:landscape){
+ .quick:not(.sky) #hudHead{flex-direction:column}
+ .quick #hud{left:43%}
+}
+@media(min-width:761px) and (pointer:fine){html:not(.sky) #hint,html:not(.sky) #prompt{left:50%;right:auto;transform:translateX(-50%);max-width:65vw;bottom:96px}}
+@media(orientation:portrait){
+ .quick #typePick{left:auto;right:var(--edge);bottom:calc(var(--foot) + var(--size) + 82px);min-width:70px;padding:4px;font-size:14px}
+ .quick #typePick i{width:9px;height:9px}
+}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -631,6 +725,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
   </div>
   <div class="ammorow"><span>내 눈덩이</span><span id="ammoMe"></span><span class="vs" id="ammoRivalLabel">상대</span><span id="ammoCpu"></span></div>
 </div>
+<button id="typePick" hidden></button><canvas width="180" height="180" id="miniWalk" aria-label="동네에서 내 위치"></canvas><button id="visit" hidden></button>
 <div id="stageNotice" hidden></div>
 <div id="practiceCard" class="hidden" role="status">
   <div id="practiceTitle"></div>
@@ -647,7 +742,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 
 <div id="menu" class="overlay">
   <div id="splash">
-    <div class="season">❄　우리 동네에 첫눈이 내렸다　❄</div>
+    <button class="season" id="profile" data-open="gear">내 성장 기록</button>
     <h1>골목 눈싸움<span>2</span></h1>
     <div class="choices">
       <section id="route" aria-label="단계 선택">
@@ -658,8 +753,8 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
     <button class="btn hidden" id="continueSolo">이어하기</button>
       <button id="go"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 24 5 20Z" fill="currentColor"/></svg><span id="goLabel">눈싸움 시작</span></button>
       <div id="tools">
-        <button data-open="rounds"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>경기 선택</button>
-        <button data-open="gear"><svg viewBox="0 0 24 24"><path d="M8 3L2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg>옷장</button>
+        <button data-open="atlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>동네 지도</button>
+        <button data-open="gear"><svg viewBox="0 0 24 24"><path d="M8 3L2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg>내 캐릭터</button>
         <button data-open="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.15"/></svg>놀이 방법</button>
       </div>
     </div>
@@ -670,6 +765,39 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
   </div>
   <span id="maker">KJE　❄　첫눈 편</span>
   <dialog class="card" id="panel"><button id="close" aria-label="닫기">×</button>
+<div id="atlas" hidden>
+ <h2>우리 동네 겨울 지도</h2>
+ <div class="mapBody">
+  <div id="illustration">
+   <svg viewBox="0 0 400 305" aria-hidden="true">
+    <defs>
+     <linearGradient id="valley" x2="0" y2="1"><stop stop-color="#b3e1f5"/><stop offset="1" stop-color="#ebf9ff"/></linearGradient>
+     <pattern id="sprinkles" width="47" height="38" patternUnits="userSpaceOnUse"><circle cx="9" cy="7" r="1.7" fill="white"/><circle cx="38" cy="32" r="1.2" fill="white"/></pattern>
+     <g id="spruce"><ellipse rx="9" ry="3" cy="1" fill="#91c6db"/><path d="M0-28 -10-3H10Z" fill="#167673"/><path d="M0-30 -8-13Q-4-16 0-12Q3-16 8-13Z" fill="white"/></g>
+     <g id="cabin"><path fill="#db8662" d="M-11 0v-14l11-9 11 9V0Z"/><path stroke="white" stroke-width="5" fill="none" d="M-15-12 0-25 15-12"/><path fill="#6e4e56" d="M-3 0v-9h6v9z"/><circle r="3" cy="-14" fill="#ffef96"/></g>
+    </defs>
+    <rect width="400" height="305" fill="url(#valley)"/>
+    <path d="M-5 63 46 6 74 34 139-13 180 35 241-5 283 36 351-10 413 55V313H-5Z" fill="#effbff"/>
+    <path d="M160-4Q101 59 197 99T247 173T287 312" fill="none" stroke="#a4d9f1" stroke-width="24"/>
+    <path d="M15 290Q80 246 26 193M120 203Q186 259 243 196" fill="none" stroke="#d5ebf5" stroke-width="18"/>
+    <path id="trailRoad" fill="none" stroke="#91b5ce" stroke-width="16" stroke-linejoin="round"/>
+    <use href="#trailRoad" stroke="#fff" stroke-width="12"/>
+    <path id="routeDashes" fill="none" stroke="#ff9960" stroke-width="3" stroke-dasharray="5 5"/>
+    <g id="places"></g><rect width="400" height="305" fill="url(#sprinkles)"/>
+   </svg>
+   <div id="pins"></div>
+  </div>
+  <div id="atlasOptions">
+   <p id="mapText" aria-live="polite"></p>
+   <button id="mapGo"></button>
+   <div class="pair"><button data-activity="walk">동네 산책</button><button data-activity="build">눈사람 만들기</button>
+    <button data-activity="flag">깃발 뺏기</button><button data-activity="trio">3 대 3 팀전</button></div>
+   <label id="weatherRow">날씨<select id="weather" aria-label="날씨 선택"></select></label>
+   <button data-open="rounds" id="allGames">전체 경기 · 난이도 · 연습장 ›</button>
+  </div>
+ </div>
+</div>
+
     <div id="rounds" hidden><h2>우리 동네</h2>
       <p class="sub" id="trialLabel">혼자 하기 · 10개 경기장</p>
       <p class="sub" id="levelSummary" aria-live="polite">0/10 클리어 · 이기면 다음 레벨이 열려요</p>
@@ -698,12 +826,12 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 <a class="legacy" href="https://kjelab.kr/games/snowball-alley-improved/?online=1" target="_blank" rel="noopener noreferrer">기존 개선판에서 온라인 팀전 열기 ↗</a>
   </div>
   <div id="gear" hidden>
-  <h2>내 옷장</h2><p>경기에서 이기면 새 겨울옷을 얻어요.</p><div id="looks"></div>
+  <h2>내 캐릭터</h2><div id="rank"></div><p class="sub">단계 첫 승리 +35 · 일반 승리 +25 · 패배 +10<br>성장과 설정은 이 브라우저에 저장돼요.</p><div id="styles"></div><h3>내 옷장</h3><p>경기에서 이기면 새 겨울옷을 얻어요.</p><div id="looks"></div>
   <button class="btn ghost" id="titleBookBtn" aria-haspopup="dialog">내 칭호 0/7</button>
     </div>
     <div id="help" hidden><h2>놀이 방법</h2>
     <p>친구를 세 번 맞히면 이겨요. 상대가 팔을 들면 숙이거나 옆으로 피해요.</p>
-    <p id="viewHelp"></p><p id="snowRules"></p>
+    <p id="snowGuide"></p><p id="viewHelp"></p><p id="snowRules"></p>
       <div class="key-layout-row hidden">
         <label class="opt key-layout">키보드 배치
           <select class="key-layout-select"><option value="left">왼손 이동</option><option value="right">오른손 이동</option><option value="custom">사용자 설정</option></select>
@@ -739,7 +867,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 </dialog>
 <div id="pause" class="overlay hidden">
   <div class="card">
-    <h2>잠시 멈춤</h2><p id="goalText"></p><p id="thumbHelp">던지기를 톡 누르거나 끌었다 놓아 직접 겨눠요. 오른쪽 빈 곳을 누르면 상대를 다시 봐요.</p>
+    <h2>잠시 멈춤</h2><p id="goalText"></p><p id="loadout"></p><p id="thumbHelp">던지기를 톡 누르거나 끌었다 놓아 직접 겨눠요. 오른쪽 빈 곳을 누르면 상대를 다시 봐요.</p>
     <label class="opt hidden"><span>두 엄지 조작<small>멀리 밀면 달리기 · 눈밭에서 멈추면 자동으로 눈 뭉치기</small></span><input type="checkbox" class="simpleOption"></label>
       <button class="btn" id="resumeBtn">계속하기</button><br>
     <button class="btn ghost" id="toMenuBtn">처음 화면으로</button>
@@ -750,7 +878,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
     <h2 id="resTitle">승리!</h2>
     <p id="resScore" style="font-size:28px;color:#2a4d7a"></p>
     <p id="resSub" class="sub"></p>
-  <div id="stats"></div><div id="roundTitles" class="hidden" role="status">
+  <div id="reward"></div><div id="stats"></div><div id="roundTitles" class="hidden" role="status">
     <strong>새 칭호 획득</strong>
     <span id="roundTitleNames"></span>
   </div>
@@ -848,7 +976,7 @@ scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 22, 62);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 140);
 
-scene.add(new THREE.HemisphereLight(0xe1edff, 0xffe8de, 1.72));
+const ambient=new THREE.HemisphereLight(0xe1edff,0xffe8de,1.72);scene.add(ambient);
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
 sun.position.set(-10, 19, 9);
 sun.castShadow = true;
@@ -1454,6 +1582,7 @@ function buildMap(id) {
   for (const [a, b, c, d] of cfg.stalls || []) add(a, b, c, d, 2.5, 'stall');
   for (const [a, b, c, d, h, part] of cfg.plays || []) add(a, b, c, d, h, 'play').part = part;
   for (const [x, z] of cfg.piles) pl.push({ x, z, o: add(x - 0.65, x + 0.65, z - 0.65, z + 0.65, 0.75, 'pile') });
+  makeTrees(id,group,add);
   const [gw, gd, rx, rz] = cfg.ground;
   const gm = groundMat.clone(); gm.map = groundTex.clone(); gm.map.needsUpdate = true; gm.map.repeat.set(rx, rz);
   if (look) gm.color.setHex(look.snow);
@@ -1478,9 +1607,10 @@ function buildMap(id) {
     plank.castShadow = true; group.add(plank);
   }
   const outside=new THREE.Group();
-  outside.scale.set(cfg.sx,1,cfg.sz);buildScenery(outside,look?.set);
+  outside.scale.set(cfg.sx,1,cfg.sz);if(id!=='town')buildScenery(outside,look?.set);
   group.add(outside);festive(group,id);
-  for (const o of obs) renderObstacle(group, o, look);
+  for (const o of obs) if(o.type!=='fir')renderObstacle(group, o, look);
+  if(id==='town')buildTown(group);
   for (const [x, z, s] of cfg.lamps || []) {
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0x333333 }));
     arm.position.set(x + 0.25 * s, 3.4, z); group.add(arm);
@@ -1607,8 +1737,8 @@ const P = makeFighter(true, { jacket: 0x3b82f6, hat: 0xffc83d });
 const C = makeFighter(false, { jacket: 0xe0473f, hat: 0x2f9e6e });
 const fighters = [P, C];
 const heightOf = c => STAND_H - (STAND_H - CROUCH_H) * c.crouchAmt;
-const canPack = c => mapId !== 'rink' || !iceZone(c.pos.x,c.pos.z) || nearPile(c);
-const packTime = c => nearPile(c) ? .6 : GATHER_T;
+const canPack = c => nearPile(c)||(mapId==='town'?((c.pos.x+16)/3.4)**2+((c.pos.z-2)/3.25)**2>=1:mapId!=='rink'||!iceZone(c.pos.x,c.pos.z));
+const packTime = c => (nearPile(c) ? .6 : GATHER_T) / (c===P&&practiceStep===null ? (playerStyle===1?1.25:1)*(rank()===5?1.1:1):1);
 const nearPile = c => piles.some(p => Math.hypot(p.x - c.pos.x, p.z - c.pos.z) < PILE_RANGE);
 function handPos(c, yaw = c.yaw) {
   const f = fwd(yaw), r = rightV(yaw);
@@ -1683,12 +1813,13 @@ function resolveCircle(p, r, o) {
   }
 }
 function moveChar(c, dx, dz) {
-  c.pos.x += dx; c.pos.z += dz;
+  const drag=c.powder>0?.54:1;
+  c.pos.x += dx*drag; c.pos.z += dz*drag;
   for (let it = 0; it < 2; it++) for (const o of obstacles) resolveCircle(c.pos, R_CHAR, o);
   // 캐릭터끼리 겹침 방지
-  if (practiceStep !== null) return;
+  if (practiceStep !== null||town()) return;
   if(festival()){
-    for(const other of [...fighters,...runners])if(other!==c)keepApart(c.pos,other.pos,R_CHAR*2);
+    for(const other of [...fighters,...activeTeam()])if(other!==c)keepApart(c.pos,other.pos,R_CHAR*2);
     for(const o of obstacles)resolveCircle(c.pos,R_CHAR,o)
   }else keepApart(c.pos, (c === P ? C : P).pos, R_CHAR * 2);
   if (guardMode) {
@@ -1703,22 +1834,23 @@ function keepApart(pos, other, minDistance) {
     pos.x += dx * k; pos.z += dz * k;
   }
 }
-function hitObstacle(p) {
+function hitObstacle(p,radius=BALL_R) {
   for (const o of obstacles) {
-    if (p.y < o.h + BALL_R && p.x > o.minX - BALL_R && p.x < o.maxX + BALL_R && p.z > o.minZ - BALL_R && p.z < o.maxZ + BALL_R) return o;
+    if (p.y < o.h + radius && p.x > o.minX - radius && p.x < o.maxX + radius && p.z > o.minZ - radius && p.z < o.maxZ + radius) return o;
   }
   return null;
 }
-function hitTarget(c, p) {
+function hitTarget(c, p, radius=BALL_R) {
   if (c.isSnowman) {
-    if(mapId==='castle'&&c.shield>0&&Math.hypot(p.x-c.pos.x,p.z-c.pos.z,(p.y-.97)*.88)<1.06+BALL_R)return true;
+    if(mapId==='castle'&&c.shield>0&&Math.hypot(p.x-c.pos.x,p.z-c.pos.z,(p.y-.97)*.88)<1.06+radius)return true;
     return snowmanBody.some(([y, radius]) =>
-      Math.hypot(p.x - c.pos.x, p.y - y, p.z - c.pos.z) < radius + BALL_R);
+      Math.hypot(p.x - c.pos.x, p.y - y, p.z - c.pos.z) < radius + radius);
   }
-  return Math.hypot(p.x - c.pos.x, p.z - c.pos.z) < R_CHAR + BALL_R - 0.04 && p.y > 0 && p.y < heightOf(c) + BALL_R;
+  return Math.hypot(p.x - c.pos.x, p.z - c.pos.z) < R_CHAR + radius - 0.04 && p.y > 0 && p.y < heightOf(c) + radius;
 }
 function simulate(p0, v0, chars, maxT, pts) {
   const p = p0.clone(), v = v0.clone(), dt = 1 / 60, prev = new V3();
+  const radius=pts?BALL_R*currentBall().size:BALL_R;
   const requiresArc = practiceStep === 1 && chars[0] === snowman;
   let overWall = false;
   if (pts) pts.push(p.x, p.y, p.z);
@@ -1727,9 +1859,9 @@ function simulate(p0, v0, chars, maxT, pts) {
     v.y -= G * dt; p.addScaledVector(v, dt);
     if (pts) pts.push(p.x, p.y, p.z);
     if (requiresArc && !overWall) overWall = crossedWallTop(prev, p, practiceWall);
-    for (const c of chars) if (hitTarget(c, p)) return { type: 'char', char: c, p, t, overWall };
-    const o = hitObstacle(p); if (o) return { type: 'obs', obs: o, p, t };
-    if (p.y < BALL_R) return { type: 'ground', p, t };
+    for (const c of chars) if (hitTarget(c, p,radius)) return { type: 'char', char: c, p, t, overWall };
+    const o = hitObstacle(p,radius); if (o) return { type: 'obs', obs: o, p, t };
+    if (p.y < radius) return { type: 'ground', p, t };
   }
   return { type: 'none', p, t: maxT };
 }
@@ -1846,9 +1978,9 @@ const coverPts = [];
 const ballGeo = new THREE.IcosahedronGeometry(BALL_R, 1);
 const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
 const balls = [];
-function spawnBall(p, v, owner) {
-  const mesh = new THREE.Mesh(ballGeo, ballMat); mesh.castShadow = true; mesh.position.copy(p); scene.add(mesh);
-  balls.push({ mesh, pos: p.clone(), vel: v.clone(), owner, age: 0, aiSeen: false, aiWin: randR(D.react), from: [+owner.pos.x.toFixed(2), +owner.pos.z.toFixed(2)] });
+function spawnBall(p, v, owner, kind=0, charge=0) {
+  const mesh = new THREE.Mesh(ballGeo, ballMats[kind]); mesh.castShadow = true; mesh.position.copy(p); scene.add(mesh);
+  balls.push({ mesh, kind, charge, size:ballSize(kind,charge), pos: p.clone(), vel: v.clone(), owner, age: 0, aiSeen: false, aiWin: randR(D.react), from: [+owner.pos.x.toFixed(2), +owner.pos.z.toFixed(2)] });
 }
 const partGeo = new THREE.IcosahedronGeometry(0.05, 0);
 const parts = [];
@@ -2040,15 +2172,17 @@ addEventListener('keydown', e => {
   keys[k] = true;
   if (k === 'escape' || k.startsWith('arrow') || k === 'space' || Object.values(activeBindings).includes(k)) e.preventDefault();
   if (state !== 'play') return;
+  if(town()&&[activeBindings.throw,activeBindings.fort,activeBindings.roller].includes(k)){if(!e.repeat)visit();return}
   if (k === activeBindings.crouchToggle && !e.repeat) crouchToggle = !crouchToggle;
   if (k === activeBindings.track && !e.repeat && practiceStep === null) setFollowingOpponent(!followingOpponent);
   if ((k === activeBindings.pause || k === 'escape') && !teamSession?.round) pauseGame();
-  if (k === activeBindings.throw) playerThrow();
+  if(!e.repeat&&k===typeKey()){if(town())visit();else cycleKind();return}
+  if (k === activeBindings.throw&&!e.repeat) holdBall('key');
   if(!e.repeat && k===activeBindings.fort) buildFort(P);
   if(!e.repeat && k===activeBindings.roller) roll(P);
 });
-addEventListener('keyup', e => { keys[gameKey(e)] = false; });
-addEventListener('blur', clearKeys);
+addEventListener('keyup', e => { keys[gameKey(e)] = false;if(gameKey(e)===activeBindings.throw) toss('key'); });
+addEventListener('blur',()=>{clearKeys();cancelCharge()});
 const kd = c => keys[c];
 const keyboardLayoutKey = 'snowball-firstsnow2.keyboard-layout.v1';
 const customBindingsKey = 'snowball-firstsnow2.custom-keys.v1';
@@ -2129,9 +2263,10 @@ document.addEventListener('mousemove', e => {
 });
 canvas.addEventListener('mousedown', e => {
   if (isTouch || e.button !== 0) return;
-  if (state === 'play') { if (!locked && !mouseAimFallback) requestLock(); else playerThrow(); }
+  if (state === 'play') { if (!locked && !mouseAimFallback) requestLock(); else holdBall("mouse"); }
 });
 
+addEventListener('mouseup',e=>{if(!e.button)toss('mouse')});
 // 터치
 const touch = { moveId: null, ox: 0, oy: 0, mx: 0, my: 0, aimId: null, ax: 0, ay: 0, turnDrag: 0, gather: false, run: false };
 const joyBase = $('joyBase'), joyKnob = $('joyKnob');
@@ -2150,6 +2285,7 @@ function nearestSnow(){
  return best;
 }
 function centerView(){
+ if(town()){P.yaw=0;P.pitch=0;return}
  thumb.look=0;thumb.manual=false;thumb.offset=0;thumb.seek=null;thumb.bearing=null;
  if(!pushing&&practiceStep===null){
    setFollowingOpponent(true);
@@ -2210,6 +2346,7 @@ function resetMoveTouch() {
 }
 
 function resetTouchInput() {
+  cancelCharge();
   endThumb();
   if(quick)stopAutoGather();
   resetMoveTouch();
@@ -2295,12 +2432,13 @@ const throwButton=$('bThrow');
 throwButton.addEventListener('touchstart',e=>{
  e.preventDefault();
  if(state!=='play')return;
- if(!quick){playerThrow();return}
+ if(!quick){holdBall('classic');return}
  if(thumb.shot!==null||touch.aimId!==null||P.stun>0)return;
  if(P.ammo<=0&&!pushing){
    if(!canPack(P)){thumb.seek=nearestSnow();thumb.bearing=null;thumb.look=0}
    return;
  }
+ holdBall('touch');
  const t=e.changedTouches[0];
  Object.assign(thumb,{shot:t.identifier,x:t.clientX,y:t.clientY,yaw:P.yaw,pitch:P.pitch,manual:false,offset:0,seek:null,bearing:null,wait:0});
  throwButton.classList.add('pressed');
@@ -2320,18 +2458,19 @@ throwButton.addEventListener('touchmove',e=>{
  }
 },{passive:false});
 function finishShot(e){
+ if(!quick){if(e.type==='touchend')toss('classic');else cancelCharge();return}
  if(e.cancelable)e.preventDefault();
  for(const t of e.changedTouches)if(t.identifier===thumb.shot){
    thumb.shot=null;throwButton.classList.remove('pressed');
    if(e.type==='touchend'&&state==='play'){
      if(thumb.manual)thumb.look=.32;
-     if(!pushing&&P.throwCd>0&&P.throwCd<=.145)thumb.wait=.17;
-     else playerThrow();
-   }else{thumb.manual=false;thumb.offset=0}
+     if(!pushing&&P.throwCd>0&&P.throwCd<=.145){thumb.wait=.17;cancelCharge()}
+     else toss('touch');
+   }else{cancelCharge();thumb.manual=false;thumb.offset=0}
  }
 }
 for(const name of ['touchend','touchcancel'])throwButton.addEventListener(name,finishShot,{passive:false});
-throwButton.addEventListener('mousedown',e=>{e.preventDefault();if(state==='play')playerThrow()});
+throwButton.addEventListener('mousedown',e=>{e.preventDefault();if(state==='play')holdBall('mouse')});
 tbtn('bCrouch', () => { if (state === 'play') { crouchToggle = !crouchToggle; $('bCrouch').classList.toggle('on', crouchToggle); } });
 tbtn('bRun', () => { if (state === 'play') setRunToggle(!touch.run); });
 runButton.addEventListener('click', event => {
@@ -2373,13 +2512,14 @@ function showPlusOne() {
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 
-function playerThrow() {
+function playerThrow(charge=0) {
   if(pushing){roll(P);return}
   if (state !== 'play') return;
   
   if (P.ammo <= 0) { showMsg('눈덩이가 없어요!', '#cfe6ff', 0.8); return; }
   if (P.winding || P.stun > 0 || P.throwCd > 0) return;
   stopAutoGather();
+  pendingBall=ballSpec(charge);
   P.winding = true; P.windup = 0.12; P.gathering = false;
 }
 
@@ -2494,8 +2634,8 @@ function logTrial(ev, extra = {}) {
   if (trialLog.length > 600) trialLog.shift();
 }
 function setupMapForMode() { // 기존 모드는 항상 골목·3개·선택 난이도
-  applyMap(trialStage === null ? 'alley' : TRIAL_MAPS[trialStage]);
-  maxAmmo = mapCfg.ammo.max;
+  applyMap(activities[activity]?.map || (trialStage === null ? 'alley' : TRIAL_MAPS[trialStage]));
+  maxAmmo = practiceStep!==null?mapCfg.ammo.max:capacity();
   D = trialStage === null ? DIFFS[diffKey] : { ...DIFFS.normal, ...mapCfg.bot.params };
   // 눈사람 위치: 결승 맵은 맵 설정, 그 밖(눈사람 지키기·온라인)은 원래 골목 위치로 되돌림
   const sm = mapCfg.snowmen || { home: [3.1, 16], enemy: [-3.1, -16] };
@@ -2558,7 +2698,7 @@ function resetRound() {
   P.pos.set(sp.player[0], 0, sp.player[1]); P.yaw = sp.player[2]; P.pitch = 0.3;
   C.pos.set(sp.bot[0], 0, sp.bot[1]); C.yaw = sp.bot[2]; C.pitch = 0.3;
   for (const c of fighters) {
-    Object.assign(c, { crouch: false, crouchAmt: 0, gathering: false, gatherT: 0, ammo: mapCfg.ammo.start, score: 0, winding: false, windup: 0, throwAnim: 0, throwCd: 0, invuln: 0, stun: 0, flash: 0 });
+    Object.assign(c, { crouch: false, crouchAmt: 0, gathering: false, gatherT: 0, ammo:c===P?maxAmmo:mapCfg.ammo.start, score: 0, winding: false, windup: 0, throwAnim: 0, throwCd: 0, invuln: 0, stun: 0, flash: 0 });
     c.vel.set(0, 0, 0); c.kb.set(0, 0, 0); c.prev.copy(c.pos);
   }
   crouchToggle = false; $('bCrouch').classList.remove('on');
@@ -2576,7 +2716,7 @@ function validSoloSave(save) {
   return save && typeof save.id === 'string' && soloModes.has(save.mode) && Object.hasOwn(DIFFS, save.difficulty) &&
     Number.isInteger(save.stage) && save.stage >= 0 && save.stage < TRIAL_MAPS.length &&
     Array.isArray(save.fighters) && save.fighters.length === 2 && save.fighters.every(a => numbers(a, 10) &&
-      Number.isInteger(a[4]) && a[4] >= 0 && a[4] <= 5 && Number.isInteger(a[5]) && a[5] >= 0 && a[5] < WIN) &&
+      Number.isInteger(a[4]) && a[4] >= 0 && a[4] <= 8 && Number.isInteger(a[5]) && a[5] >= 0 && a[5] < WIN) &&
     Array.isArray(save.shots) && save.shots.length <= 32 && save.shots.every(a => numbers(a, 12) && (a[0] === 0 || a[0] === 1 || (save.mode==='trial'&&save.stage===8&&[2,3].includes(a[0])))) &&
     Array.isArray(save.titles) && save.titles.every(name => Object.values(TITLES).some(title => title.name === name));
 }
@@ -2607,7 +2747,7 @@ function saveSoloRound(starting = false) {
     if (state === 'play') showHint('다른 탭의 1인 경기가 저장되고 있어요.');
     return;
   }
-  savedSolo = {...soloRound,wide:true,
+  savedSolo = {...soloRound,wide:true,kind,playerStyle,weather,modifiers:balls.slice(-32).map(b=>[b.kind||0,b.charge||0]),
     fighters: fighters.map(c => [c.pos.x,c.pos.z,c.yaw,c.pitch,c.ammo,c.score,+c.crouch,c.stun,c.invuln,c.throwCd]),
     shots: balls.slice(-32).map(b => [[P,C,ally,opponent].indexOf(b.owner),...b.pos.toArray(),...b.vel.toArray(),b.age,+!!b.overWall,+!!b.overCover,...b.from]),
     titles: roundTitles.slice(), winter: winterSave(),
@@ -2638,7 +2778,8 @@ function restoreSoloRound(save) {
   crouchToggle = P.crouch;
   $('bCrouch').classList.toggle('on', crouchToggle);
   for (const [owner,x,y,z,vx,vy,vz,age,overWall,overCover,fx,fz] of save.shots) {
-    spawnBall(new V3(x,y,z),new V3(vx,vy,vz),[P,C,ally,opponent][owner]);
+    const mod=save.modifiers?.[balls.length];
+    spawnBall(new V3(x,y,z),new V3(vx,vy,vz),[P,C,ally,opponent][owner],mod&&[0,1,2].includes(mod[0])?mod[0]:0,Number.isFinite(mod?.[1])?clamp01(mod[1]):0);
     Object.assign(balls[balls.length-1],{age,overWall:Boolean(overWall),overCover:Boolean(overCover),from:[fx,fz]});
   }
   roundTitles.push(...save.titles);
@@ -2656,13 +2797,15 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
     syncLevelProgress();
     if (!Number.isInteger(stage) || stage < 0 || stage >= TRIAL_MAPS.length || !unlocked(stage)) return;
   }
-  const practice = mode === 'practice';
-  if (!practice && !saved && readSoloRound() && !confirm('새 경기를 시작하면 저장된 1인 경기를 덮어써요. 시작할까요?')) return;
+  const practice = mode === 'practice', side=!!activities[mode];
+  if (!side && !practice && !saved && readSoloRound() && !confirm('새 경기를 시작하면 저장된 1인 경기를 덮어써요. 시작할까요?')) return;
   $('panel').close(); leaveLobby(); clearWinter(); clearKeys(); priorFollow=isTouch;setFollowingOpponent(isTouch||skyView);
+  activity=side?mode:'';kind=[0,1,2].includes(saved?.kind)?saved.kind:0;
+  cancelCharge();pendingBall=null;
   initAudio(); if (actx && actx.state === 'suspended') actx.resume();
   soloSaveSuperseded = false;
   const difficulty = saved?.difficulty ?? diffKey;
-  soloRound = practice ? null : {id:Date.now().toString(36) + Math.random().toString(36).slice(2), mode, stage, difficulty};
+  soloRound = practice || side ? null : {id:Date.now().toString(36) + Math.random().toString(36).slice(2), mode, stage, difficulty};
   practiceStep = practice ? 0 : null;
   cancelGather(true); // 이전 판의 미완성 눈 뭉치기는 이전 판 기록으로 남기고 정리
   trialStage = mode === 'trial' ? stage : null;
@@ -2675,6 +2818,7 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
   showGuardTargets(guardMode);
   prepareWinter();
   prepareChapter();
+  beginActivity();
   if (saved) restoreSoloRound(saved);
   $('scoreMode').classList.toggle('hidden', !guardMode && trialStage === null);
   $('scoreMode').textContent = trialStage !== null ?
@@ -2698,19 +2842,25 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
   $('cd').textContent = '';
   $('msg').textContent = ''; $('msg').style.opacity = '0'; msgT = 0;
   $('flash').style.opacity = '0'; shake = 0;
-  state = practice ? 'play' : 'countdown'; cdT = 3.0; cdLast = 4;
+  state = practice||town() ? 'play' : 'countdown'; cdT = 3.0; cdLast = 4;
   const controlHint = quick?'왼쪽을 밀어 이동 · 던지기를 끌었다 놓으면 직접 조준':isTouch ? '왼쪽 조이스틱으로 이동 · 오른쪽 위아래로 조준' : keyboardHint();
   $('hint').classList.toggle('trial-hint', trialStage !== null);
   showHint(quick&&practice?'':quick&&trialStage===0?'왼쪽을 밀어 이동 · 주황 점선일 때 던지기':mapId==='hill'&&!isTouch ? keyName(activeBindings.roller)+' 키를 두 번 눌러 왕눈덩이를 굴려요. 맞히면 두 점, 먼저 세 점을 내면 승리!' : trialStage !== null ? mapCfg.hint : guardMode ? '파란 눈사람을 지키고 빨간 눈사람을 맞혀요' : controlHint);
   if(quick&&trialStage===0){
     $('hint').textContent='왼쪽 조이스틱으로 이동 · 던지기는 톡 누르거나 끌었다 놓기';
   }
+  if(side){
+    $('scoreMode').classList.remove('hidden');$('scoreMode').textContent=activities[activity].title;
+    showHint(activities[activity].hint);hintT=5
+  }
   trialClock = 0; logTrial('start', { ammo: maxAmmo, touch: isTouch });
   saveSoloRound(true);
 }
 function pauseGame() {
   if (state !== 'play') return;
-  $('goalText').textContent=mapCfg.hint||'';state = 'paused'; $('pause').classList.remove('hidden');
+  cancelCharge();
+  $('loadout').textContent=town()?'동네 산책과 특별 경기는 이어하기 기록을 바꾸지 않아요.':ballHelp();
+  $('goalText').textContent=activities[activity]?.hint||mapCfg.hint||'';state = 'paused'; $('pause').classList.remove('hidden');
   clearKeys();
   if (keyboardInput) $('resumeBtn').focus({preventScroll:true});
   saveSoloRound();
@@ -2726,7 +2876,7 @@ function toMenu() {
   soloRound = null;
   state = 'menu';
   practiceStep = null; guardMode = false; snowman.model.visible = false; showGuardTargets(false);
-  clearWinter(); trialStage = null; setupMapForMode(); cancelGather(); lobby();
+  clearWinter();activity=''; trialStage = null; setupMapForMode(); cancelGather(); lobby();
   $('hint').classList.remove('trial-hint');
   $('nextStageBtn').classList.add('hidden'); $('scoreMode').classList.add('hidden');
   clearFootprints(); clearBalls();
@@ -2740,7 +2890,7 @@ function toMenu() {
 function endGame() {
   $('viewBtn').classList.add('hidden');$('skyPointer').hidden=true;
   $('stageNotice').hidden=true;
-  state = 'over';
+  state = 'over';cancelCharge();pendingBall=null;
   const practiced = practiceStep !== null, won = practiced || P.score >= WIN, trial = trialStage !== null;
   if (document.pointerLockElement) document.exitPointerLock();
   cancelGather(); logTrial('end', { won, score: [P.score, C.score] });
@@ -2770,6 +2920,7 @@ function endGame() {
   $('photoBtn').classList.toggle('hidden',!(lastStage&&won));
   $('result').classList.remove('hidden');
   $('result').firstElementChild.scrollTop=0;
+  finishActivity(won,practiced);
   if (keyboardInput) ($('nextStageBtn').classList.contains('hidden') ? $('againBtn') : $('nextStageBtn')).focus({preventScroll:true});
   ['prompt', 'touch', 'bThrow', 'bCrouch', 'bRun', 'bGather', 'bFocus', 'joyBase', 'offL', 'offR'].forEach(id => $(id).classList.add('hidden'));
   won ? sfx.win() : sfx.lose();
@@ -2936,7 +3087,7 @@ document.querySelectorAll('#diff button').forEach(b => b.addEventListener('click
 $('startBtn').addEventListener('click', () => startGame());
 $('guardBtn').addEventListener('click', () => startGame('guard'));
 $('practiceBtn').addEventListener('click', () => startGame('practice'));
-$('againBtn').addEventListener('click', () => trialStage !== null ? startGame('trial', trialStage) :
+$('againBtn').addEventListener('click', () => activity ? startGame(activity) : trialStage !== null ? startGame('trial', trialStage) :
   startGame(practiceStep !== null ? 'practice' : guardMode ? 'guard' : 'duel'));
 levelButtons.forEach((button, stage) => button.addEventListener('click', () => startGame('trial', stage)));
 $('nextStageBtn').addEventListener('click', () => {
@@ -2951,10 +3102,10 @@ $('pauseBtn').addEventListener('click', () => {
 $('pauseBtn').addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
 
 function pips(n, cls) { let s = ''; for (let i = 0; i < WIN; i++) s += `<span class="pip ${cls} ${i < n ? 'on' : ''}"></span>`; return s; }
-function ballsHTML(n, small) { let s = ''; for (let i = 0; i < maxAmmo; i++) s += `<span class="ball ${small ? 'small' : ''} ${i < n ? '' : 'empty'}"></span>`; return s; }
+function ballsHTML(n, small) { let s = ''; for (let i = 0; i < (small?limit(C):maxAmmo); i++) s += `<span class="ball ${small ? 'small' : ''} ${i < n ? '' : 'empty'}"></span>`; return s; }
 let hudKey = '';
 function updateHUD() {
-  const k = `${guardMode}${P.score}${C.score}${P.ammo}${C.ammo}/${maxAmmo}`; if (k === hudKey) return; hudKey = k;
+  const k = `${mapId}/${guardMode}${P.score}${C.score}${P.ammo}${C.ammo}/${maxAmmo}`; if (k === hudKey) return; hudKey = k;
   const me = guardMode ? WIN - C.score : P.score;
   const cpu = guardMode ? WIN - P.score : C.score;
   $('pipsMe').innerHTML = pips(me, 'me'); $('pipsCpu').innerHTML = pips(cpu, 'cpu');
@@ -2970,13 +3121,16 @@ function showHint(text) {
 function onHit(target, b) {
   burst(b.pos, 26, 3.6);
   if (target.invuln > 0 || state !== 'play') { sfx.splat(b.pos); return; }
+  if(target===P){cancelCharge();pendingBall=null}
+  if(flagMode()){flagHit(target,b);return}
   const shooter = captain(b.owner);
   if (trialStage === 1 && target === C && b.overCover) grantTitle('coverLob');
   logTrial(target === C ? 'hit' : 'hurt', { lob: Boolean(b.overWall), from: b.from });
   const bonus=mapId==='hill'&&b.big;
   if(!guardMode)shooter.score=Math.min(WIN,shooter.score+(bonus?2:1));
   Object.assign(target, { invuln: 1.3, stun: 0.45, flash: 0.4, winding: false, gatherT: 0 });
-  const kv = new V3(b.vel.x, 0, b.vel.z).normalize().multiplyScalar(3.2); target.kb.copy(kv);
+  if(b.kind===1)target.powder=2.5;
+  const kv = new V3(b.vel.x, 0, b.vel.z).normalize().multiplyScalar(3.2+4.8*(b.charge||0)); target.kb.copy(kv);
   sfx.hit();
   if (target === P) {
     shake = 0.35; const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 1;
@@ -2987,7 +3141,7 @@ function onHit(target, b) {
     ai.state = 'think'; ai.timer = 0.6;
   }
   if(bonus)showMsg('왕눈덩이 +2점!', '#ffe17b',1.08);
-  if(festival())showMsg((shooter===P?(b.owner===ally?'민준 득점!':'내가 득점!'):'빨강팀 득점')+'  '+P.score+' : '+C.score,shooter===P?'#b6edff':'#ffcdc6');
+  if(festival())showMsg((shooter===P?(b.owner===P?'내가 득점!':b.owner.nickname+' 득점!'):'빨강팀 득점')+'  '+P.score+' : '+C.score,shooter===P?'#b6edff':'#ffcdc6');
   if (!guardMode) finishScoring(shooter);
 }
 
@@ -3023,24 +3177,27 @@ function finishScoring(shooter) {
 // ================= 캐릭터 갱신 =================
 function release(c) {
   c.winding = false; c.throwAnim = 0.3; c.throwCd = c.isPlayer ? 0.3 : 0.5;
-  if (practiceStep === null || practiceStep === 2) c.ammo--;
+  const spec=c===P?currentBall():null;
   const assistedShot = c.isPlayer && assistOn() ? assistSolve() : null;
   let yaw = assistedShot?.yaw ?? c.yaw, pitch = assistedShot?.pitch ?? c.pitch;
   if (!c.isPlayer) { yaw += gauss() * D.err; pitch += gauss() * D.err * 0.8; }
-  const v = shotVector(yaw,pitch);
-  spawnBall(handPos(c, assistedShot?.yaw ?? c.yaw), v, c);
+  const v = shotVector(yaw,pitch,spec?.speed);
+  if(practiceStep===null||practiceStep===2)c.ammo=Math.max(0,c.ammo-(spec?.cost||1));
+  spawnBall(handPos(c, assistedShot?.yaw ?? c.yaw),v,c,spec?.kind,spec?.charge);
+  if(c===P)pendingBall=null;
   if(c.isPlayer){stats.throw++;if(quick){thumb.manual=false;thumb.offset=0}}
   if (c.isPlayer) logTrial('throw', { from: [+c.pos.x.toFixed(2), +c.pos.z.toFixed(2)], pitch: +pitch.toFixed(2), assisted: Boolean(assistedShot) });
   sfx.throw(); updateHUD();
 }
 function updateFighter(c, dt) {
+  c.powder=Math.max(0,(c.powder||0)-dt);
   c.invuln = Math.max(0, c.invuln - dt); c.stun = Math.max(0, c.stun - dt);
   c.flash = Math.max(0, c.flash - dt); c.throwCd = Math.max(0, c.throwCd - dt);
   if (c.kb.lengthSq() > 0.001) { moveChar(c, c.kb.x * dt, c.kb.z * dt); c.kb.multiplyScalar(Math.exp(-6 * dt)); }
   const crouchT = (c.crouch || c.gathering) && !c.winding ? 1 : 0;
   c.crouchAmt += (crouchT - c.crouchAmt) * Math.min(1, dt * 10);
   if (c.winding) { c.windup -= dt; if (c.windup <= 0) release(c); }
-  if (c.gathering && canPack(c) && c.ammo < maxAmmo && c.stun <= 0) {
+  if (state==='play' && c.gathering && canPack(c) && c.ammo < limit(c) && c.stun <= 0) {
     c.gatherT += dt;
     if (c.gatherT >= packTime(c) * (c.isPlayer ? 1 : 1.15)) { c.ammo++; if(practiceStep===null) scoop(c); c.gatherT = 0; if (c.isPlayer) { sfx.pop(); onPlayerGathered(); } updateHUD(); }
   } else c.gatherT = 0;
@@ -3059,18 +3216,19 @@ function animateFighter(c, dt) {
   m.upper.position.y = -0.65 * ca;
   for (let i = 0; i < 2; i++) { m.legs[i].position.y = hip; m.legs[i].scale.y = Math.max(0.12, hip / 0.75); m.legs[i].rotation.x = i ? sw : -sw; }
   let rT = -sw * 0.8, lT = sw * 0.8;
-  if (c.gathering && c.ammo < maxAmmo && canPack(c)) { rT = lT = -1.0 + Math.sin(performance.now() / 120) * 0.25; }
+  if (c.gathering && c.ammo < limit(c) && canPack(c)) { rT = lT = -1.0 + Math.sin(performance.now() / 120) * 0.25; }
   if (c.winding) { rT = -2.75; lT = 0.9; }
   else if (c.throwAnim > 0) { rT = 1.3; lT = -0.4; }
   const k = Math.min(1, dt * (c.winding ? 14 : 12));
   m.armR.rotation.x += (rT - m.armR.rotation.x) * k;
   m.armL.rotation.x += (lT - m.armL.rotation.x) * k;
   m.armR.rotation.z = c.winding ? -0.25 : 0;
+  if(c===P){displayBag();const spec=currentBall();m.held.material=ballMats[spec.kind];m.held.scale.setScalar(spec.size)}
   m.held.visible = c.ammo > 0 && c.throwAnim <= 0;
   m.bang.visible = !c.isPlayer && c.winding;
   if (m.bang.visible) m.bang.scale.setScalar(0.5 + Math.sin(performance.now() / 60) * 0.06);
   m.jacket.emissive.setRGB(c.flash > 0 ? 0.8 : 0, c.flash > 0 ? 0.8 : 0, c.flash > 0 ? 0.8 : 0);
-  m.root.visible = !(c.invuln > 0.93 && Math.floor(c.invuln * 12) % 2 === 0);
+  m.root.visible = !(town()&&c===C)&&!(c.invuln > 0.93 && Math.floor(c.invuln * 12) % 2 === 0);
   m.root.position.copy(c.pos); m.root.rotation.y = c.yaw; animateKid(c,dt,spd);
 }
 function updateKeyboardAim(dt) {
@@ -3088,13 +3246,15 @@ function movementIntent() {
 }
 function updatePlayer(dt) {
   let {mx,my,run}=movementIntent();
-  if(quick)updateThumb(dt);
+  if(holding)holdTime=Math.min(1.45,holdTime+dt);
+  if(town()){if(followingOpponent)setFollowingOpponent(false);if(skyView&&(mx||my))P.yaw=Math.atan2(-mx,my)}
+  else if(quick)updateThumb(dt);
   else if (practiceStep === null && followingOpponent && !pushing) {
     const target = playerGoal();
     if (!darkTarget()&&canTrackTarget(target)) turnTo(P, yawTo(P.pos, target.pos), dt, 12);
   }
   P.crouch = !!(actionHeld('crouch') || crouchToggle);
-  if(pushing){P.gathering=false;cancelGather()}else if(quick){
+  if(pushing||holding){P.gathering=false;cancelGather()}else if(quick){
     if(practiceStep===2&&Math.hypot(mx,my)>.1)walkedInLesson=true;
     const still=(practiceStep!==2||walkedInLesson)&&Math.hypot(mx,my)<.025&&P.stun<=0&&!P.winding&&thumb.shot===null&&canPack(P)&&P.ammo<maxAmmo;
     thumb.idle=still?thumb.idle+dt:0;
@@ -3113,7 +3273,8 @@ function updatePlayer(dt) {
   // 하늘 시점에서는 캐릭터가 돌아도 조이스틱의 북쪽은 항상 화면 위쪽이다.
   const axis=skyView?0:P.yaw;
   const f = fwd(axis), r = rightV(axis);
-  const vx=(f.x*my+r.x*mx)*speed,vz=(f.z*my+r.z*mx)*speed;
+  const stride=speed*(playerStyle===2&&practiceStep===null?1.13:1)*(town()?1.25:1);
+  const vx=(f.x*my+r.x*mx)*stride,vz=(f.z*my+r.z*mx)*stride;
   if(mapId==='rink'){
     const onIce=iceZone(P.pos.x,P.pos.z);
     const blend=onIce?1-Math.exp(-(P.crouch||P.gathering?13:mx||my?2.45:1.38)*dt):1;
@@ -3134,26 +3295,27 @@ function aimPoint(target) {
 }
 // 상대가 화면 가운데 근처(약 ±26°)면 맞힐 수 있는 각도를 찾아 줌. 조준을 높게 들고 있으면 높은 포물선을 먼저 고름
 function assistSolve() {
-  if(darkTarget())return null;
+  const speed=currentBall().speed;
+  if(town()||darkTarget())return null;
   const target = playerGoal();
   const leadPoint=target.pos.clone();
-  if(!target.isSnowman&&P.pitch<.60&&target.vel.length()<7)leadPoint.addScaledVector(target.vel,Math.min(.68,dist2(P.pos,target.pos)/VTHROW)*.77);
+  if(!target.isSnowman&&P.pitch<.60&&target.vel.length()<7)leadPoint.addScaledVector(target.vel,Math.min(.68,dist2(P.pos,target.pos)/speed)*.77);
   const yaw=yawTo(P.pos,leadPoint)+Math.asin(Math.min(.5,.30/Math.max(.6,dist2(P.pos,leadPoint))));
   if (Math.abs(angDiff(P.yaw, yaw)) > 0.45) return null;
   const aim = leadPoint.setY(aimPoint(target).y), h = handPos(P, yaw);
-  const d = Math.hypot(aim.x - h.x, aim.z - h.z), dy = aim.y - h.y + slope()*(aim.z-h.z), v2 = VTHROW * VTHROW;
+  const d = Math.hypot(aim.x - h.x, aim.z - h.z), dy = aim.y - h.y + slope()*(aim.z-h.z), v2 = speed * speed;
   const disc = v2 * v2 - G * (G * d * d + 2 * dy * v2);
   if (disc < 0 || d < 0.5) return null;
   const sq = Math.sqrt(disc), low = Math.atan((v2 - sq) / (G * d)), high = Math.atan((v2 + sq) / (G * d));
   const order = P.pitch > 0.6 ? [high, low] : [low, high];
   for (const a of order) {
     if (a < -0.3 || a > 1.3) continue;
-    if (simReach(h, shotVector(yaw,a), aim) >= 0) return { yaw, pitch: a, leadPoint, target };
+    if (simReach(h, shotVector(yaw,a,speed), aim) >= 0) return { yaw, pitch: a, leadPoint, target };
   }
   return null;
 }
 function updateOffscreen() {
-  const show = !skyView&&(!quick||P.ammo>0&&!pushing)&&!darkTarget()&&practiceStep === null && (state === 'play' || state === 'countdown');
+  const show = !town()&&!skyView&&(!quick||P.ammo>0&&!pushing)&&!darkTarget()&&practiceStep === null && (state === 'play' || state === 'countdown');
   const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
   const target=playerGoal();
   const d = target ? angDiff(P.yaw, yawTo(P.pos,target.pos)) : 0;
@@ -3175,7 +3337,7 @@ function aiDecide(closer = false) {
   if(trialStage===1 && dP>21 && C.ammo>0 && C.pos.z < -5){
     aiGoTo(P.pos.x>0?4.65:-4.65,-2.5,'cover');return;
   }
-  if (C.ammo === 0 || (C.ammo < maxAmmo && Math.random() < 0.2 && dP > 9)) {
+  if (C.ammo === 0 || (C.ammo < limit(C) && Math.random() < 0.2 && dP > 9)) {
     if (nearPile(C) || (C.ammo === 0 && canPack(C))) { ai.state = 'reload'; return; }
     const B = mapCfg.bot, pileList = B?.piles ? piles.filter(p => B.piles.some(q => q[0] === p.x && q[1] === p.z)) : piles;
     let best = null, bs = -1e9;
@@ -3335,7 +3497,7 @@ function aiUpdate(dt) {
       turnTo(C, toP, dt, 6);
       if (!canPack(C)) { aiDecide(); break; }
       C.gathering = true;
-      if (C.ammo >= maxAmmo || (C.ammo >= 1 && dist2(C.pos, P.pos) < 7 && Math.random() < dt * 2)) { C.gathering = false; ai.state = 'think'; ai.timer = 0.1; }
+      if (C.ammo >= limit(C) || (C.ammo >= 1 && dist2(C.pos, P.pos) < 7 && Math.random() < dt * 2)) { C.gathering = false; ai.state = 'think'; ai.timer = 0.1; }
       break;
     case 'dodge':
       C.crouch = false;
@@ -3369,7 +3531,7 @@ function aiStrafeUpdate(dt) {
   if (ai.state === 'reload' || C.ammo === 0) { // 눈밭에서 다시 채움
     if (canPack(C)) {
       ai.path = []; turnTo(C, toP, dt, 6);
-      if (C.ammo < maxAmmo) { C.gathering = true; ai.state = 'reload'; return; }
+      if (C.ammo < limit(C)) { C.gathering = true; ai.state = 'reload'; return; }
       ai.state = 'strafe'; ai.timer = randR(B.throwEvery);
     } else {
       if (ai.state !== 'reload' || !ai.path.length) {
@@ -3406,10 +3568,10 @@ function updateBalls(dt) {
       if (trialCoverWall && b.owner === P && !b.overCover) b.overCover = crossedWallTop(prev, b.pos, trialCoverWall);
       if (trialStage !== null && !b.overWall) b.overWall = obstacles.some(o => o.type === 'wall' && crossedWallTop(prev, b.pos, o));
       if (practiceStep === null) {
-        for (const c of rivalsOf(b.owner)) if (hitTarget(c, b.pos)) { onHit(c, b); dead = true; break; }
+        for (const c of rivalsOf(b.owner)) if (hitTarget(c, b.pos,BALL_R*b.size)) { onHit(c, b); dead = true; break; }
         if (!dead && guardMode) {
           const target = b.owner === P ? enemySnowman : homeSnowman;
-          if (target.model.visible && hitTarget(target, b.pos)) { onGuardHit(target, b); dead = true; }
+          if (target.model.visible && hitTarget(target, b.pos,BALL_R*b.size)) { onGuardHit(target, b); dead = true; }
         }
       } else if (snowman.model.visible) {
         if (practiceStep === 1 && !b.overWall) b.overWall = crossedWallTop(prev, b.pos, practiceWall);
@@ -3424,8 +3586,8 @@ function updateBalls(dt) {
         }
       }
       if (dead) break;
-      const o = hitObstacle(b.pos); if (o) { if(o.ice) damage(o,1,b.pos,b.owner); else splatAt(b, o); dead = true; break; }
-      if (b.pos.y < BALL_R) { b.pos.y = BALL_R; splatAt(b, null); dead = true; }
+      const o = hitObstacle(b.pos,BALL_R*b.size); if (o) { if(o.ice)damage(o,b.kind===2||b.charge>=.98?2:1,b.pos,b.owner);else {collapse(o,b);splatAt(b,o)} dead = true; break; }
+      if (b.pos.y < BALL_R*b.size) { b.pos.y = BALL_R*b.size; splatAt(b, null); dead = true; }
     }
     b.age += dt; if (b.age > 6) dead = true;
     if (dead) { scene.remove(b.mesh); balls.splice(i, 1); } else b.mesh.position.copy(b.pos);
@@ -3452,7 +3614,7 @@ function switchView(){
  if(!['play','countdown'].includes(state))return;
  skyView=!skyView;resetCamera();syncViewLabel();
  try{localStorage.setItem(viewStore,skyView?'on':'off')}catch{}
- if(!isTouch&&practiceStep===null){
+ if(!isTouch&&practiceStep===null&&!town()){
    if(skyView){priorFollow=followingOpponent;setFollowingOpponent(true)}
    else setFollowingOpponent(priorFollow)
  }
@@ -3476,7 +3638,7 @@ function updateSkySignals(){
  const ptr=$('skyPointer');
  ptr.hidden=true;skyMarks.visible=skyView&&['countdown','play','ending'].includes(state);
  if(!skyMarks.visible)return;
- const hidden=darkTarget(),goal=practiceStep!==null?snowman:playerGoal();
+ const hidden=town()||darkTarget(),goal=practiceStep!==null?snowman:playerGoal();
  const supply=quick&&!P.ammo&&!canPack(P)&&!pushing&&nearestSnow();
  const mark=supply||goal?.pos;
  meHalo.position.copy(P.pos);meHalo.position.y+=slope()*P.pos.z;
@@ -3502,9 +3664,9 @@ function updateSkySignals(){
 }
 function skyCamera(dt){
  const thin=camera.aspect<.95;
- const baseSpan=thin?Math.min(39,Math.max(28,16/camera.aspect)):Math.max(20,Math.min(26,38/camera.aspect));
+ const baseSpan=town()?(thin?28:21):thin?Math.min(39,Math.max(28,16/camera.aspect)):Math.max(20,Math.min(26,38/camera.aspect));
  const target=practiceStep!==null?snowman:playerGoal();
- const goal=quick&&!P.ammo&&!canPack(P)&&!pushing?nearestSnow():darkTarget()||practiceStep===2?null:target?.pos;
+ const goal=town()?null:quick&&!P.ammo&&!canPack(P)&&!pushing?nearestSnow():darkTarget()||practiceStep===2?null:target?.pos;
  const distance=goal?Math.max(Math.abs(P.pos.z-goal.z)*(slope()?1.09:1),Math.abs(P.pos.x-goal.x)/camera.aspect):0;
  const want=Math.max(baseSpan,Math.min(thin?47:31,distance*(thin?1.56:1.36)));
  const span=skyCenter?skyCenter.y+(want-skyCenter.y)*(1-Math.exp(-2.1*dt)):want;
@@ -3582,7 +3744,7 @@ function updateAim() {
     throwButton.classList.toggle('empty',empty);
     if(!show)throwButton.classList.remove('ready');
   }
-  if (!show) return;
+  if (!show||town()) { if(town())aimLine.visible=aimRing.visible=aimDot.visible=false;return }
   tmpPts.length = 0;
   const as = assistOn() ? assistSolve() : null;
   const ay = as ? as.yaw : P.yaw, ap = as ? as.pitch : P.pitch;
@@ -3594,7 +3756,7 @@ function updateAim() {
   if(quick&&as&&!as.target.isSnowman){
     preview=targets.map(t=>t===as.target?{pos:as.leadPoint,crouchAmt:t.crouchAmt}:t);
   }
-  const r = simulate(handPos(P, ay), shotVector(ay,ap), preview, 4, tmpPts);
+  const r = simulate(handPos(P, ay), shotVector(ay,ap,currentBall().speed), preview, 4, tmpPts);
   let cnt = 0, acc = 0.3;
   for (let i = 3; i < tmpPts.length && cnt < MAXD; i += 3) {
     acc += Math.hypot(tmpPts[i] - tmpPts[i - 3], tmpPts[i + 1] - tmpPts[i - 2], tmpPts[i + 2] - tmpPts[i - 1]);
@@ -3636,6 +3798,10 @@ function updatePrompt(dt) {
     else if(thumb.look>.5&&practiceStep===null&&!darkTarget())text=skyView?'오른쪽 빈 곳을 톡 눌러 상대 조준':'오른쪽 빈 곳을 톡 눌러 상대 보기';
   }
   if(P.gathering&&canGather&&nearPile(P)&&!pushing)text='빠르게 뭉치는 중 · '+P.ammo+'/'+maxAmmo;
+  if(holding&&holdTime>.29&&!pushing&&practiceStep===null){
+    const spec=currentBall();prog=spec.charge;
+    text=P.ammo<=types[spec.kind].cost?'더 키우려면 1개가 더 필요해요':(spec.charge>=1?'최대 크기':spec.charge?'커지는 중':'꾹 눌러 키우기')+' · '+spec.cost+'개 사용'
+  }
   if (!text) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden'); $('ptext').textContent = text;
   $('gbar').style.display = prog >= 0 ? 'block' : 'none';
@@ -3651,13 +3817,14 @@ function update(dt) {
     const n = Math.ceil(cdT);
     if (n !== cdLast) { cdLast = n; if (n > 0) { $('cd').textContent = n; sfx.beep(520); } else { $('cd').textContent = '던져!'; sfx.beep(880); } }
     if (cdT <= 0) { state = 'play';
-      if(quick&&trialStage===0){showHint(mapCfg.hint);hintT=4}
+      if(quick&&trialStage===0){showHint('주황 점선에 톡! 길게 누르면 더 커져요');hintT=4}
        setTimeout(() => { if ($('cd').textContent === '던져!') $('cd').textContent = ''; }, 600); }
   }
   if (state === 'play' || state === 'ending') {
     if (state === 'play') { updatePlayer(dt); trialClock += dt; } else P.gathering = false;
-    if (practiceStep === null) {
-      if(mapId==='rink'&&state==='play'){
+    if (practiceStep === null&&!town()) {
+      if(flagMode())flagAI(dt);
+      else if(mapId==='rink'&&state==='play'){
         const {x,z}=C.pos;aiUpdate(dt);
         const dx=C.pos.x-x,dz=C.pos.z-z;C.pos.x=x;C.pos.z=z;
         const k=iceZone(x,z)?1-Math.exp(-(C.crouch?14:3.4)*dt):1;
@@ -3667,7 +3834,7 @@ function update(dt) {
       if (state === 'play') leaveFootprint();
     }
     updateFighter(P, dt);
-    if (practiceStep === null) updateFighter(C, dt);
+    if (practiceStep === null&&!town()) updateFighter(C, dt);
     updateBalls(dt);
     if(state==="play"&&practiceStep===null) tickWinter(dt);
     if (soloRound && state === 'play' && performance.now() >= soloSaveAt) saveSoloRound();
@@ -3695,8 +3862,8 @@ function update(dt) {
   // 내리는 눈
   const a = snowGeo.attributes.position.array;
   for (let i = 0; i < SN; i++) {
-    a[i * 3 + 1] -= dt * (1.1 + (i % 7) * 0.08); a[i * 3] += Math.sin(performance.now() / 1300 + i) * dt * 0.25;
-    if (a[i * 3 + 1] < 0) { a[i * 3 + 1] = 14; a[i * 3] = camPos.x + rand(-16, 16); a[i * 3 + 2] = camPos.z + rand(-16, 16); }
+    a[i * 3 + 1] -= dt * (1.1 + (i % 7) * 0.08); a[i * 3] += Math.sin(performance.now() / 1300 + i) * dt * 0.25 + drift*dt;
+    if (a[i * 3 + 1] < 0||a[i*3]>camPos.x+19) { a[i * 3 + 1] = 14; a[i * 3] = camPos.x + rand(-16, 16); a[i * 3 + 2] = camPos.z + rand(-16, 16); }
   }
   snowGeo.attributes.position.needsUpdate = true;
   if (state === 'menu') {
@@ -3712,7 +3879,7 @@ function frame(now) {
   if (state !== 'paused' && state !== 'over') update(dt);
   else if (state === 'over') {
     updateFighter(P, dt);
-    if (practiceStep === null) updateFighter(C, dt);
+    if (practiceStep === null&&!town()) updateFighter(C, dt);
     updateCamera(dt);
   }
   syncSkills(); if(state!=="paused")wisps(dt); sky.position.copy(camera.position);
@@ -3805,12 +3972,15 @@ function outfits(){
  });
 }
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
- for(const id of ['gear','rounds','help'])$(id).hidden=b.dataset.open!==id;
+ for(const id of ['gear','rounds','help','atlas'])$(id).hidden=b.dataset.open!==id;
+ if(b.dataset.open==='atlas')drawAtlas();
+ if(b.dataset.open==='gear')drawProfile();
  if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
- $('viewHelp').textContent=(isTouch?'경기 중 하늘 버튼':'경기 중 '+viewKey().toUpperCase()+' 키')+'으로 위에서 내려다봐요. 이때 이동 방향은 화면을 기준으로 해요. 다시 누르면 등 뒤로 돌아와요.';
- $('snowRules').innerHTML='<b>눈 뭉치기</b> — 눈밭 어디서나 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
- $('panel').showModal();$('panel').scrollTop=0;
+  $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요.';
+  $('viewHelp').textContent=(isTouch?'경기 중 하늘 버튼':'경기 중 '+viewKey().toUpperCase()+' 키')+'으로 위에서 내려다봐요. 이때 이동 방향은 화면을 기준으로 해요. 다시 누르면 등 뒤로 돌아와요.';
+ $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
+ if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
 };
 $('close').onclick=()=>$('panel').close();
 $('panel').onclick=e=>{if(e.target===$('panel')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
@@ -3894,7 +4064,7 @@ function lobby(){
  for(const d of decals){scene.remove(d.m);d.m.material.dispose()}decals.length=0;
  dress(P,wardrobe[suit]); dress(C,rivals[0]);snowman.model.visible=true;snowman.model.rotation.y=-.32;
  for(const c of fighters)Object.assign(c,{ammo:2,invuln:0,flash:0,stun:0,throwAnim:0,crouchAmt:0,crouch:false,gathering:false,winding:false,kb:new V3()});
- syncLevelProgress();chooseHomeLevel(suggestedLevel());homeView(skyView);
+ showProfile();syncLevelProgress();chooseHomeLevel(suggestedLevel());homeView(skyView);
  lobbyFrame();
 }
 function leaveLobby(){
@@ -3982,7 +4152,7 @@ function makeFort(x,z,side,hp,owner,life=28){
  for(let a of [-1,1])cube(g,owner===P?P.m.jacket:C.m.jacket,0,1.14,.324*a,.39,.103,.013);
  scene.add(g);forts.push(o);obstacles.push(o);fortSize(o);redrawGrid();return o;
 }
-function canAct(c){return state==='play'&&practiceStep===null&&!c.winding&&c.stun<=0&&!c.gathering&&c.throwCd<=0}
+function canAct(c){return !(c===P&&holding)&&state==='play'&&practiceStep===null&&!c.winding&&c.stun<=0&&!c.gathering&&c.throwCd<=0}
 function buildFort(c){
  if(c===P&&quick&&state==='play'&&c.ammo>=1)stopAutoGather();
  if(c===P&&pushing)return showMsg('왕눈덩이를 먼저 굴려요','#fff4cc',.85);
@@ -3997,7 +4167,7 @@ function buildFort(c){
  }else{
   const x=at.x,z=at.z,w=side?.33:1.28,d=side?1.28:.33;
   if(obstacles.some(o=>x+w+.17>o.minX&&x-w-.17<o.maxX&&z+d+.17>o.minZ&&z-d-.17<o.maxZ)||
-    [...fighters,...(festival()?runners:[]),...(guardMode?[homeSnowman,enemySnowman]:[])].some(a=>distPtAABB(a.pos.x,a.pos.z,{minX:x-w,maxX:x+w,minZ:z-d,maxZ:z+d})<.52))
+    [...fighters,...(festival()?activeTeam():[]),...(guardMode?[homeSnowman,enemySnowman]:[])].some(a=>distPtAABB(a.pos.x,a.pos.z,{minX:x-w,maxX:x+w,minZ:z-d,maxZ:z+d})<.52))
     return tip('빈 공간에서 쌓아 보세요');
   const mine=forts.filter(o=>o.owner===c);
   if(mine.length>=2)destroyFort(mine[0]);
@@ -4056,7 +4226,7 @@ function tickRolling(b,dt){
   if(b.moving)b.travel+=travel;
   const o=obstacles.find(o=>distPtAABB(p.x,p.z,o)<b.r);
   let hit=false;
-  if(o){if(o.ice)damage(o,2,p,P);hit=true}
+  if(o){if(o.ice)damage(o,2,p,P);else collapse(o,{big:true,pos:p});hit=true}
   else{
    const struck=rivalsOf(P).find(t=>dist2(t.pos,p)<b.r+.37);
    if(struck){
@@ -4079,7 +4249,7 @@ function tickWinter(dt){
   p.depth=Math.min(1,(p.depth??1)+dt*.038);p.o.h=.75*p.depth;
   p.o.mound.scale.y=p.depth;
  }
- if((botTimer-=dt)<0&&(trialStage===3||trialStage===4||trialStage===9||trialStage===null)&&C.ammo>=2&&canAct(C)&&dist2(C.pos,P.pos)>6){
+ if(!activity&&(botTimer-=dt)<0&&(trialStage===3||trialStage===4||trialStage===9||trialStage===null)&&C.ammo>=2&&canAct(C)&&dist2(C.pos,P.pos)>6){
   botTimer=rand(9,15);buildFort(C)
  }
 }
@@ -4088,6 +4258,7 @@ function prepareWinter(){
  for(const p of piles){p.depth=1;p.o.h=.75;p.o.mound.scale.y=1}
 }
 function clearWinter(){
+ endActivity();
  resetChapter();
  tickTracks(10);
  for(const o of [...forts])destroyFort(o);
@@ -4109,7 +4280,8 @@ function winterRestore(w){
 }
 let oldSkillKey='';
 function syncSkills(){
- const show=practiceStep===null&&(state==='play'||state==='countdown');
+ syncBag();
+ const show=!town()&&practiceStep===null&&(state==='play'||state==='countdown');
  const k=[show,!!pushing,P.ammo,activeBindings.fort,activeBindings.roller].join('/');
  if(k===oldSkillKey)return;oldSkillKey=k;
  $('skills').classList.toggle('hidden',!show);
@@ -4293,8 +4465,8 @@ function decorateRound(id,group,ground){
 }
 // 경사면에서는 눈 위 높이를 기준으로 물리를 계산하고, 화면과 탄도에 같은 경사를 적용한다.
 const slope=()=>mapId==='hill'?.16:0;
-function shotVector(yaw,pitch){
- const v=dirVec(yaw,pitch).multiplyScalar(VTHROW);v.y-=slope()*v.z;return v
+function shotVector(yaw,pitch,speed=VTHROW){
+ const v=dirVec(yaw,pitch).multiplyScalar(speed);v.y-=slope()*v.z;return v
 }
 function renderWorld(){
  const high=skyView&&state!=='menu';
@@ -4305,7 +4477,7 @@ function renderWorld(){
    scene.fog=skyFog;skyFog.color.copy(fog.color);
    snow.material.opacity=.34;
  }
- for(const b of balls)b.mesh.scale.setScalar(high?1.64:1);
+ for(const b of balls)b.mesh.scale.setScalar((high?1.64:1)*b.size);
  try{drawWorld()}finally{scene.fog=fog;snow.material.opacity=.9}
 }
 const skyFog=new THREE.Fog(SKY,56,112);
@@ -4328,35 +4500,36 @@ function drawWorld(){
 const runners=[];
 let ally=null,opponent=null;
 const festival=()=>mapId==='fair';
-const captain=c=>c===P||c===ally?P:C;
+const captain=c=>c===P||c.blue?P:C;
+const activeTeam=()=>runners.slice(0,activity==='trio'?4:2);
 function rivalsOf(c){
+ if(town())return [];
  const other=captain(c)===P?C:P;
- return festival()?[other,other===C?opponent:ally]:[other]
+ return festival()?[other,...activeTeam().filter(f=>captain(f)===other)]:[other]
 }
 function playerGoal(){
  if(guardMode)return enemySnowman;
  if(!festival())return C;
  const proximity=t=>Math.abs(angDiff(P.yaw,yawTo(P.pos,t.pos)))+(canTrackTarget(t)?0:.28);
- return proximity(opponent)<proximity(C)?opponent:C
+ return rivalsOf(P).sort((a,b)=>proximity(a)-proximity(b))[0]
 }
 function spawnHelpers(){
- if(!ally){
-  ally=makeFighter(false,{jacket:0x1171ca,hat:0x53dbff});
-  opponent=makeFighter(false,{jacket:0xde3850,hat:0xff81a3});
-  runners.push(ally,opponent);
-  for(const c of runners){
-   softShadow(c.m.root,1.38,.96);
-   batchFixed(c.m.face,c.m.hat);batchFixed(c.m.upper,c.m.jacket);
-   const color=c===ally?0x1599ff:0xef3157;
-   ringAt(c.m.root,0,0,.68,.09,luminous(color));
-   const t=canvasTex(192,64,g=>{g.fillStyle=c===ally?'#165697':'#b63248';g.fillRect(0,0,192,64);g.fillStyle='white';g.font='37px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c===ally?'민준':'예린',96,34)});
+ const count=activity==='trio'?4:2;
+ while(runners.length<count){
+   const i=runners.length,blue=i%2===0;
+   const c=makeFighter(false,{jacket:blue?0x1171ca:0xde3850,hat:[0x53dbff,0xff81a3,0x54ffaf,0xffaf47][i]});
+   c.blue=blue;c.nickname=['민준','예린','수아','건우'][i];runners.push(c);
+   softShadow(c.m.root,1.38,.96);batchFixed(c.m.face,c.m.hat);batchFixed(c.m.upper,c.m.jacket);
+   ringAt(c.m.root,0,0,.68,.09,luminous(blue?0x1599ff:0xef3157));
+   const t=canvasTex(192,64,g=>{g.fillStyle=blue?'#165697':'#b63248';g.fillRect(0,0,192,64);g.fillStyle='white';g.font='37px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c.nickname,96,34)});
    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
    label.position.y=2.77;label.scale.set(1.43,.48,1);c.m.root.add(label)
-  }
  }
- for(const c of runners){
-  c.pos.set(4.4,0,c===ally?8:-8);c.prev.copy(c.pos);c.kb.set(0,0,0);c.vel.set(0,0,0);
-  Object.assign(c,{yaw:c===ally?0:Math.PI,pitch:.3,invuln:0,stun:0,throwCd:0,throwAnim:0,flash:0,ammo:4,winding:false,crouch:false,gathering:false,gatherT:0,crouchAmt:0,delay:c===ally?1.9:3.2,path:[],retarget:0,goal:0,refill:false,windup:0});
+ [ally,opponent]=runners;
+ for(const [i,c] of activeTeam().entries()){
+  c.lane=i>1?-1:1;c.m.root.visible=true;
+  c.pos.set(4.4*c.lane,0,c.blue?8:-8);c.prev.copy(c.pos);c.kb.set(0,0,0);c.vel.set(0,0,0);
+  Object.assign(c,{yaw:c.blue?0:Math.PI,pitch:.3,invuln:0,stun:0,throwCd:0,throwAnim:0,flash:0,ammo:4,winding:false,crouch:false,gathering:false,gatherT:0,crouchAmt:0,delay:1.8+i*.75,path:[],retarget:0,goal:0,refill:false,windup:0,powder:0});
   animateFighter(c,.02);
  }
 }
@@ -4376,7 +4549,7 @@ function partnerShot(c){
  }
 }
 function helpTeam(c,dt){
- const dir=c===ally?1:-1;
+ const dir=c.blue?1:-1;
  c.gathering=false;c.delay-=dt;c.retarget-=dt;
  if(c.stun>0){c.delay=Math.max(.5,c.delay);c.path=[]}
  else if(c.winding){const a=partnerShot(c);if(a&&c.windup>.2){c.pitch=a.pitch;c.yaw=a.yaw}}
@@ -4392,7 +4565,7 @@ function helpTeam(c,dt){
     if(!c.path.length||c.retarget<0){
      c.retarget=2.7;c.goal=(c.goal+1)%4;
      const [x,z]=c.refill?[7.4,8.76*dir]:[[5.95,3.35*dir],[1.4,6.4*dir],[5.6,8.5*dir],[1.6,2.1*dir]][c.goal];
-     c.path=astar(c.pos.x,c.pos.z,x,z)||[];
+     c.path=astar(c.pos.x,c.pos.z,x*c.lane,z)||[];
     }
     const n=c.path[0];
     if(n){
@@ -4400,7 +4573,7 @@ function helpTeam(c,dt){
      if(d<.15)c.path.shift();
      else{const k=Math.min(1,dt*3.25/d);moveChar(c,(n.x-c.pos.x)*k,(n.z-c.pos.z)*k)}
     }
-    turnTo(c,yawTo(c.pos,(c===ally?opponent:ally).pos),dt,5)
+    turnTo(c,yawTo(c.pos,(c.blue?opponent:ally).pos),dt,5)
    }
   }
  }
@@ -4447,7 +4620,8 @@ function resetChapter(){
  if(homeSnowman.barrier){homeSnowman.barrier.visible=enemySnowman.barrier.visible=false}
 }
 function chapterTick(dt){
- if(festival())for(const c of runners)helpTeam(c,dt);
+ activityTick(dt);
+ if(festival())for(const c of activeTeam())helpTeam(c,dt);
  if(mapId==='lamps')C.m.jacket.emissive.setHex(nightLit(C)?0x702909:0x090509);
  if(mapId==='castle')for(const s of [homeSnowman,enemySnowman])s.barrier.rotation.y+=dt;
 }
@@ -4460,18 +4634,19 @@ function chapterUI(){
   if(festival())text='내 편 · 민준';
   if(mapId==='castle')text='방패  우리 '+homeSnowman.shield+'  /  상대 '+enemySnowman.shield;
  }
+ if(state==='play'||state==='countdown'){if(activity)text=activityStatus();if(C.powder>0&&!flagMode())text='상대 느려짐 · '+C.powder.toFixed(1)+'초'}
  const el=$('stageNotice');el.hidden=!text;if(el.textContent!==text)el.textContent=text;
 }
 function chapterSave(){
  return {slide:[P.slide.x,P.slide.z,C.slide.x,C.slide.z],shields:[homeSnowman.shield,enemySnowman.shield],
- team:festival()?runners.map(c=>[c.pos.x,c.pos.z,c.yaw,c.pitch,c.ammo,c.stun,c.invuln,c.delay,+c.refill||0,c.windup,+c.winding]):[]}
+ team:festival()?activeTeam().map(c=>[c.pos.x,c.pos.z,c.yaw,c.pitch,c.ammo,c.stun,c.invuln,c.delay,+c.refill||0,c.windup,+c.winding]):[]}
 }
 function restoreChapter(data){
  if(!data)return;
  const ok=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
  if(ok(data.slide,4)){P.slide.set(data.slide[0],0,data.slide[1]);C.slide.set(data.slide[2],0,data.slide[3])}
  if(mapId==='castle'&&ok(data.shields,2)){[homeSnowman.shield,enemySnowman.shield]=data.shields;refreshShields()}
- if(festival())runners.forEach((c,i)=>{
+ if(festival())activeTeam().forEach((c,i)=>{
   const row=data.team?.[i];if(!ok(row,11))return;
   const [x,z,yaw,pitch,ammo,stun,invuln,delay,refill,windup,winding]=row;
   c.pos.set(x,0,z);c.prev.copy(c.pos);Object.assign(c,{yaw,pitch,ammo,stun,invuln,delay,refill:!!refill,windup,winding:!!winding});animateFighter(c,.02);
@@ -4518,6 +4693,364 @@ function victoryPhoto(){
 }
 $('photoBtn').onclick=victoryPhoto;
 $('closePhoto').onclick=()=>$('postcard').close();
+
+// 성장 기록과 눈덩이 주머니
+const profileKey='snowball-firstsnow2.journey.v1';
+let xp=cleared.size*35,playerStyle=0,weather=0,activity='',kind=0,holding='',holdTime=0,pendingBall=null,drift=0;
+const types=[{name:'첫눈',cost:1,speed:15,color:0xffffff,tip:'기본 눈덩이'},{name:'함박눈',cost:2,speed:13.8,color:0x8af5de,tip:'맞은 친구가 2.5초간 느려져요'},{name:'단단눈',cost:2,speed:18,color:0xffcf57,tip:'멀리 날아가고 눈벽을 한 번에 허물어요'}];
+const ballMats=types.map(t=>new THREE.MeshStandardMaterial({color:t.color,roughness:.67}));
+const levels=[0,35,90,165,265];
+const styles=[['다온','던지는 힘 +10%','#ffb035'],['보미','뭉치는 속도 +25%','#f66b88'],['하루','이동 속도 +13%','#47c4b0']];
+const skies=['자동 변화','함박눈','눈보라','노을','밤하늘'];
+const clamp01=n=>Math.min(1,Math.max(0,n));
+const rank=()=>levels.filter(n=>n<=xp).length;
+const capacity=()=>Math.min(8,4+rank());
+const limit=c=>c===P?maxAmmo:mapCfg.ammo.max;
+try{
+ const data=JSON.parse(localStorage.getItem(profileKey)||'{}');
+ if(Number.isSafeInteger(data.xp)&&data.xp>=0)xp=data.xp;
+ if(Number.isInteger(data.hero)&&styles[data.hero])playerStyle=data.hero;
+ if(Number.isInteger(data.weather)&&skies[data.weather])weather=data.weather;
+}catch{}
+function persist(){try{localStorage.setItem(profileKey,JSON.stringify({xp,hero:playerStyle,weather}))}catch{}}
+function showProfile(){
+ $('profile').textContent='❄  '+styles[playerStyle][0]+'  ·  성장 '+rank()+'단계　눈덩이 '+capacity()+'개  ›';
+}
+function drawProfile(){
+ const n=rank(),next=levels[n];
+ $('rank').innerHTML='<b>성장 '+n+'단계　·　주머니 '+capacity()+'개</b><progress max="1" value="'+(next?(xp-levels[n-1])/(next-levels[n-1]):1)+'"></progress>'+xp+' 경험치　'+(next?'다음까지 '+(next-xp)+' · '+(n<4?'주머니 +1':'뭉치기 속도 +10%'):'최고 단계 · 뭉치기 속도 +10%');
+ $('styles').replaceChildren(...styles.map(([name,desc,col],i)=>{
+  const b=document.createElement('button');b.setAttribute('aria-pressed',String(i===playerStyle));
+  b.innerHTML='<i style="background:'+col+'"></i>'+name+'<small>'+desc+'</small>';
+  b.onclick=()=>{playerStyle=i;persist();showProfile();drawProfile();accessorize()};return b
+ }));
+}
+const pin=orb(P.m.root,luminous(0xffcc77),.171,1.05,.245,.063,.064,.04);
+function accessorize(){pin.material.color.setHex(parseInt(styles[playerStyle][2].slice(1),16))}
+function gain(n){
+ const old=rank(),before=capacity();xp+=n;persist();showProfile();
+ return '+'+n+' 경험치 · '+(rank()===old?(levels[old]?'다음 성장까지 '+(levels[old]-xp):'최고 단계'):capacity()>before?'주머니가 '+capacity()+'개로 늘었어요!':'최고 단계! 눈 뭉치기 속도 +10%')
+}
+const typeKey=()=>['x','b','n','m','j','h','k','i','u','y','t','o','l','z','1','2','3','4','5','6','7','8','9'].find(k=>!Object.values(activeBindings).includes(k)&&k!==viewKey());
+const ballSize=(k,q)=>([1,1.46,1.09][k])*(1+q*.95);
+function ballSpec(charge=0){
+ const k=practiceStep===null&&P.ammo>=types[kind].cost?kind:0;
+ const t=types[k];
+ const q=practiceStep===null&&P.ammo>t.cost?clamp01(charge):0;
+ return {kind:k,charge:q,cost:t.cost+(q>0?1:0),size:ballSize(k,q),speed:t.speed*(1-.19*q)*(playerStyle===0&&practiceStep===null?1.1:1)}
+}
+const power=()=>clamp01((holdTime-.48)/.9);
+const currentBall=()=>pendingBall||ballSpec(power());
+function cancelCharge(){holding='';holdTime=0}
+function holdBall(which){
+ if(state!=='play'||holding||town()||P.stun>0||P.winding)return;
+ if(P.ammo<=0||pushing||practiceStep!==null){playerThrow();return}
+ if(quick)stopAutoGather();else cancelGather();
+ P.gathering=false;holding=which;holdTime=0
+}
+function toss(which){
+ if(holding!==which)return;
+ const charge=power();cancelCharge();playerThrow(charge)
+}
+function cycleKind(){
+ if(!['play','countdown'].includes(state)||P.winding||holding||practiceStep!==null||town())return;
+ kind=(kind+1)%types.length;const t=types[kind];showHint(t.name+' · '+t.cost+'개 · '+t.tip);hintT=2.4;syncBag()
+}
+const ballHelp=()=> (isTouch?'눈 종류 버튼':'['+keyName(typeKey())+']')+'으로 교체해요. 첫눈 1개 · 함박눈 2개(느려짐) · 단단눈 2개(눈벽 파괴). 부족하면 첫눈으로 던져요. 던지기를 길게 누르면 1개 더 써서 크고 무거워져요.';
+$('typePick').onclick=()=>{cycleKind();$('typePick').blur()};
+$('snowGuide').textContent=ballHelp()+' 큰 눈덩이는 가까이 떨어지고 더 멀리 밀어내요. 완전히 키우면 눈더미와 나무 위 눈도 무너뜨려요.';
+function syncBag(){
+ const live=state==='play'||state==='countdown';
+ const b=$('typePick');b.hidden=!live||town()||practiceStep!==null;
+ $('visit').hidden=!live||!town();
+ if(b.hidden)return;
+ const spec=currentBall(),t=types[kind];
+ const label=(isTouch?'':keyName(typeKey())+' · ')+t.name+' ↻';
+ const detail=kind&&!spec.kind?'첫눈 대체':spec.cost+'개 사용';
+ if(b.dataset.k!==label+detail){
+  b.dataset.k=label+detail;b.innerHTML='<i></i>'+label+'<small>'+detail+'</small>';
+  b.style.setProperty('--tone','#'+t.color.toString(16));b.setAttribute('aria-label','눈 종류 바꾸기 · '+t.name+' · '+detail)
+ }
+}
+accessorize();persist();
+// 가방의 두 줄은 실제 남은 눈덩이를 표시한다.
+const bag=new THREE.Group(),slots=[],pocket=new THREE.MeshStandardMaterial({color:0x183d64});
+P.m.upper.add(bag);bag.position.set(0,.86,.292);
+orb(bag,pocket,0,0,0,.275,.268,.159);
+cube(bag,pocket,0,-.022,.082,.441,.33,.128);
+orb(bag,pin.material,0,.153,.082,.244,.088,.108);
+cube(bag,woodMat,0,.144,.191,.082,.086,.02);
+orb(bag,snowMat,0,.143,.204,.019,.019,.01);
+for(let i=0;i<8;i++)slots.push(orb(bag,ballMat,((i%4)-1.5)*.106,.015-Math.floor(i/4)*.11,.155,.041,.041,.032));
+function displayBag(){
+ bag.visible=practiceStep===null&&state!=='menu';
+ P.m.tail.position.x=bag.visible?.248:.135;
+ for(let i=0;i<8;i++){
+  slots[i].visible=i<maxAmmo;slots[i].material=i<P.ammo?ballMats[0]:coal
+ }
+}
+// 특별 경기는 정규 경기의 자동 저장을 덮어쓰지 않는다.
+const activities={
+ trio:{title:'3 대 3 · 눈꽃 축제장',map:'fair',hint:'민준, 수아와 한 팀이에요. 빨강팀을 합쳐서 세 번 맞혀요.'},
+ flag:{title:'깃발 뺏기',map:'playground',hint:'빨간 깃발을 가져와 파란 원에 돌아오세요. 맞으면 깃발을 놓쳐요.'},
+ walk:{title:'우리 동네 산책',map:'town',hint:'번호가 있는 곳에서 경기를 열거나 눈사람을 만들어요.'},
+ build:{title:'눈사람 만들기',map:'town',hint:'세 곳에서 눈을 모아 눈사람을 세워요. 한 단에 눈덩이 두 개예요.'}
+};
+const town=()=>activity==='walk'||activity==='build',flagMode=()=>activity==='flag';
+let flags=[],weatherIndex=0,firstClear=false,roundClock=0;
+function setSky(i){
+ const look=MAP_LOOKS[mapId];weatherIndex=i;
+ drift=i===2?5.4:i===1?.54:0;
+ snow.material.size=i===1?.163:i===2?.14:.087;
+ snowGeo.setDrawRange(0,i===4?Math.floor(SN*.42):SN);
+ const bg=[look?.sky??SKY,0xa2d6f4,0xbacde3,0xffb082,0x364782][i];
+ scene.background.setHex(bg);scene.fog.color.copy(scene.background);
+ [scene.fog.near,scene.fog.far]=i===2?[5,27]:look?.fog??[22,62];
+ sun.color.setHex([look?.sun??0xfff1dc,0xfff7ea,0xebffff,0xff9359,0x95acff][i]);
+ sun.intensity=[mapId==='lamps'?.53:1.5,1.35,.68,1.65,.55][i];
+ ambient.intensity=[1.72,1.81,1.68,1.43,1.05][i];
+ ambient.color.setHex(i===4?0x97acff:i===3?0xffdcc6:0xe1edff);
+ tintSky(i===4?'lamps':i===3?'market':mapId);
+}
+function beginActivity(){
+ firstClear=trialStage!==null&&!cleared.has(trialStage);roundClock=0;
+ P.powder=C.powder=0;
+ if(practiceStep===null)setSky(mapId==='lamps'?4:weather||0);
+ document.documentElement.classList.toggle('roam',town());
+ if(town())prepareWalk();
+ document.documentElement.classList.toggle('flagRun',flagMode());
+ if(flagMode()){
+  const blue=makeFlag(true),red=makeFlag(false);flags=[blue,red];
+  C.pos.set(-2,0,-9);C.prev.copy(C.pos);C.yaw=Math.PI;ai.timer=1;ai.pace=2;
+  $('myLabel').textContent='파랑';$('pipsCpu').nextElementSibling.textContent='빨강'
+ }
+ if(activity==='trio')dress(C,rivals[8]);
+}
+function endActivity(){
+ cancelCharge();pendingBall=null;kind=0;
+ if(mapCfg)setSky(0);
+ for(const f of flags)f.group.visible=false;
+ flags=[];
+ if(town())endWalk();
+ document.documentElement.classList.remove('roam','flagRun');
+ for(const o of obstacles)if(o.cap){o.cap.visible=true;o.cool=0}
+}
+function finishActivity(won,practiced){
+ $('reward').hidden=practiced;
+ if(!practiced)$('reward').textContent=gain(won?(firstClear?35:25):10);
+ if(!activity)return;
+ $('resTitle').textContent=town()?'눈사람 마을 완성!':won?'우리 팀 승리!':'다시 도전해 봐요';
+ if(town())$('resScore').textContent='눈사람 3 / 3';
+ if(flagMode())$('resScore').textContent=won?'빨간 깃발을 가져왔어요':'친구가 파란 깃발을 가져갔어요';
+ $('resSub').textContent=town()?'다음에는 다른 장소에도 만들어 보세요.':activities[activity].hint;
+ $('menuBtn').textContent='처음 화면으로';$('stats').hidden=town();
+}
+function activityStatus(){
+ if(town())return walkStatus();
+ if(flagMode()){
+   const i=flags[1]?.taken?0:1;
+   const goal=flags[i]?.base;
+   if(!goal)return '';
+   const dir=Math.round(angDiff(skyView?0:P.yaw,yawTo(P.pos,goal))/(Math.PI/4));
+   return (i?'빨간 깃발 ':'우리 진영 ')+['↓','↙','←','↖','↑','↗','→','↘','↓'][4-dir]+' '+Math.ceil(dist2(P.pos,goal))+'m'
+ }
+ return '내 편 · 민준, 수아'
+}
+function activityTick(dt){
+ roundClock+=dt;
+ if(!weather&&mapId!=='lamps'){
+   const next=Math.floor(roundClock/24)%5;
+   if(next!==weatherIndex){setSky(next);showHint(next?skies[next]:'눈이 잦아들어요');hintT=1.6}
+ }
+ for(const o of obstacles)if(o.cool>0&&(o.cool-=dt)<=0)o.cap.visible=true;
+ if(town())walkTick(dt);
+ if(flagMode())flagTick();
+}
+function makeFlag(blue){
+ const group=builtMaps.playground.group,z=blue?11:-11;
+ const key=blue?'blueFlag':'redFlag';let node=group.userData[key];
+ if(!node){
+  node=new THREE.Group();group.add(node);group.userData[key]=node;
+  const mat=luminous(blue?0x1266ed:0xff4033);
+  const post=new THREE.Group();node.add(post);
+  cube(post,woodMat,0,1.35,0,.088,2.7,.088);cube(post,mat,.59,2.28,0,1.17,.76,.07);
+  orb(post,carrot,0,2.78,0,.103,.103,.103);
+  ringAt(node,0,z,1.65,.18,mat);groundDisc(node,0,z,1.45,1.45,new THREE.MeshBasicMaterial({color:mat.color,transparent:true,opacity:.24}),.025)
+ }
+ node.visible=true;node.children[0].visible=true;node.children[0].scale.setScalar(1);node.children[0].position.set(0,0,z);
+ return {group:node,post:node.children[0],base:new V3(0,0,z),taken:false}
+}
+function flagHit(c,b){
+ const f=flags[c===P?1:0],lost=f.taken;f.taken=false;
+ c.invuln=1.65;c.stun=1.05;c.winding=false;c.gatherT=0;c.kb.set(0,0,c===P?8:-8);
+ if(b.kind===1)c.powder=2.5;
+ showMsg(c===P?(lost?'깃발을 놓쳤어요!':'잠깐 멈춰요'):(lost?'우리 깃발을 되찾았어요!':'친구를 멈췄어요!'),'#ffefac',1);sfx.hit()
+}
+function flagTick(){
+ for(const [i,c] of [P,C].entries()){
+  const f=flags[1-i];
+  if(!f.taken&&c.stun<=0&&dist2(c.pos,f.base)<1.65){
+   f.taken=true;ai.path=[];sfx.pop();showMsg(i?'파란 깃발을 빼앗겼어요!':'우리 파란 원으로 돌아가요!','#fff6ae',1.1)
+  }
+  f.post.position.copy(f.taken?c.pos:f.base);f.post.position.y=f.taken?.54:0;
+  f.post.scale.setScalar(f.taken?.68:1);
+  if(f.taken)f.post.position.x-=.64;
+  f.post.visible=skyView||dist2(f.post.position,camPos)>3.4;
+  if(f.taken&&dist2(c.pos,flags[i].base)<1.65){
+   c.score=WIN;finishScoring(c);return
+  }
+ }
+}
+function flagAI(dt){
+ if(C.stun>0||state!=='play')return;
+ ai.pace-=dt;
+ const dest=flags[flags[0].taken?1:0].base;
+ ai.timer-=dt;
+ if(!ai.path.length||ai.timer<0){ai.path=astar(C.pos.x,C.pos.z,dest.x,dest.z)||[];ai.timer=.85}
+ C.gathering=!C.ammo&&!flags[0].taken&&ai.pace<0&&flags[1].taken;
+ if(C.gathering||C.winding)return;
+ const shot=partnerShot(C);
+ if(shot&&ai.pace<0&&C.ammo&&C.throwCd<=0&&dist2(P.pos,C.pos)<14){
+  ai.pace=3.7;
+  Object.assign(C,shot,{winding:true,windup:.62,throwCd:1});return
+ }
+ if(dist2(P.pos,C.pos)<1.65&&Math.abs(P.pos.x-C.pos.x)<.9)
+  moveChar(C,(C.pos.x>P.pos.x?1:-1)*3.7*dt,0);
+ else aiFollowPath(dt,3.65)
+}
+function makeTrees(id,group,add){
+ const coords=id==='town'?townTrees:['junction','plaza','fair','rink','market','castle'].includes(id)?[[9.5,8.9],[-9.5,-8.9],[-8.6,5.8],[8.6,-5.8]]:[];
+ for(const [x,z] of coords){
+  const o=add(x-.46,x+.46,z-.46,z+.46,3.4,'fir');
+  cube(group,woodMat,x,.94,z,.76,1.88,.76);
+  o.cap=new THREE.Group();group.add(o.cap);
+  for(let i=0;i<3;i++)for(const k of [0,1]){
+   const rad=(1.22-i*.21)*(k?.91:1);
+   const m=new THREE.Mesh(new THREE.CylinderGeometry(0,rad,1.7,8),k?snowMat:pine);
+   m.position.set(x,1.74+i*.7+k*.19,z);m.castShadow=true;(k?o.cap:group).add(m)
+  }
+ }
+}
+function collapse(o,b){
+ if(b.kind!==2&&!b.big&&!(b.charge>=.95))return;
+ if(o.cap&&o.cap.visible){
+  o.cap.visible=false;o.cool=12;
+  const center=new V3((o.minX+o.maxX)/2,2.35,(o.minZ+o.maxZ)/2);burst(center,52,3.1);
+  for(const c of [...fighters,...(festival()?activeTeam():[])])if(dist2(c.pos,center)<2.6)c.powder=2.5
+ }else if(o.mound){
+  const p=piles.find(a=>a.o===o);
+  if(p){p.depth=.37;o.h=.28;o.mound.scale.y=.37;burst(b.pos,32,2.6)}
+ }
+}
+// 지도와 산책로가 같은 위치 정보를 사용한다.
+const stops=[[-21,19],[-6,19],[10,19],[22,10],[4,4],[-13,5],[-22,-9],[-7,-12],[10,-10],[21,-21]];
+const townTrees=[[-18,12],[-17,14],[-22,1],[-12,-5],[16,12],[23,17],[16,-17],[4,-17],[8,9],[-4,-4],[-20,-17],[1,12],[20,0],[-2,-22],[26,-6]];
+MAPS.town={title:'우리 동네',ground:[78,78,18,18],sx:1,sz:1,spawn:{player:[-21,21,0],bot:[80,80,0]},ammo:{start:5,max:5},
+ buildings:[[-27,-15,11,13,3.6],[-11,-4,12,14,3.2],[-9,-4,23,26,3.6],[6,13,23,26,4],[12,20,-6,-3,3.3],[-12,-2,-19,-16,3.7],[6,13,-25,-22,3.4],[-29,-24,-21,-16,3.3]],
+ lows:[[16.7,25.7,-24.9,-23.1,3.5],[-23,-19,-14.3,-11.6,1.6]],walls:[hw(-10,-6,16),hw(-4,-1,22),hw(1,6,-1),hw(-21,-15,-14)],
+ fences:[[-30,30,-29,-28,1.4],[-30,30,28,29,1.4],[-30,-29,-28,28,1.4],[29,30,-28,28,1.4]],
+ stalls:[[25,27,5,13],[16,18,6,10],[6,9,-16,-14],[12,15,-16,-14]],
+ piles:[[-18,21],[18,15],[1,6],[-9,7],[12,-8],[-18,-9],[-3,-14],[22,-17]]};
+let markerLabels=[],walkMen=[],nearest=-1,completed=0,progress=[],walkWait=0;
+function buildTown(g){
+ const snowPath=luminous(0xc8e3f3),ice=luminous(0x78c7ea),glow=luminous(0xffcf6b);
+ for(const [i,[x,z]] of stops.entries()){
+  if(i){
+   const [a,b]=stops[i-1],dx=x-a,dz=z-b;
+   cube(g,snowPath,(x+a)/2,.006,(z+b)/2,3.4,.01,Math.hypot(dx,dz)).rotation.y=Math.atan2(dx,dz)
+  }
+  const mat=luminous(i<5?0x197c99:0xdf5845);
+  ringAt(g,x,z,2.5,.18,mat,.075);
+  const t=canvasTex(384,96,(ctx,w,h)=>{
+   ctx.fillStyle=i<5?'#10617a':'#b74739';ctx.beginPath();ctx.roundRect(0,0,w,h,24);ctx.fill();
+   ctx.font='42px Jua,sans-serif';ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((i+1)+'  '+MAPS[TRIAL_MAPS[i]].title,w/2,50,356)
+  });
+  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));m.scale.set(5.7,1.42,1);m.position.set(x,3.2,z);g.add(m);markerLabels.push(m);
+  const man=makeSnowman('동네 눈사람',i%2?0xd74343:0x2889ca);g.add(man.model);man.model.position.set(x,0,z);walkMen.push(man.model)
+ }
+ sign(g,'우리 학교',-21,2.26,13.04,6,1.4,0,'#216284');
+ groundDisc(g,-16,2,3.4,3.25,ice,.021);ringAt(g,-16,2,2.8,.06,snowMat,.032);
+ for(const [x,z] of [[-9,-10],[-3,-12],[7,-12],[15,-12],[21,13],[1,3]]){
+  cube(g,woodMat,x,1.55,z,.12,3.1,.12);orb(g,glow,x,3.16,z,.35,.49,.35)
+ }
+ for(let i=0;i<8;i++)cube(g,i%2?ice:snowMat,17.5+i,1.75,-24,1,3.5,.98);
+ for(const x of [17,25]){cube(g,ice,x,2,-24,1.85,4,1.85);cube(g,snowMat,x,4.2,-24,2.2,.45,2.2)}
+ for(let i=0;i<4;i++)cube(g,ice,-21,1+i*.35,-12-i*.6,4,.45,.62);
+ for(const [x,z] of [[10,16],[6,17],[12,16]])cube(g,berry,x,1.32,z,.14,2.64,.14);
+ cube(g,carrot,10,2.73,16,4.3,.15,.2);
+ for(let i=0;i<12;i++)orb(g,[glow,berry,pine][i%3],5+i,3.8-.9*Math.sin(i*.28),-12,.15,.17,.15);
+}
+function prepareWalk(){
+ completed=0;nearest=-1;progress=stops.map(()=>0);walkWait=0;
+ C.m.root.visible=false;setFollowingOpponent(false);
+ for(const m of walkMen)m.visible=false;
+}
+function endWalk(){for(const m of walkMen)m.visible=false}
+function walkStatus(){return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
+function walkTick(dt){
+ walkWait-=dt;
+ nearest=stops.findIndex(([x,z])=>Math.hypot(P.pos.x-x,P.pos.z-z)<3.15);
+ const mini=$('miniWalk'),ctx=mini.getContext('2d');
+ ctx.clearRect(0,0,180,180);ctx.lineWidth=5;ctx.strokeStyle='#6687aa';ctx.beginPath();
+ for(const [x,z] of stops)ctx.lineTo(90+x*2.8,90+z*2.8);ctx.stroke();
+ for(const [i,[x,z]] of stops.entries()){
+   ctx.fillStyle=progress[i]===3?'#ffce58':unlocked(i)||activity==='build'?'#bcf9ff':'#8bacc3';
+   ctx.beginPath();ctx.arc(90+x*2.8,90+z*2.8,8,0,7);ctx.fill()
+ }
+ ctx.save();ctx.translate(90+P.pos.x*2.8,90+P.pos.z*2.8);ctx.rotate(-P.yaw);
+ ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(11,10);ctx.lineTo(0,6);ctx.lineTo(-11,10);ctx.closePath();
+ ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='#ff6137';ctx.fill();ctx.restore();
+ markerLabels.forEach((m,i)=>{m.visible=dist2(P.pos,m.position)<(skyView?19:24)&&(skyView||dist2(camPos,m.position)>4.7);m.position.z=stops[i][1]-(skyView?1.5:0);m.position.y=skyView?1.1:2.95+.13*Math.sin(roundClock*2+i)});
+ const b=$('visit'),n=nearest;
+ let label=n===-1?'번호로 이동':activity==='walk'?(unlocked(n)?(n+1)+'단계 시작':n+'단계 먼저'):(progress[n]===3?'완성!':P.ammo<2?'눈을 모아요':['아래','몸통','머리'][progress[n]]+' 쌓기');
+ if(n>=0&&activity==='build'&&progress[n]<3&&P.ammo>=2)label+=' · 2개';
+ if(!isTouch)label=keyName(typeKey())+' · '+label;
+ if(b.textContent!==label)b.textContent=label;
+ b.disabled=n<0||activity==='build'&&(progress[n]===3||P.ammo<2)
+}
+function visit(){
+ if(!town()||state!=='play'||nearest<0||walkWait>0)return;
+ const n=nearest;
+ if(activity==='walk'){
+  if(!unlocked(n)){showHint(n+'단계부터 이겨야 열려요.');return}
+  startGame('trial',n);return
+ }
+ if(P.ammo<2||progress[n]===3)return;
+ walkWait=.35;P.ammo-=2;updateHUD();P.gatherT=0;
+ const m=walkMen[n];m.visible=true;progress[n]++;
+ m.children.forEach((node,i)=>node.visible=progress[n]===3||i<progress[n]);sfx.pop();burst(m.position.clone().setY(1),16,1.5);
+ if(progress[n]===3){
+  completed++;showMsg('눈사람 완성! '+completed+'/3','#fff6c6');
+  if(completed===3){P.score=WIN;finishScoring(P)}
+ }
+}
+$('visit').onclick=()=>{visit();$('visit').blur()};
+function atlasPoint([x,z]){return [200+x*6.84,155+z*5.8]}
+const road='M'+stops.map(p=>atlasPoint(p).join(' ')).join(' L');
+$('trailRoad').setAttribute('d',road);$('routeDashes').setAttribute('d',road);
+$('places').innerHTML=[...townTrees.map(([x,z])=>[x,z,'spruce']),...[[0,-10],[20,1],[-19,23],[5,23],[-12,-19],[-25,9],[25,-7],[-4,13]].map(p=>[...p,'cabin'])].map(([x,z,id])=>'<use href="#'+id+'" transform="translate('+atlasPoint([x,z]).join(' ')+')"/>').join('');
+let chosenMap=0;
+function selectPin(i){
+ chosenMap=i;
+ const name=MAPS[TRIAL_MAPS[i]].title;
+ $('mapText').textContent=(i+1)+'단계 · '+name+ (cleared.has(i)?' ✓':'');
+ $('mapGo').textContent=unlocked(i)?'여기서 눈싸움 시작':i+'단계 승리 후 열려요';
+ $('mapGo').disabled=!unlocked(i);
+ [...$('pins').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+}
+function drawAtlas(){
+ $('pins').replaceChildren(...stops.map((p,i)=>{
+   const b=document.createElement('button'),[x,y]=atlasPoint(p);
+   b.style.left=x/4+'%';b.style.top=y/3.05+'%';b.textContent=i+1;
+   b.className=cleared.has(i)?'won':unlocked(i)?'open':'closed';
+   b.setAttribute('aria-label',(i+1)+'단계 '+MAPS[TRIAL_MAPS[i]].title+(unlocked(i)?'':' 잠김'));
+   b.onclick=()=>selectPin(i);return b
+ }));selectPin(homeLevel);
+}
+$('mapGo').onclick=()=>startGame('trial',chosenMap);
+for(const b of document.querySelectorAll('[data-activity]'))b.onclick=()=>startGame(b.dataset.activity);
+skies.forEach((str,i)=>$('weather').add(new Option(str,String(i))));
+$('weather').value=String(weather);$('weather').onchange=()=>{weather=Number($('weather').value);persist()};
 
 applyMap('alley'); resetRound(); lobby();
 requestAnimationFrame(frame);
