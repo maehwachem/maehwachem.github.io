@@ -971,6 +971,52 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
  html.sky #partyHud #partyToast{top:70px}
 }
 </style>
+<style>
+#snackShop{background:#fff7e4;box-shadow:0 6px #ca8757,0 16px 40px #2b1a3540;color:#483031;padding:16px;width:min(392px,94vw);text-align:center;word-break:keep-all}
+#snackShop::backdrop{background:#1023375c}
+#snackShop h2{font-size:24px}
+#snackShop header button{background:#ffe8c0;box-shadow:none}
+#snackShop button:not(.hot){border-color:#efd2ab;box-shadow:0 3px #dfba91}
+#snackShop button[aria-pressed=true]{background:#ffde86;box-shadow:0 3px #bf713a;border-color:#d87b3c}
+#snackShop small{font-size:13px;color:#715349;margin-top:13px}
+#shops,#sips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#shops button{border-top:6px solid var(--shop)!important;font-size:17px}
+#shops span{display:block;color:#856251;font-size:13px}
+#sips button{font-size:15px}
+#mainSnack{margin-bottom:9px;width:100%}
+#snackShop #priceTag{margin:13px 0 7px;font-size:15px}
+#snackShop #paySnack{margin-bottom:11px;background:var(--shop);box-shadow:0 3px #743a34}
+#paySnack:disabled{opacity:.55}
+#restOnly{width:57%}#otherShop{width:40%}
+#meal{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:18;white-space:nowrap;text-align:center;color:#fff;font:16px Jua,sans-serif}
+#meal button,#trip #marketRoute,#partyPanel #meetUp,#partyPanel #townAgain{font:16px Jua,sans-serif;color:white;cursor:pointer;border:2px solid ivory;border-radius:16px;background:#13796d;padding:9px 13px;min-height:46px;box-shadow:0 4px #144366;touch-action:manipulation}
+#meal button+button{margin-left:5px}#meal #standUp{background:#204365}#meal #bite{background:#c3492c}
+#yummy{background:#143656ed;border-radius:15px;margin:0 auto 10px;padding:6px 12px;width:fit-content;max-width:89vw;white-space:normal;word-break:keep-all}
+#meal button:disabled{filter:saturate(.45)}
+#trip #marketRoute,#partyPanel #meetUp,#partyPanel #townAgain{width:100%;font-size:17px;margin-top:12px}
+#trip #marketRoute{background:#a03f37}
+#partyPanel #meetUp{margin:0 0 8px}
+#miniGames{margin:11px 0;padding:10px 12px;border-radius:15px;background:#fff9eb;border:1px solid #eac68f}
+#miniGames summary{color:#913b21;cursor:pointer;font-size:18px;min-height:29px;padding:4px 0}
+#miniGames label{font-size:15px}
+html.resting.freePlay.roam #bThrow:not(.hidden),html.resting #meal[hidden],html.resting:has(#pause:not(.hidden)) #meal{display:none!important}
+html.resting :is(#touch,#joyBase,#bThrow,#bRun,#bGather,#lookLock,#tripTools,#visit,#viewBtn,#layWall,#hint,#prompt,#skyPointer,#hud,#stageNotice){display:none!important}
+html.resting #feelMenu{top:8px;right:10px}
+html.resting #partyHud #openRoom{top:8px;right:78px}
+html.resting #feelPad{top:62px;right:10px}
+html.resting #partyHud #partyToast{top:20%;font-size:14px}
+html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;color:#fff7dc}
+@media(max-height:500px){
+ #meal{bottom:9px}#meal button{padding:5px 13px;min-height:39px}
+ #yummy{font-size:14px;padding:3px 9px;margin-bottom:5px}
+ #snackShop{width:min(580px,95vw);padding:10px 14px}
+ #snackShop p{margin:5px 0}#shops,#sips{grid-template-columns:repeat(4,1fr)}
+ #snackShop #paySnack{width:43%}#restOnly{width:31%}#otherShop{width:22%}
+ #snackShop small{margin-top:3px}
+ #trip #marketRoute{min-height:38px;margin-top:6px;padding:5px}
+}
+@media(max-width:365px){#meal button{font-size:14px;padding:7px 10px}#snackShop{padding:11px}#snackShop h2{font-size:21px}}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -992,9 +1038,31 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
   <div class="ammorow"><span>내 눈덩이</span><span id="ammoMe"></span><span class="vs" id="ammoRivalLabel">상대</span><span id="ammoCpu"></span></div>
 </div>
 <button id="typePick" hidden></button><canvas width="180" height="180" id="miniWalk" aria-label="동네에서 내 위치"></canvas><button id="visit" hidden></button>
+<dialog id="snackShop" class="onlineBox" aria-labelledby="shopTitle">
+ <header><h2 id="shopTitle">눈꽃 장터</h2><button id="shopExit" aria-label="가게 닫기">×</button></header>
+ <section id="directory">
+  <p>가게를 고르면 주인에게 바로 찾아가요.</p>
+  <div id="shops"></div>
+  <small>모든 가게에 음료와 2인용 식탁이 있어요. 쉬기만 해도 좋아요.</small>
+ </section>
+ <section id="counter" hidden>
+  <p id="greet"></p>
+  <button id="mainSnack" aria-pressed="true"></button>
+  <div id="sips"></div>
+  <p id="priceTag" role="status"></p>
+  <button id="paySnack" class="hot">사서 앉기</button>
+  <button id="restOnly">그냥 쉬기 · 무료</button>
+  <button id="otherShop">다른 가게</button>
+  <small>간식을 한 번 더 누르면 음료만 살 수 있어요. 처음 받는 동전은 8개예요. 8초 쉬면 1개씩 최대 8개까지 채워져요.</small>
+ </section>
+</dialog>
+<div id="meal" hidden>
+ <div id="yummy" role="status"></div>
+ <div><button id="bite">한입 먹기</button><button id="sip">마시기</button><button id="standUp">일어나기</button></div>
+</div>
 <dialog id="winterDoor" class="onlineBox" aria-labelledby="winterTitle">
  <header><h2 id="winterTitle">함께 놀기</h2><button id="doorClose" aria-label="닫기">×</button></header>
- <p class="noAccount">가입·로그인 없이 최대 10명까지!</p>
+ <p class="noAccount">가입 없이 최대 10명 · 산책부터 미니게임까지</p>
  <label>내 별명<span class="nickHelp">실명은 쓰지 마세요.</span><input id="nickname" autocomplete="off" maxlength="8" placeholder="예) 눈송이" /></label>
  <div class="entryTabs"><button id="newTab" aria-pressed="true">방 만들기</button><button id="joinTab" aria-pressed="false">초대받았어요</button></div>
  <div id="partyCreate">
@@ -1006,7 +1074,7 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
  </div>
  <div class="saveNote" id="saveNote">
   <p><strong>혼자 놀기</strong>에서 만든 눈사람은 이 브라우저에 최대 72개까지 저장돼요.</p>
-  <p><strong>함께 놀기</strong>에서는 별명과 작품이 보여요. 모두 나가거나 20분간 활동이 없으면 방이 닫히고 작품도 사라져요.</p>
+  <p><strong>함께 놀기</strong>에서는 별명과 작품, 식탁에 차린 간식이 친구에게 보여요. 모두 나가거나 20분간 활동이 없으면 방이 닫히고 작품도 사라져요.</p>
  </div>
  <button id="enterWinter" aria-describedby="saveNote" class="hot">새 방 열기</button>
  <p id="doorNote" role="status"></p>
@@ -1018,14 +1086,18 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
  <div id="lineup"></div>
  <p id="partyNote" role="status"></p>
  <div id="ballot" hidden></div>
+ <button id="meetUp" hidden>눈꽃 장터로 가기</button>
  <div id="partyHost">
-  <label for="partyKind">놀이 선택</label>
+  <button id="townAgain" hidden>다 같이 마을로 돌아가기</button>
+  <details id="miniGames"><summary>미니게임 고르기</summary>
+  <label for="partyKind">방장이 시작하면 모두 함께 이동해요.</label>
   <select id="partyKind">
-   <option value="town">함께 놀기</option><option value="battle">자유 눈싸움</option>
+   <option value="town">겨울 마을 · 자유롭게 놀기</option><option value="battle">자유 눈싸움</option>
    <option value="team2">팀 대결 · 2대2</option><option value="team3">팀 대결 · 3대3</option><option value="team5">팀 대결 · 5대5</option>
    <option value="fort">눈 요새 만들기</option><option value="sled">겨울 놀이터 · 썰매</option><option value="skate">겨울 놀이터 · 스케이트</option><option value="show">겨울 놀이터 · 눈사람 대회</option>
   </select>
   <p id="partyRules"></p><button id="partyGo" class="hot">다 같이 시작</button>
+  </details>
   <button id="earlyJudge" hidden>지금 투표 시작</button>
  </div>
  <p class="roomEnd">모두 나가거나 20분간 활동이 없으면 방이 닫히고 함께 만든 작품도 사라져요.</p>
@@ -1048,6 +1120,7 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
  <header><h2 id="tripName">겨울 지도</h2><button id="exitTrip" aria-label="지도 닫기">×</button></header>
  <p>가고 싶은 곳을 누르면 바로 이동해요.</p>
  <div id="tripGrid"></div>
+ <button id="marketRoute">눈꽃 장터 · 간식과 음료 고르기</button>
  <footer><span id="tripCount"></span><span>주황색 표시가 내 위치예요</span></footer>
 </dialog>
 <dialog id="makerDialog" aria-labelledby="makerTitle">
@@ -1092,7 +1165,7 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
       <div id="starts"><button id="go"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 24 5 20Z" fill="currentColor"/></svg><span id="goLabel">눈싸움 시작</span></button>
       <button id="freeStart"><svg viewBox="0 0 28 30" aria-hidden="true"><path d="M7 18 1 13m20 5 6-5" stroke="currentColor" stroke-width="2.6"/><circle cx="14" cy="20" r="9"/><circle cx="14" cy="8" r="7"/><path stroke="#ffbf4a" stroke-width="3.8" d="M7 13h14"/><g fill="#175574"><circle cx="11" cy="7" r="1.2"/><circle cx="17" cy="7" r="1.2"/><circle cx="14" cy="19" r="1.4"/><circle cx="14" cy="24" r="1.4"/></g></svg>혼자 놀기</button>
       <button id="winterStart" aria-describedby="playInvite"><svg viewBox="0 0 30 26" aria-hidden="true"><circle cx="10" cy="7" r="6"/><circle cx="23" cy="9" r="4"/><path d="M0 24v-3a10 7 0 0 1 20 0v3M22 24v-4q0-3-2-5 10-1 10 8v1"/></svg>함께 놀기</button></div>
-      <span id="playInvite">함께 놀기 · 가입 없이 별명으로 최대 10명까지</span>
+      <span id="playInvite">함께 놀기 · 마을 산책과 미니게임 · 최대 10명</span>
       <div id="tools">
         <button data-open="atlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>동네 지도</button>
         <button data-open="gear"><svg viewBox="0 0 24 24"><path d="M8 3L2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg>내 캐릭터</button>
@@ -1176,7 +1249,8 @@ html.sky #partyHud #partyToast{top:12%;max-width:calc(100vw - 158px);font-size:1
      <p>회원가입이나 로그인 없이 별명으로 참여해요. 실명은 쓰지 마세요.</p>
      <p><b>초대하기</b>　방 크기를 8명 또는 10명으로 고르고 ‘새 방 열기’를 눌러요. 초대 링크나 8자리 방 코드를 친구에게 보내세요.</p>
      <p><b>참여하기</b>　초대 링크를 열고 별명을 적어요. 코드만 받았다면 ‘함께 놀기 → 초대받았어요’에서 입력해요.</p>
-     <p><b>놀이 고르기</b>　오른쪽 방 버튼을 누르면 방장이 놀이를 바꿀 수 있어요. PC에서는 Tab 키로 열어요. 방 메뉴를 보는 동안에도 경기는 계속돼요.</p>
+     <p><b>눈꽃 장터</b>　혼자 또는 친구와 지도에서 간식을 골라요. 간식을 한 번 더 누르면 음료만 살 수 있어요. 식탁에 앉아 한입씩 먹거나 무료로 쉬어요. PC에서는 스페이스로 먹고 엔터로 일어나요.</p>
+     <p><b>미니게임</b>　　오른쪽 방 버튼에서 방장이 모두 함께 할 놀이를 고르거나 마을로 돌아갈 수 있어요. PC에서는 Tab 키로 열어요. 방 메뉴를 보는 동안에도 경기는 계속돼요.</p>
      <p><strong>모두 나가거나 20분간 활동이 없으면 방이 닫히고 함께 만든 작품도 사라져요.</strong> 연결이 끊기면 서버가 40초간 재접속을 기다려요.</p>
     </section>
     <details class="guideGroup" open>
@@ -1641,6 +1715,7 @@ const sceneryGeometry = {
   fir: new THREE.CylinderGeometry(0, 0.5, 1, 7),
   peak: new THREE.CylinderGeometry(0, 0.5, 1, 5),
   gable: new THREE.CylinderGeometry(1, 1, 1, 3).rotateX(-Math.PI / 2),
+  cup:new THREE.CylinderGeometry(.5,.5,1,16),handle:new THREE.TorusGeometry(.424,.079,6,16).scale(1,1,5),
   dial: new THREE.CylinderGeometry(0.5, 0.5, 1, 24).rotateX(Math.PI / 2),
   bulb: new THREE.SphereGeometry(0.5, 8, 6),
 };
@@ -2059,12 +2134,13 @@ function buildModel(col) {
   for(let i=0;i<3;i++)orb(upper,white,0,.73+i*.145,-.266,.023,.023,.012);
   const face=new THREE.Group();upper.add(face);face.position.y=1.48;
   const hair=M(0x42283a),pink=M(0xff8578),ink=M(0x24192b);
+  const eyes=[];
   orb(face,hair,0,0,.037,.326,.303,.314);
   orb(face,skin,0,-.018,-.049,.306,.263,.273);
   for(const s of [-1,1]){
     orb(face,skin,.292*s,-.036,0,.063,.079,.059);
-    orb(face,ink,.11*s,-.013,-.302,.028,.047,.021);
-    orb(face,white,.11*s-.006,.002,-.321,.008,.011,.007);
+    eyes.push(orb(face,ink,.11*s,-.013,-.302,.028,.047,.021),
+      orb(face,white,.11*s-.006,.002,-.321,.008,.011,.007));
     orb(face,pink,.179*s,-.084,-.252,.058,.03,.022).rotation.y=-s*.57;
     orb(face,hair,.262*s,.04,-.158,.052,.11,.055);
   }
@@ -2095,7 +2171,7 @@ function buildModel(col) {
   const bang = new THREE.Sprite(new THREE.SpriteMaterial({ map: bangTexture(), depthTest: false, transparent: true }));
   bang.scale.set(0.55, 0.55, 1); bang.position.y = 2.25; bang.visible = false; bang.renderOrder = 10; upper.add(bang);
   scene.add(root);
-  return { root, upper, hat, face, tail, pom, fluff, scarfMat, legs, armL: arms[0], armR: arms[1], held, jacket, bang };
+  return { root, upper, hat, face, eyes, smile, tail, pom, fluff, scarfMat, legs, armL: arms[0], armR: arms[1], held, jacket, bang };
 }
 function makeFighter(isPlayer, col) {
   return {
@@ -2601,6 +2677,15 @@ addEventListener('keydown', e => {
   if (state !== 'play' && state !== 'countdown') return;
   if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
   const k = gameKey(e);
+  if(meal&&state==='play'){
+    if(k==='tab'&&party){e.preventDefault();openRoom();return}
+    if(e.target.closest?.('button')&&['enter','space'].includes(k))return;
+    e.preventDefault();if(e.repeat)return;
+    if(k==='escape'||k===activeBindings.pause)pauseGame();
+    else if(k==='enter'||k===typeKey())stand();
+    else if(k==='space')eat(meal.bites?'bite':'sip');
+    return
+  }
   if(party&&k==='tab'){e.preventDefault();openRoom();return}
   if(k===lockKey()&&!skyView&&!racing()){
     e.preventDefault();if(!e.repeat)toggleLook();return
@@ -3325,9 +3410,10 @@ function pauseGame() {
 }
 function resumeGame() {
   if (state !== 'paused') return;
-  $('pause').classList.add('hidden'); requestLock(); state = 'play'; last = performance.now();
+  $('pause').classList.add('hidden'); if(!meal)requestLock(); state = 'play'; last = performance.now();
 }
 function toMenu() {
+  clearMeal();if(shopBox.open)shopBox.close();
   if($('postcard').open)$('postcard').close();
   leaveRoom();
   saveSoloRound();
@@ -3705,6 +3791,7 @@ function movementIntent() {
   return {mx,my,run:Boolean(actionHeld('run') || touch.run)};
 }
 function updatePlayer(dt) {
+  if(meal){P.crouch=P.gathering=false;P.kb.set(0,0,0);return}
   if(party&&(!party.live||party.wait||party.info.result||party.info.vote)){P.gathering=false;return}
   let {mx,my,run}=movementIntent();
   if(holding)holdTime=Math.min(1.45,holdTime+dt);
@@ -4187,6 +4274,7 @@ function extendCamera(current, safe, dt) {
   return current === null || safe <= current ? safe : safe + (current - safe) * Math.exp(-8 * dt);
 }
 function updateCamera(dt) {
+  if(meal){if(camera.fov!==48){camera.fov=48;camera.updateProjectionMatrix()}return lunchCamera()}
   const fov=skyView?42:65;
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   if(skyView)return skyCamera(dt);
@@ -4365,6 +4453,7 @@ function update(dt) {
     lobbyFrame();
   } else updateCamera(dt);
   updateAim(); updatePrompt(dt); updateOffscreen();chapterUI();
+  if(state==='play'&&freePlay())marketTick(dt);
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').style.opacity = 0; }
   if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').classList.add('hidden'); }
 }
@@ -4964,7 +5053,7 @@ function shotVector(yaw,pitch,speed=VTHROW){
  const v=dirVec(yaw,pitch).multiplyScalar(speed);v.y-=slope()*v.z;return v
 }
 function renderWorld(){
- const high=skyView&&state!=='menu';
+ const high=skyView&&!meal&&state!=='menu';
  const fog=scene.fog;
  const lights=builtMaps[mapId].outside.userData.lights;
  if(lights)lights.visible=!high;
@@ -5266,6 +5355,7 @@ const power=()=>clamp01((holdTime-.48)/.9);
 const currentBall=()=>pendingBall||ballSpec(power());
 function cancelCharge(){holding='';holdTime=0}
 function holdBall(which){
+ if(meal)return;
  if(party&&(!party.live||racing()||party.info.mode==='show'||party.info.result||party.wait))return;
  if(state!=='play'||holding||(town()&&!freePlay())||P.stun>0||P.winding)return;
  if(P.ammo<=0||pushing||practiceStep!==null){playerThrow();return}
@@ -5318,7 +5408,7 @@ function displayBag(){
 // 특별 경기는 정규 경기의 자동 저장을 덮어쓰지 않는다.
 const freePlay=()=>activity==='free';
 const activities={
- free:{title:'혼자 놀기',map:'winter',hint:'지도에서 아홉 곳을 여행해요. 만든 눈사람은 세 번 맞히면 무너져요.'},
+ free:{title:'혼자 놀기',map:'winter',hint:'지도에서 눈꽃 장터를 찾아 간식도 먹고 쉬어 가요.'},
  trio:{title:'3 대 3 · 눈꽃 축제장',map:'fair',hint:'민준, 수아와 한 팀이에요. 빨강팀을 합쳐서 세 번 맞혀요.'},
  flag:{title:'깃발 뺏기',map:'playground',hint:'빨간 깃발을 가져와 파란 원에 돌아오세요. 맞으면 깃발을 놓쳐요.'},
  walk:{title:'우리 동네 산책',map:'town',hint:'번호가 있는 곳에서 경기를 열거나 눈사람을 만들어요.'},
@@ -5520,12 +5610,13 @@ function prepareWalk(){
  document.documentElement.classList.toggle('freePlay',freePlay());
  for(const r of stopRings)r.visible=!freePlay();
  for(const m of markerLabels)m.visible=false;
- if(freePlay()){P.pitch=0;if(!party)loadFriends();region=-1;miniClock=0}
+ if(freePlay()){pocketCoins=8;P.pitch=0;if(!party)loadFriends();region=-1;miniClock=0}
  completed=0;nearest=-1;progress=stops.map(()=>0);walkWait=0;
  C.m.root.visible=false;setFollowingOpponent(false);
  for(const m of walkMen)m.visible=false;
 }
 function endWalk(){
+ clearMeal();if(shopBox.open)shopBox.close();orderAt=null;$('visit').removeAttribute('data-shop');
  if(freePlay()){
   $('tripTools').hidden=true;$('undoBreak').hidden=true;broken=null;
   sun.target.position.set(0,0,0);sun.position.set(-10,19,9)
@@ -5558,6 +5649,10 @@ function walkTick(dt){
  b.disabled=n<0||activity==='build'&&(progress[n]===3||P.ammo<2)
 }
 function visit(){
+ if(state==='play'&&!P.winding&&marketOpen()&&!meal){
+  const s=shoppingSpot();
+  if(s)return s==='list'?shopList():shopOrder(s)
+ }
  if(party){
   if(party.info.mode==='fort')return $('layWall').click();
   if(!openVillage()&&party.info.mode!=='show'||party.info.vote||party.info.result||party.wait)return;
@@ -5753,7 +5848,14 @@ function freeTick(dt){
  locator.visible=!nearFriend&&siteOK;
  if(nearFriend){locator.visible=true;at.copy(nearFriend.g.position);at.y=.066}
  locator.material.color.setHex(nearFriend?0xf38c15:0x008882);
- const b=$('visit'),label=nearFriend?'다시 꾸미기':siteOK?'눈사람 만들기':friends.length===friendLimit?'72개 완성':'빈 곳을 향해요';
+ const b=$('visit'),atShop=shoppingSpot();
+ if(atShop){
+  const txt=(isTouch?'':keyName(typeKey())+' · ')+(atShop==='list'?'장터 메뉴':atShop.name+' 주문');
+  if(b.textContent!==txt)b.textContent=txt;
+  b.toggleAttribute('data-shop',true);b.disabled=false;locator.visible=false;return
+ }
+ b.removeAttribute('data-shop');
+ const label=nearFriend?'다시 꾸미기':siteOK?'눈사람 만들기':friends.length===friendLimit?'72개 완성':'빈 곳을 향해요';
  const name=(isTouch?'':keyName(typeKey())+' · ')+label;
  if(b.textContent!==name)b.textContent=name;
  b.disabled=!(nearFriend||siteOK)
@@ -5872,6 +5974,73 @@ const village=MAPS.town;
 MAPS.winter={...village,title:'겨울 여행',ground:[232,226,54,52],
  fences:[[-88,88,-85,-84,1.3],[-88,88,84,85,1.3],[-88,-87,-84,84,1.3],[87,88,-84,84,1.3]],
  piles:[...village.piles,...fields.flatMap(([,x,z],i)=>i===4?[]:[[x-10,z+9],[x+17,z-14]])]};
+// 같은 모형과 단위로 진열대, 식탁, 손에 든 간식을 그린다.
+const stalls=[
+ ['붕어빵','보리',0xc94432,'방금 구웠어요. 꼬리부터 드실래요?'],
+ ['호떡','솔이',0x107d72,'달콤한 꿀이 쏙! 한 입씩 천천히 드세요.'],
+ ['군고구마','다래',0x5553a1,'노란 속살이 포슬포슬해요.'],
+ ['귤','하루',0xd66b13,'한 알 한 알 새콤달콤한 겨울 귤이에요.'],
+ ['찐빵','몽실',0xb24876,'따뜻한 팥이 가득해요.'],
+ ['딸기 케이크','봄이',0xd23757,'생크림 위에 딸기를 한 알 올렸어요.'],
+ ['삼색 경단','초록',0x358553,'쫀득한 경단을 세 가지 빛으로 빚었어요.'],
+ ['꼬치 어묵','바다',0x2367a6,'따끈한 국물 한 컵도 같이 드려요!']
+].map(([name,owner,tint,line],i)=>{
+ const side=i<4?-1:1,x=58+7*side,z=-15+i%4*7;
+ return {name,owner,tint,line,i,x,z,bx:x-side*4.04,color:'#'+tint.toString(16).padStart(6,'0')}
+});
+const drinks=['핫초코','유자차','귤주스','딸기우유','어묵 국물'];
+const dishName=n=>n<8?stalls[n].name:drinks[n-8];
+const dishHeight=[.066,.02,.053,.065,.067,.063,.125,.126,.094,.094,.107,.107,.082];
+function dish(n,emit){
+ const o=(...p)=>emit('round',...p),b=(...p)=>emit('box',...p),c=(...p)=>emit('cup',...p);
+ const cream=0xfff5db,red=0xe73136,toast=0xba6120,dark=0x552d23,stick=0xe7b471;
+ if(n===0){
+  o(0xf0a237,-.025,0,0,.209,.139,.075);
+  for(const s of [-1,1])o(0xe09026,.098,s*.021,0,.064,.098,.048,-s*.7);
+  o(toast,-.073,.014,.033,.024,.024,.014);
+  o(0xe08b26,0,.057,0,.093,.04,.049);
+  for(let j=0;j<3;j++)o(toast,j*.021-.02,0,.037-.003*j,.012,.039,.008,.45)
+ }else if(n===1){
+  c(0xec9f31,0,0,0,.212,.04,.21);c(0xb56021,0,.021,0,.173,.007,.17);
+  for(const [x,z] of [[.02,.02],[-.04,-.03],[.05,-.04]])o(0xedaa49,x,.025,z,.046,.007,.04)
+ }else if(n===2){
+  o(0x8b2846,0,0,0,.26,.115,.119,.11);
+  o(0xffb62d,-.063,.019,.032,.113,.097,.056,.19);o(0xffdf6b,-.059,.023,.058,.082,.064,.009,.25)
+ }else if(n===3){
+  o(0xff8911,0,0,0,.143,.127,.137);o(0x238145,.018,.066,0,.078,.027,.043,.44)
+ }else if(n===4){
+  o(cream,0,0,0,.18,.136,.18);
+  for(let i=0;i<5;i++)o(0xfffef2,.034*Math.cos(1.256*i),.052,.034*Math.sin(1.256*i),.056,.044,.048)
+ }else if(n===5){
+  for(let i=0;i<5;i++)b(i%2?cream:0xf3c284,0,i*.026-.05,0,.172,.026,.146);
+  b(cream,0,.068,0,.18,.022,.15);o(red,0,.108,0,.067,.081,.067);o(0x439446,0,.142,0,.059,.018,.04)
+ }else if(n===6||n===7){
+  b(stick,0,.028,0,.012,.317,.012);
+  if(n===6)for(let i=0;i<3;i++)o([0x78b958,cream,0xf28193][i],0,-.027+.081*i,0,.087,.086,.087);
+  else for(let i=0;i<6;i++){
+   const s=i%2?1:-1;
+   b(i%2?0xd78c39:0xf8c572,0,-.052+i*.04,0,.134,.028,.084,.31*s);
+   o(0xe7a34e,s*.056,-.032+i*.04,0,.038,.056,.083)
+  }
+ }else{
+  const cold=n===10||n===11,tone=[0x653019,0xffb028,0xff931e,0xff92ab,0xc67a2c][n-8],mug=n===8?0xc63638:n===9?0x1a9589:cream;
+  const h=dishHeight[n];
+  c(cold?0xe4fbff:mug,0,0,0,.151,h*2,.151);
+  c(tone,0,h,0,.135,.005,.135);
+  if(cold){
+   c(tone,0,-.004,0,.154,.174,.154);
+   b(0xe6fcff,-.037,0,.068,.013,.149,.009);
+   c(0xe8fcff,0,h,0,.165,.014,.165);
+   b(red,.021,.171,0,.014,.147,.014,-.16)
+  }else if(n!==12){
+   emit('handle',mug,.081,.009,0,.106,.108,.034);
+   o(cream,0,0,.076,.049,.049,.009);
+   if(n===8)for(let j=-1;j<=1;j++)b(cream,j*.033,h+.009,j%2*.025,.031,.026,.029);
+   else o(0xffdf4d,.026,h+.015,.008,.08,.025,.061)
+  }
+ }
+}
+
 const millBlades=new THREE.Group();
 function winterLandscape(group,add){
  const batches={},pose=new THREE.Group(),tone=new THREE.Color();
@@ -5992,79 +6161,98 @@ function winterLandscape(group,add){
  // 산장 마을
  for(const s of [-1,1])for(let j=-1;j<=1;j++)cabin(-58+s*11,j*10-6,j===0?0xc35738:0xb48151,1.08);
  cabin(-58,-9,0x9e473b,1.32);
- // 장터 좌판과 간판이 같은 메뉴를 사용한다. 장식은 주변 풍경과 함께 묶어 그린다.
- const marketMenus=['붕어빵','호떡','군고구마','귤 가게'];
- function marketGoods(x,z,menu){
-  const item=marketMenus[menu],iron=0x363746,crust=0xd7832c;
-  const oval=(color,dx,y,dz,w,h,d,roll=0)=>round(color,x+dx,y,z+dz,w,h,d,0,roll);
-  const plank=(color,dx,y,dz,w,h,d)=>box(color,x+dx,y,z+dz,w,h,d);
-  plank(0xda9457,0,1.37,0,5.1,.08,2.73);
-  plank(item==='호떡'||item==='군고구마'?iron:0x9b5230,0,1.44,.55,4.24,.10,1.46);
-  for(const side of [-1,1])plank(0xe4aa6c,side*2.12,1.51,.55,.09,.18,1.47);
-  if(item==='붕어빵'){
-   for(let i=-1;i<=1;i++){
-    const u=i*1.36;
-    // 붕어 모양 틀에서 구운 몸통, 갈라진 꼬리, 지느러미와 비늘
-    for(const side of [-1,1])oval(crust,u+.44,1.83+side*.11,.86,.25,.52,.18,-side*.72);
-    oval(crust,u-.06,2.09,.86,.42,.24,.16,.25);
-    oval(0xf1a445,u-.13,1.83,.86,.98,.68,.38);
-    oval(0x63341c,u-.36,1.91,1.022,.106,.106,.056);
-    oval(0xad511b,u-.49,1.75,.99,.15,.045,.04,.16);
-    oval(crust,u-.15,1.8,1.046,.10,.34,.036);
-    for(let b=0;b<3;b++)for(let k=0;k<2;k++)
-     oval(0xc86d25,u+.12*b,1.78+.14*k,1.037-.032*b,.058,.113,.044,.51)
+ // 눈꽃 장터. 통신에 사용하는 좌판의 기존 경계는 유지한다.
+ for(const shop of stalls){
+  const {x,z,bx,i,tint,color,name}=shop;
+  const plank=(c,a,y,b,w,h,d,r=0)=>box(c,x+a,y,z+b,w,h,d,0,r);
+  const dot=(c,a,y,b,w,h,d,r=0)=>round(c,x+a,y,z+b,w,h,d,0,r);
+  const plate=(n,a,y,b)=>dish(n,(shape,c,u,v,t,w,h,d,r=0)=>put(shape,c,x+a+u,y+v+dishHeight[n],z+b+t,w,h,d,0,r));
+  body(x,z,5,2.62,3.05);
+  plank(brown,0,.52,.79,4.95,1,1);
+  for(let k=-7;k<=7;k++)plank(k%2?0xb5693d:0xc77b48,k*.321,.52,1.297,.314,.91,.04);
+  plank(0xf2b474,0,1.04,.81,5.03,.105,1.13);
+  plank(tint,0,.84,1.329,4.91,.108,.046);
+  plank(0x925337,0,.84,-1.22,4.85,1.68,.14);
+  plank(0x643936,0,1.65,-1.12,4.76,.11,.34);
+  for(const t of [-1,1]){
+   plank(brown,t*2.28,1.59,.27,.14,3.18,.14);
+   plank(brown,t*2.28,1.59,-1.2,.14,3.18,.14);
+   dot(honey,t*2.08,2.45,1.43,.25,.39,.25);
+   plank(brown,t*2.08,2.76,1.43,.037,.32,.037);
+   plank(tint,t*2.08,2.247,1.43,.09,.083,.10)
+  }
+  for(let k=-5;k<=5;k++){
+   const a=k*.463,c=k%2?white:tint;
+   plank(c,a,3.14,0,.464,.2,3.15);plank(c,a,2.98,1.52,.464,.19,.1);
+   dot(c,a,2.9,1.52,.465,.22,.1)
+  }
+  plank(white,0,3.275,0,5.15,.117,3.21);
+  plank(brown,0,3.046,1.56,2.584,.674,.063);
+  sign(group,name,x,3.063,z+1.599,2.52,.595,0,color);
+  // 앞치마, 털모자 또는 조리모, 안경을 쓴 상인
+  const skin=[0xffcea2,0xe7ac83,0xffc499][i%3],hair=[0x593230,0x2f2436,0x603531,0x504448][i%4],ink=0x392532;
+  const cap=i===4||i===5||i===7?white:tint;
+  dot(tint,0,1.12,-.04,.86,1.15,.67);
+  plank(0xffedc5,0,1.31,.272,.53,.53,.065);
+  dot(tint,0,1.37,.308,.108,.11,.02);
+  dot(0xffbd50,0,1.59,-.009,.72,.17,.63);
+  dot(hair,0,1.96,-.106,.861,.826,.759);
+  dot(skin,0,1.91,.008,.776,.7,.72);
+  for(const s of [-1,1]){
+   dot(skin,s*.374,1.91,.015,.15,.178,.135);
+   dot(hair,s*.337,2,.145,.147,.297,.186,s*.17);
+   dot(ink,s*.139,1.92,.346,.053,.088,.039);
+   dot(white,s*.138,1.938,.366,.018,.02,.012);
+   dot(0xf17a69,s*.223,1.831,.287,.121,.05,.044);
+   dot(ink,s*.035,1.782,.346,.089,.022,.024,s*.48);
+   dot(tint,s*.455,1.339,.091,.26,.53,.318,s*.62);
+   dot(0xffe3ba,s*.549,1.184,.28,.235,.199,.213);
+   if(i===2||i===5||i===7)put('handle',ink,x+s*.146,1.916,z+.363,.265,.232,.027)
+  }
+  if(i===2||i===5||i===7)plank(ink,0,1.926,.362,.085,.02,.02);
+  for(let k=-2;k<=2;k++)dot(hair,k*.115,2.107,.283-.017*k*k,.149,.159,.122,.36);
+  dot(cap,0,2.253,-.06,.949,.453,.86);
+  dot(cap,0,2.17,.012,.961,.167,.922);
+  if(cap===white)for(let j=-1;j<=1;j++)dot(white,j*.239,2.39-.044*Math.abs(j),-.037,.45,.39,.585);
+  else dot(white,0,2.49,-.086,.169,.172,.17);
+  dot(cap===white?tint:white,0,2.194,.472,.119,.105,.035);
+  // 음식 진열대와 옆의 음료
+  for(const s of [-1,1]){
+   plank(0xdb9958,s*1.47,1.703,-1.054,1.66,.08,.392);
+   for(let k=-1;k<=1;k++)plate(9+(i+k+3)%3,s*1.47+k*.41,1.752,-.968)
+  }
+  for(let k=0;k<4;k++)plate(8+k,1.18+.279*k,1.1,1.039);
+  for(let j=0;j<2;j++){
+   const u=-1.395+j*1.625,iron=i===1||i===2||i===7;
+   plank(iron?0x42435a:0xe79e53,u,1.133,.902,1.516,.078,.757);
+   if(i===7)plank(0xc9802c,u,1.18,.902,1.427,.024,.684);
+   if(i===3||i===7||i===4)for(const s of [-1,1]){
+    plank(iron?0x63626b:0xb16932,u+.72*s,1.212,.902,.049,.155,.758);
+    plank(iron?0x63626b:0xb16932,u,1.201,.902+s*.353,1.49,.12,.046)
    }
-  }else if(item==='호떡'){
-   for(let i=-2;i<=2;i++){
-    const u=.81*i;
-    for(let j=0;j<2+(i%2===0);j++){
-     const y=1.56+.132*j;
-     oval(0xffce70,u,y,.86,.80,.195,.74);
-     oval(0xc57a27,u,y+.063,.86,.62,.087,.58)
-    }
-    if(i%2===0){
-     put('dial',0xf8ba53,x+u,1.89,z+.24,.83,.79,.15);
-     oval(0xc07221,u,1.89,.32,.64,.60,.049);
-     for(const [dx,dy] of [[-.16,.12],[.09,.18],[.16,-.02]])
-      oval(0xeaa44b,u+dx,1.89+dy,.346,.16,.14,.028)
-    }
-   }
-  }else if(item==='군고구마'){
-   for(let i=-2;i<=2;i++){
-    const u=.78*i;
-    oval(0x893146,u,1.72,.78,.90,.46,.50,i%2?.3:-.24);
-    oval(0x713141,u,1.73,.37,.43,.46,.92);
-    if(i%2===0){
-     for(const side of [-1,1]){
-      const dx=u+side*.23;
-      oval(0x9d3b53,dx,1.99,.84,.46,.65,.48,side*.47);
-      oval(0xffb72c,dx-side*.073,2.09,1.025,.39,.40,.16,side*.47);
-      oval(0xffdf76,dx-side*.077,2.13,1.086,.26,.23,.07)
-     }
-    }
-   }
-  }else{
-   for(const dx of [-1.05,1.05]){
-    plank(0xc77b39,dx,1.56,1.25,2.03,.22,.09);
-    for(const side of [-1,1])plank(0xedb46d,dx+side*.98,1.59,.6,.08,.23,1.32);
-    for(let layer=0;layer<2;layer++)for(let i=0;i<3-layer;i++){
-     const u=dx+(i-1+layer*.5)*.60,y=1.78+.43*layer;
-     oval(i===1?0xff8b0c:0xffa51f,u,y,.94-.22*layer,.62,.56,.59);
-     oval(0x39792f,u+.09,y+.27,1-.22*layer,.31,.11,.16,.48);
-     oval(0xffdf6e,u-.13,y+.13,1.16-.22*layer,.105,.065,.045,-.5)
-    }
+   for(let k=-1;k<=1;k++)for(let row=0;row<2;row++){
+    const a=u+k*.408,b=1.054-row*.292;
+    plate(i,a,1.174,b);
+    if(i===1)for(let n=1;n<=2;n++)plate(i,a,1.174+.046*n,b);
+    if(i===3){plate(i,a+.151,1.174,b);plate(i,a+.076,1.282,b)}
    }
   }
- }
-
- // 눈꽃 장터
- for(const s of [-1,1])for(let j=0;j<4;j++){
-  const x=58+s*7,z=-15+j*7,col=[red,0x107d72,0x334d9e,0xb44665][j];
-  box(brown,x,.68,z,5,1.36,2.62);body(x,z,5,2.62,3.05);
-  for(const t of [-1,1])box(brown,x+t*2.23,1.85,z,.17,3.7,.18);
-  for(let k=-5;k<=5;k++)box(k%2?white:col,x+k*.5,3.28,z,.49,.55,3.7);
-  marketGoods(x,z,j);
-  sign(group,marketMenus[j],x,2.91,z+1.91,3.25,.72,0,'#'+col.toString(16).padStart(6,'0'))
+  // 두 사람이 나란히 앉는 긴 의자와 낮은 식탁
+  body(bx,z-.06,2.6,.77,1.02);body(bx,z+1.02,2.47,.69,.72);
+  for(const s of [-1,1]){
+   box(brown,bx+s*1.06,.241,z,.137,.48,.43);
+   box(brown,bx+s*1.05,.35,z+1.02,.15,.7,.479);
+   box(brown,bx+s*1.101,.702,z-.358,.115,.792,.109);
+   box(tint,bx+s*.541,.485,z,.885,.105,.603);
+   box(0xffedcb,bx+s*.541,.748,z+1.018,.746,.024,.468)
+  }
+  box(0xba7245,bx,.392,z,2.612,.112,.711);
+  box(0xc68247,bx,.875,z-.36,2.61,.274,.102);
+  box(white,bx,1.031,z-.361,2.615,.066,.121);
+  box(0xba6d42,bx,.68,z+1.02,2.48,.105,.711);
+  box(tint,bx,.73,z+1.025,.25,.027,.73);
+  box(0xffdf90,bx,.824,z+1.06,.148,.17,.168);
+  ball(honey,bx,.98,z+1.069,.097,.155,.091)
  }
  // 풍차
  box(0xf6cf8d,-58,3.05,50,5.7,6.1,5);body(-58,50,5.7,5,8);
@@ -6150,6 +6338,7 @@ function drawTrail(){
  c.strokeStyle='#173453';c.lineWidth=4;c.stroke();c.fillStyle='#ff593c';c.fill();c.restore()
 }
 function openTrip(){
+ if(meal)return;
  if(party&&!openVillage())return;
  if(!freePlay()||state!=='play'||P.winding)return;
  state='paused';clearKeys();resetTouchInput();if(document.pointerLockElement)document.exitPointerLock();
@@ -6160,7 +6349,7 @@ function openTrip(){
   b.lastChild.textContent=(peers?peers+'명 · ':'')+count+'개';b.setAttribute('aria-label',fields[i][0]+' 이동 · 눈사람 '+count+'개')
  });
  $('tripCount').textContent='눈사람 '+friends.length+' / '+friendLimit;
- tripBox.showModal()
+ $('marketRoute').hidden=!marketOpen();tripBox.showModal()
 }
 function closeTrip(){tripBox.close();if(state==='paused')resumeGame()}
 function jumpTo(i){
@@ -6174,7 +6363,7 @@ function jumpTo(i){
   if(!wildIce(dest.x,dest.z)&&!obstacles.some(o=>distPtAABB(dest.x,dest.z,o)<.85)&&!friends.some(f=>dist2(dest,f.pos)<1.64)){point=dest;break}
  }
  if(!point){closeTrip();showHint('도착 지점이 가득 찼어요. 걸어서 이동해 주세요.');return}
- if(party)wSend({t:'tour',x:point.x,z:point.z});
+ if(party)tourPoint(point);
  clearBalls();clearFootprints();P.pos.copy(point);P.prev.copy(point);P.yaw=0;P.pitch=0;P.slide.set(0,0,0);P.kb.set(0,0,0);
  resetCamera();closeTrip();freeTick(0);updateCamera(0);showHint(fields[i][0]+'에 도착했어요.');hintT=1.7
 }
@@ -6225,9 +6414,9 @@ $('undoBreak').onclick=undoBreak;
 // 함께 놀기. 온라인 작품과 혼자 놀기 저장소를 분리한다.
 let party=null,joining=false,connecting=null,toastTimer;
 const door=$('winterDoor'),roomPanel=$('partyPanel'),htmlRoot=document.documentElement;
-const playNames={town:'함께 놀기',battle:'자유 눈싸움',team:'팀 대결',fort:'눈 요새 만들기',sled:'썰매',skate:'스케이트',show:'눈사람 대회'};
+const playNames={town:'겨울 마을',battle:'자유 눈싸움',team:'팀 대결',fort:'눈 요새 만들기',sled:'썰매',skate:'스케이트',show:'눈사람 대회'};
 const playRules={
- town:'지도에서 만날 곳을 정해요. 눈사람을 만들고 친구들과 눈을 던져요.',
+ town:'시간 제한 없이 함께 산책하고, 장터에서 간식을 먹고, 눈사람을 만들어요.',
  battle:'2명 이상 · 먼저 5번 맞히거나 90초 동안 가장 많이 맞히면 승리!',
  team:'파랑과 빨강으로 자동 배정돼요. 2대2는 6점, 3대3은 9점, 5대5는 15점이 목표예요. 90초가 지나면 점수가 높은 팀이 이겨요.',
  fort:'함께 눈벽 8개를 세워요. 내 눈벽 앞에서 눈벽 버튼을 다시 누르면 치워요.',
@@ -6297,7 +6486,7 @@ function connectWinter(hello){
     htmlRoot.classList.add('party');startGame('free');
     $('codeInput').value=m.info.code;
    }
-   party.live=true;party.until=0;party.undo=m.undo;party.voted=m.voted;
+   party.live=true;party.trips=[];party.until=0;party.undo=m.undo;party.voted=m.voted;
    applyRoom(m.info);arrive(m);P.ammo=m.ammo;updateHUD();
    $('hint').classList.add('hidden');hintT=0;
    if(!resuming&&hello.t==='create')openRoom();
@@ -6329,14 +6518,30 @@ function leaveRoom(){
  if(inviteCode&&location.protocol!=='file:')history.replaceState(null,'',location.pathname);
 }
 function arrive(m){
+ if(meal&&Math.hypot(meal.x-m.x,meal.z-m.z)<.03){P.yaw=Math.PI;return}
+ clearMeal();
  P.pos.set(m.x,0,m.z);P.prev.copy(P.pos);P.slide.set(0,0,0);P.yaw=m.yaw;P.pitch=0;
  P.kb.set(0,0,0);P.winding=false;cancelCharge();releaseDirection();clearFootprints();resetCamera();freeTick(0);updateCamera(0);
 }
 function roomEvent(m){
  const a=party;
  if(m.t==='info')applyRoom(m);
- if(m.t==='warp')arrive(m);
- if(m.t==='correct'){P.pos.set(m.x,0,m.z);P.prev.copy(P.pos);P.slide.set(0,0,0)}
+ if(m.t==='warp'){
+  const k=a.trips?.findIndex(t=>t.until>performance.now()&&Math.hypot(t.x-m.x,t.z-m.z)<.02)??-1;
+  if(k>=0){a.trips.splice(0,k+1);return}
+  a.trips=[];arrive(m)
+ }
+ if(m.t==='correct'){
+  if(a.trips?.some(t=>t.until>performance.now()))return;
+  if(meal&&Math.hypot(meal.x-m.x,meal.z-m.z)>.03){
+   pocketCoins=Math.min(8,pocketCoins+meal.cost);clearMeal();tell('다른 자리를 골라 주세요.')
+  }
+  P.pos.set(m.x,0,m.z);P.prev.copy(P.pos);P.slide.set(0,0,0)
+ }
+ if(m.t==='busy'&&meal&&m.round===a.round&&Math.hypot(m.x-meal.x,m.z-meal.z)<.03){
+  pocketCoins=Math.min(8,pocketCoins+meal.cost);
+  const prev=meal.from;clearMeal();goMarketPoint(prev);tell('먼저 앉은 친구가 있어요. 옆자리를 골라 주세요.')
+ }
  if(m.t==='ammo'){P.ammo=m.n;updateHUD()}
  if(m.t==='notice'){tell(m.msg);if(roomPanel.open)$('partyNote').textContent=m.msg}
  if(m.t==='undo'){a.undo=!m.ok;$('undoBreak').hidden=!a.undo||!openVillage()}
@@ -6344,11 +6549,11 @@ function roomEvent(m){
  if(m.t==='tick'&&m.round===a.round){
   if(a.wait!==m.wait&&m.wait)tell(playNames[a.info.mode]+' · '+m.wait+'초 뒤 시작',900);
   Object.assign(a,{wait:m.wait,left:m.left,total:m.total});
-  for(const [id,x,z,yaw,pose,score] of m.pos){
+  for(const [id,x,z,yaw,pose,score,tray] of m.pos){
    const person=a.info.people.find(p=>p.id===id);if(person)person.score=score;
    if(id===a.id){if(racing()&&score>a.score){sfx.pop();tell(score+'번째 통과!',750)}a.score=score;continue}
    const c=a.peers.get(id);if(!c)continue;
-   c.dest.set(x,0,z);c.turn=yaw;c.pose=pose;
+   c.dest.set(x,0,z);c.turn=yaw;c.pose=pose;c.tray=tray;
    if(!c.placed||dist2(c.pos,c.dest)>4){c.placed=true;c.pos.copy(c.dest);c.prev.copy(c.pos);c.yaw=yaw}
   }
   if(roomPanel.open)paintPlayers()
@@ -6385,6 +6590,7 @@ function labelPeer(c,text,wave=false){
  });mat.needsUpdate=true
 }
 function dropPeer(c){
+ clearTray(c);
  if(trackedPeer===c)trackedPeer=null;
  scene.remove(c.m.root);c.tag?.material.map?.dispose();c.tag?.material.dispose()
 }
@@ -6392,6 +6598,9 @@ function applyRoom(info){
  const a=party,changed=a.round!==info.round,initial=a.round===-1,ending=info.result&&!a.info.result,judging=info.vote&&!a.info.vote;
  a.info=info;
  if(changed){
+  a.trips=[];clearMeal();if(shopBox.open)shopBox.close();orderAt=null;
+  for(const peer of a.peers.values()){clearTray(peer);peer.tray=null;unseat(peer)}
+  $('miniGames').open=false;
   trackedPeer=null;clearRace();clearFlights();a.score=0;a.total=[0,0];a.round=info.round;a.wait=openVillage()?0:3;
   a.left=info.mode==='show'?120:90;setSky(sharedSky());
   if(!initial){a.voted=false;closePanels()}
@@ -6438,7 +6647,7 @@ function applyRoom(info){
   if(!o){o=makeFort((x+X)/2,(z+Z)/2,X-x<1,w.hp,w.owner===a.id?P:C,Infinity);o.netId=w.id}
   o.hp=w.hp;fortSize(o)
  }
- $('openRoom').textContent='방 · '+info.people.length+'명';
+ $('openRoom').textContent=(info.mode==='town'?'방 · 놀이':'방')+' '+info.people.length+'명';
  $('layWall').hidden=!openVillage();$('undoBreak').hidden=!openVillage()||!a.undo;
  $('gateGuide').hidden=!racing();
  if(ending||judging||initial&&(info.result||info.vote)){closePanels();openRoom()}
@@ -6446,6 +6655,7 @@ function applyRoom(info){
 }
 function closePanels(){
  if($('postcard').open)$('postcard').close();
+ if(shopBox.open)shopBox.close();
  if(makerBox.open)leaveMaker();
  if(tripBox.open)closeTrip();
  if(roomPanel.open)roomPanel.close();
@@ -6453,6 +6663,7 @@ function closePanels(){
  $('feelPad').hidden=true
 }
 function openRoom(){
+ if(shopBox.open)return;
  if(!party||roomPanel.open)return;
  state='paused';clearKeys();resetTouchInput();cancelCharge();
  if(document.pointerLockElement)document.exitPointerLock();
@@ -6473,7 +6684,11 @@ function paintRoom(){
  $('partyCode').querySelector('strong').textContent=r.code;paintPlayers();
  $('roomPlay').textContent=r.result?'결과 둘러보기':openVillage()?'마을에서 놀기':'경기 화면 보기';
  $('partyHost').hidden=!host;
- $('partyNote').textContent=r.result|| (r.vote?a.voted?'투표했어요! 결과를 기다려요.':'내 작품을 제외하고 한 표를 주세요.':host?'친구에게 8자리 코드나 초대 링크를 보내세요.':'★ 방장이 놀이를 선택해요. '+playRules[r.mode]);
+ $('meetUp').hidden=r.mode!=='town'||!!meal;
+ $('townAgain').hidden=r.mode==='town';
+ $('miniGames').querySelector('summary').textContent=r.mode==='town'?'미니게임 고르기':'다른 놀이 고르기';
+ if(r.mode==='town')$('roomPlay').textContent=meal?'식탁으로 돌아가기':'마을에서 놀기';
+ $('partyNote').textContent=r.result|| (r.vote?a.voted?'투표했어요! 결과를 기다려요.':'내 작품을 제외하고 한 표를 주세요.':r.mode==='town'?playRules.town+(host?' 원할 때만 미니게임을 열어요.':' 미니게임은 방장이 열어요.'):host?'친구에게 8자리 코드나 초대 링크를 보내세요.':'★ 방장이 놀이를 선택해요. '+playRules[r.mode]);
  $('partyGo').hidden=r.mode==='town'&&$('partyKind').value==='town';
  $('earlyJudge').hidden=!(host&&r.mode==='show'&&!r.vote&&!r.result&&r.snow.length>=2);
  $('partyKind').querySelector('[value=team5]').disabled=r.cap<10;
@@ -6565,7 +6780,9 @@ function raceFrame(){
  $('gateGuide').querySelector('b').textContent=(a.score+1)+'번 · '+Math.ceil(Math.hypot(dx,dz))+'m'
 }
 function sendMotion(){
- wSend({t:'move',x:P.pos.x,z:P.pos.z,yaw:P.yaw,duck:P.crouch,pack:P.gathering})
+ wSend({t:'move',x:P.pos.x,z:P.pos.z,yaw:P.yaw,duck:!!meal||P.crouch,pack:P.gathering,
+  tray:meal?[meal.bites,meal.cups[0]??-1,meal.sips,meal.cups[1]??-1,
+   meal.active==='bite'?1:meal.active==='sip'?2:0,Math.min(30,Math.round(meal.progress*30/1.54))]:undefined})
 }
 function socialTargets(){
  if(!party)return friends;
@@ -6592,6 +6809,11 @@ function onlineFrame(dt){
   c.flash=Math.max(0,c.flash-dt);c.throwAnim=Math.max(0,c.throwAnim-dt);
   c.gathering=c.pose===2;c.crouchAmt+=((c.pose?1:0)-c.crouchAmt)*Math.min(1,dt*10);
   animateFighter(c,dt);c.m.root.visible=dist2(c.pos,P.pos)<45;
+  const resting=r.mode==='town'&&c.pose===1&&stalls.find(s=>Math.abs(c.dest.z-s.z)<.025&&Math.abs(Math.abs(c.dest.x-s.bx)-.541)<.025);
+  if(resting){
+   seated(c,now*.001);syncTray(c,resting)
+  }else{unseat(c);clearTray(c)}
+  c.tag.position.y=resting?2.12:2.38;
   const scale=THREE.MathUtils.clamp(c.pos.distanceTo(camera.position)*.105,.38,2.6);
   c.tag.scale.set(1.72*scale,.43*scale,1);
  }
@@ -6611,11 +6833,283 @@ function onlineFrame(dt){
   $('visit').textContent=mine?'눈벽 치우기':'눈벽 쌓기';$('visit').disabled=false;locator.visible=false
  }
  $('layWall').hidden=r.mode!=='town';
- if(nearFriend&&nearFriend.d.owner!==a.id&&r.mode!=='fort'){
+ if(!shoppingSpot()&&nearFriend&&nearFriend.d.owner!==a.id&&r.mode!=='fort'){
   $('visit').textContent=nearFriend.d.shared?'함께 부수기 가능':'친구 눈사람';$('visit').disabled=true
  }
  if(!openVillage()&&r.mode!=='show')locator.visible=false
 }
+// 가게 이용과 식사. 동전과 주문은 한 번의 마을 방문 동안만 유지한다.
+let pocketCoins=8,orderAt=null,includeFood=true,juice=-1,meal=null,shopSteam=0;
+const marketOpen=()=>freePlay()&&(!party||party.info.mode==='town');
+const shopBox=$('snackShop');
+function shoppingSpot(){
+ if(!marketOpen()||fieldIndex(P.pos)!==5||meal)return null;
+ const at=stalls.find(s=>P.pos.z>s.z+1.31&&P.pos.z<s.z+4.9&&Math.abs(P.pos.x-s.x)<2.94);
+ if(at)return at;
+ const bench=stalls.find(s=>Math.abs(P.pos.x-s.bx)<1.95&&Math.abs(P.pos.z-s.z-.5)<2.25);
+ if(bench)return bench;
+ if(!nearFriend&&Math.abs(P.pos.x-58)<=3&&P.pos.z>-19&&P.pos.z<=15)return 'list';
+ return null
+}
+function pauseForShop(){
+ if(!marketOpen()||meal)return;
+ $('hint').classList.add('hidden');hintT=0;
+ state='paused';clearKeys();resetTouchInput();P.gathering=false;
+ if(document.pointerLockElement)document.exitPointerLock();
+ if(tripBox.open)tripBox.close();
+ if(!shopBox.open)shopBox.showModal();
+ shopBox.scrollTop=0
+}
+function closeShop(){
+ if(shopBox.open)shopBox.close();orderAt=null;
+ if(state==='paused')resumeGame()
+}
+function shopList(){
+ pauseForShop();orderAt=null;
+ $('shopTitle').textContent='눈꽃 장터 · 동전 '+pocketCoins+'개';
+ $('directory').hidden=false;$('counter').hidden=true;
+}
+function shopOrder(s){
+ pauseForShop();orderAt=s;includeFood=true;juice=-1;
+ $('shopTitle').textContent=s.owner+'네 '+s.name;
+ shopBox.style.setProperty('--shop',s.color);
+ $('greet').textContent=s.line;
+ $('directory').hidden=true;$('counter').hidden=false;
+ $('mainSnack').textContent=s.name+(s.i===7?' + 국물':'')+' · 동전 1개';
+ price()
+}
+function price(){
+ const n=Number(includeFood)+Number(juice>=8);
+ $('mainSnack').setAttribute('aria-pressed',String(includeFood));
+ [...$('sips').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(juice===j+8)));
+ $('priceTag').textContent='눈꽃 동전 '+pocketCoins+'개 보유 · '+(n>pocketCoins?'쉬면서 동전을 모아요':n?'합계 '+n+'개':'간식이나 음료를 골라요');
+ $('paySnack').disabled=!n||n>pocketCoins
+}
+function freeSpot(x,z){
+ return !obstacles.some(o=>distPtAABB(x,z,o)<.46)&&!friends.some(f=>Math.hypot(f.pos.x-x,f.pos.z-z)<1.52)
+}
+function nearbyPoint(x,z){
+ for(let j=0;j<90;j++){
+  const d=.43*Math.sqrt(j),xx=x+Math.sin(2.4*j)*d,zz=z+Math.cos(2.4*j)*d;
+  if(freeSpot(xx,zz)&&(!party||![...party.peers.values()].some(p=>Math.hypot(p.dest.x-xx,p.dest.z-zz)<.88)))return {x:xx,z:zz}
+ }
+}
+// 지도 → 가게 → 식탁을 연달아 누른 경우, 앞선 이동 답신이 새 자리를 덮지 않게 한다.
+function tourPoint({x,z}){
+ party.trips=(party.trips||[]).filter(t=>t.until>performance.now()).slice(-8);
+ party.trips.push({x,z,until:performance.now()+6000});
+ wSend({t:'tour',x,z})
+}
+function goMarketPoint(p){
+ if(party)tourPoint(p);
+ P.pos.set(p.x,0,p.z);P.prev.copy(P.pos);P.pitch=0;P.yaw=0;P.slide.set(0,0,0);P.kb.set(0,0,0);
+ P.winding=false;P.gathering=false;clearFootprints();resetCamera();freeTick(0);updateCamera(0)
+}
+for(const s of stalls){
+ const btn=document.createElement('button');btn.style.setProperty('--shop',s.color);
+ btn.innerHTML=s.name+'<span>'+s.owner+'네</span>';btn.onclick=()=>{
+  const p=nearbyPoint(s.x-.45,s.z+3.25);
+  if(!p){$('shopTitle').textContent='가게 앞이 붐벼요';return}
+  goMarketPoint(p);shopOrder(s)
+ };
+ $('shops').append(btn)
+}
+for(let j=8;j<12;j++){
+ const b=document.createElement('button');b.textContent=dishName(j)+' · 1개';
+ b.onclick=()=>{juice=juice===j?-1:j;price()};$('sips').append(b)
+}
+$('mainSnack').onclick=()=>{includeFood=!includeFood;price()};
+$('shopExit').onclick=closeShop;shopBox.oncancel=e=>{e.preventDefault();closeShop()};
+$('otherShop').onclick=shopList;$('marketRoute').onclick=shopList;
+$('paySnack').onclick=()=>sitDown(true);$('restOnly').onclick=()=>sitDown(false);
+function sitDown(buy){
+ const s=orderAt;if(!s||!marketOpen()||!shopBox.open||party&&!party.live)return;
+ const cost=buy?Number(includeFood)+Number(juice>=8):0;
+ if(cost>pocketCoins||buy&&!cost)return;
+ const sides=party&&party.id%2===0?[1,-1]:[-1,1];
+ const side=sides.find(k=>!party||![...party.peers.values()].some(c=>Math.hypot(c.dest.x-s.bx-.541*k,c.dest.z-s.z)<.58));
+ if(!side){$('priceTag').textContent='두 자리 모두 찼어요. 다른 가게를 골라요.';return}
+ const food=buy&&includeFood?s.i:-1,drink=buy?juice:-1;
+ const cups=food===7?[12]:[];if(drink>=8)cups.push(drink);
+ pocketCoins-=cost;
+ const x=s.bx+side*.541,z=s.z;
+ meal={shop:s,x,z,cost,food,cups,bites:food<0?0:3,sips:cups.length?3:0,time:0,active:'',progress:0,earn:0,items:[],from:P.pos.clone(),yaw:P.yaw,pitch:P.pitch};
+ shopBox.close();orderAt=null;clearKeys();resetTouchInput();htmlRoot.classList.add('resting');
+ $('hint').classList.add('hidden');hintT=0;state='play';last=performance.now();
+ goMarketPoint(meal);P.yaw=Math.PI;P.crouch=false;P.crouchAmt=0;
+ $('meal').hidden=false;arrange();mealLabel(buy?'잘 먹겠습니다!':'잠깐 쉬어 가요');
+ if(party)sendMotion();
+ sfx.pop()
+}
+const dishMats=new Map();
+function dishMesh(n){
+ const g=new THREE.Group();
+ dish(n,(shape,color,x,y,z,w,h,d,r=0)=>{
+  if(!dishMats.has(color))dishMats.set(color,new THREE.MeshStandardMaterial({color,roughness:.76}));
+  const o=new THREE.Mesh(sceneryGeometry[shape==='round'?'bulb':shape],dishMats.get(color));
+  o.scale.set(w,h,d);o.position.set(x,y,z);o.rotation.z=r;g.add(o)
+ });
+ scene.add(g);return g
+}
+function clearTray(c){
+ if(!c.dinner)return;
+ for(const g of c.dinner.items)g.removeFromParent();
+ c.dinner=null
+}
+function syncTray(c,s){
+ const v=c.tray;
+ if(!v||!c.m.root.visible)return clearTray(c);
+ const [bites,cup,sips,extra,act,step]=v;
+ const key=[c.dest.x,c.dest.z,bites,cup,sips,extra,act].join('/');
+ if(c.dinner?.key!==key){
+  clearTray(c);
+  c.dinner={key,x:c.dest.x,z:s.z,food:s.i,bites,sips,cups:[cup,extra].filter(n=>n>=8),items:[],active:['','bite','sip'][act]};
+  arrange(c.dinner)
+ }
+ if(act)liftSnack(c,c.dinner,step/30)
+}
+function arrange(a=meal){
+ for(const o of a.items)o.removeFromParent();
+ a.items=[];
+ function add(n,dx,dz,kind){
+  const g=dishMesh(n),flat=n===6||n===7;
+  if(flat)g.rotation.z=Math.PI/2;
+  const scale=kind==='bite'?.64+.12*a.bites:1;
+  g.scale.setScalar(scale);g.position.set(a.x+dx,.767+scale*(flat?(n===7?.077:.044):dishHeight[n]),a.z+dz);
+  g.userData={n,kind,home:g.position.clone()};a.items.push(g)
+ }
+ if(a.bites)add(a.food,-.133,.997,'bite');
+ a.cups.forEach((n,j)=>add(n,.104+j*.197,.944+j*.151,j?'extra':'sip'));
+ if(a!==meal)return;
+ $('bite').hidden=!a.bites;$('sip').hidden=!a.sips;
+ $('bite').textContent='한입 먹기 · '+a.bites;
+ $('sip').textContent=(a.sips?dishName(a.cups[0]):'')+' · '+a.sips;
+ $('sip').disabled=$('bite').disabled=false
+}
+function mealLabel(text){
+ $('yummy').textContent=text+'  ·  동전 '+pocketCoins+'개'
+}
+function eat(kind){
+ const a=meal;if(!a||a.active||state!=='play'||!(kind==='bite'?a.bites:a.sips))return;
+ a.active=kind;a.progress=0;
+ $('sip').disabled=$('bite').disabled=true;
+ mealLabel((kind==='bite'?dishName(a.food):dishName(a.cups[0]))+' '+(kind==='bite'?'냠냠!':'한 모금!'))
+}
+$('bite').onclick=()=>eat('bite');$('sip').onclick=()=>eat('sip');
+function clearMeal(){
+ if(!meal)return;
+ for(const o of meal.items)o.removeFromParent();
+ meal=null;$('meal').hidden=true;htmlRoot.classList.remove('resting');unseat(P);resetCamera()
+}
+function stand(){
+ if(!meal||state!=='play')return;
+ const a=meal,p=nearbyPoint(a.from.x,a.from.z)||nearbyPoint(a.x,a.z+2.32);
+ if(!p){mealLabel('길이 막혔어요');return}
+ clearMeal();goMarketPoint(p);P.yaw=a.yaw;P.pitch=a.pitch;
+ clearKeys();resetTouchInput();requestLock()
+}
+$('standUp').onclick=stand;
+function happy(c,on){
+ const m=c.m;if(!m.squint&&!on)return;
+ if(!m.squint){
+  m.squint=new THREE.Group();m.face.add(m.squint);
+  for(const s of [-1,1])for(const t of [-1,1]){
+   const line=orb(m.squint,coal,s*.11+t*.021,-.015,-.312,.034,.012,.014);
+   line.rotation.z=-t*.53
+  }
+ }
+ m.squint.visible=on;for(const eye of m.eyes)eye.visible=!on;m.smile.scale.setScalar(on?1.32:1)
+}
+function unseat(c){
+ happy(c,false);
+ if(!c.knees?.visible)return;
+ c.knees.visible=false;
+ for(const leg of c.m.legs)leg.visible=true
+}
+function seated(c,clock){
+ happy(c,false);
+ const m=c.m;
+ if(!c.knees){
+  const g=c.knees=new THREE.Group();m.root.add(g);
+  const [pants,boot]=m.legs[0].children.map(o=>o.material);
+  for(const t of [-1,1]){
+   orb(g,pants,t*.138,.629,-.167,.112,.106,.275);
+   orb(g,pants,t*.138,.395,-.365,.103,.302,.101);
+   orb(g,boot,t*.138,.143,-.415,.123,.126,.171);
+   cube(g,boot,t*.138,.053,-.424,.215,.077,.326);
+   orb(g,snowMat,t*.138,.216,-.365,.108,.04,.118)
+  }
+ }
+ c.knees.visible=true;for(const leg of m.legs)leg.visible=false;
+ m.root.rotation.y=Math.PI;m.upper.position.y=-.122+.011*Math.sin(clock*2.63);
+ m.held.visible=false;m.armR.rotation.set(.78,0,-.12);
+ if(!c.wave||c.wave<=0)m.armL.rotation.set(.81,0,.12);
+ m.face.rotation.x=.07+.053*Math.sin(clock*2.6)
+}
+function mealTick(dt){
+ const a=meal;if(!a)return;
+ P.yaw=Math.PI;P.kb.set(0,0,0);P.slide.set(0,0,0);
+ seated(P,a.time+=dt);locator.visible=false;aimLine.visible=aimDot.visible=aimRing.visible=skyMarks.visible=false;
+ if((a.earn+=dt)>=8){
+  a.earn-=8;if(pocketCoins<8){pocketCoins++;mealLabel('쉬면서 동전 1개를 모았어요');sfx.pop()}
+ }
+ if(!a.active)return;
+ a.progress+=dt;
+ if(a.progress<1.54)return liftSnack(P,a,a.progress/1.54);
+ const sip=a.active==='sip';
+ if(sip){if(!--a.sips){a.cups.shift();if(a.cups.length)a.sips=3}}
+ else a.bites--;
+ a.active='';arrange();sfx.pop();
+ mealLabel(a.bites||a.sips?(sip?'기분 좋은 한 모금!':'맛있다!'):'잘 먹었어요! 더 쉬어도 좋아요')
+}
+function liftSnack(c,a,t){
+ const o=a.items.find(g=>g.userData.kind===a.active);
+ if(!o)return;
+ const v=Math.min(1,t*3,(1-t)*3),lift=v*v*(3-2*v);
+ const sip=a.active==='sip',m=c.m;
+ const nibble=t>.33&&t<.67?Math.sin((t-.33)*Math.PI*12):0;
+ const high=dishHeight[o.userData.n],straw=[10,11].includes(o.userData.n);
+ const side=sip?1:-1;
+ const arm=sip?m.armL:m.armR;
+ arm.rotation.x=1.14+lift*(.63-.55*high-(straw?.28:0))+.032*nibble;
+ arm.rotation.z=side*(.21+.24*lift);
+ m.face.rotation.x=.12*lift+.07*nibble;m.face.rotation.z=side*lift*.09;
+ const home=o.userData.home;
+ o.position.set(home.x+(a.x+side*.088-home.x)*lift,home.y+(1.273-high*.37-(straw?.128:0)-home.y)*lift+.021*nibble,home.z+(a.z+.412-home.z)*lift);
+ if(a.food===6||a.food===7)o.rotation.z=sip?0:Math.PI*.5*(1-lift);
+ o.rotation.x=sip?(o.userData.n===10||o.userData.n===11?-.11:-.54)*lift:0;
+ if(t>.5&&!sip)o.scale.setScalar(.64+.12*(a.bites-1));
+ if(t>.34&&t<.78)happy(c,true)
+}
+function marketTick(dt){
+ if(!marketOpen())return;
+ mealTick(dt);
+ if(shoppingSpot()&&!holding&&!P.winding&&!touch.aimId)aimLine.visible=aimRing.visible=aimDot.visible=false;
+ if(fieldIndex(P.pos)!==5||(shopSteam-=dt)>0)return;
+ shopSteam=.54;
+ for(const s of stalls)if(Math.hypot(P.pos.x-s.x,P.pos.z-s.z)<9&&[0,1,2,4,7].includes(s.i))
+  puff(new V3(s.x+rand(-1.88,.65),1.46,s.z+.94),true);
+ if(meal){
+  const hot=meal.items.find(o=>[8,9,12].includes(o.userData.n));
+  if(hot&&!meal.active)puff(hot.position.clone().add(new V3(0,.12,0)),true)
+ }
+}
+function lunchCamera(){
+ const a=meal;cameraHidesPlayer=false;
+ const together=party&&[...party.peers.values()].some(c=>c.knees?.visible&&Math.hypot(c.dest.x-a.shop.bx,c.dest.z-a.z)<1);
+ const dist=together?Math.max(3.68,Math.min(5.21,2.52/camera.aspect)):camera.aspect<.8?3.49:3.36;
+ const x=!together&&camera.aspect<.73?(a.x*.78+a.shop.bx*.22):a.shop.bx;
+ camPos.set(x+(a.shop.i<4?.21:-.21),2.11,a.z+dist);
+ camera.position.copy(camPos);camera.lookAt(x,camera.aspect<.8?.91:.73,a.z+.33)
+}
+
+$('townAgain').onclick=()=>wSend({t:'mode',mode:'town',size:0});
+$('meetUp').onclick=()=>{
+ if(!party||!marketOpen()||meal)return;
+ const p=nearbyPoint(58,10);
+ if(!p)return tell('장터 입구가 붐벼요.');
+ closePanels();goMarketPoint(p);tell('장터 메뉴에서 가게를 골라요. 인사로 친구를 불러 보세요!')
+};
 function goInvite(){if(/^[A-HJ-NP-Z2-9]{8}$/.test(inviteCode||'')){$('codeInput').value=inviteCode;showDoor(true)}}
 
 applyMap('alley'); resetRound(); lobby();goInvite();
