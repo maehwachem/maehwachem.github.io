@@ -532,7 +532,21 @@ function winterServer(server,publicOrigin){
    votes:r.vote?list(r).filter(p=>p.vote).length:0};
  }
  function sync(r){all(r,info(r))}
+ // 식탁은 동네 놀이에서만 사용한다. 남은 양과 동작만 현재 방에 전하고 주문은 저장하지 않는다.
+ const tables=Array.from({length:8},(_,i)=>({x:i<4?55.04:60.96,z:-15+i%4*7}));
+ const tableAt=p=>tables.findIndex(q=>Math.abs(p.z-q.z)<.02&&Math.abs(Math.abs(p.x-q.x)-.541)<.02);
+ const diningArea=(x,z,dx,dz)=>tables.some(q=>Math.abs(x-q.x)<1.31+dx&&z-q.z>-.46-dz&&z-q.z<1.38+dz);
+ const occupied=(r,p,m)=>list(r).some(o=>p!==o&&o.s&&dist(o,m)<.25);
+ function menuState(m){
+  const v=m.tray;
+  if(!m.duck||!Array.isArray(v)||v.length!==6||!v.every(Number.isInteger))return null;
+  const [food,drink,sips,extra,act,frame]=v;
+  if(food<0||food>3||!(drink===-1||drink>=8&&drink<=12)||sips<0||sips>3||
+    !(extra===-1||extra>=8&&extra<=11)||act<0||act>2||frame<0||frame>30)return null;
+  return v
+ }
  function warp(p,x,z,yaw=0){
+  p.tray=null;p.duck=false;p.pack=false;
   Object.assign(p,{x,z,yaw,credit:1.3,stamp:Date.now()});
   send(p.s,{t:'warp',x,z,yaw})
  }
@@ -582,6 +596,9 @@ function winterServer(server,publicOrigin){
     blocks.some(o=>inside(o,m.x,m.z,0))||open(r)&&r.walls.some(w=>inside(w.box,m.x,m.z,.22))){
     send(p.s,{t:'correct',x:p.x,z:p.z});return
    }
+   const atTable=mode==='town'&&tableAt(m)!==-1;
+   if(atTable&&occupied(r,p,m)){send(p.s,{t:'correct',x:p.x,z:p.z});return}
+   p.tray=atTable?menuState(m):null;
    p.credit=Math.max(0,p.credit-d);p.x=m.x;p.z=m.z;p.yaw=m.yaw%6.2831853;p.duck=!!m.duck;p.pack=!!m.pack;
    if(p.pack&&!ice(p.x,p.z)&&p.ammo<5){if(!p.next)p.next=now+330;if(now>=p.next){p.ammo++;p.next=now+430}}
    else p.next=0;
@@ -605,6 +622,9 @@ function winterServer(server,publicOrigin){
    p.emote=now+1400;all(r,{t:'feel',id:p.id,n:m.n});return
   }
   if(m.t==='tour'&&open(r)&&Number.isFinite(m.x)&&Number.isFinite(m.z)){
+   if(mode==='town'&&tableAt(m)!==-1&&occupied(r,p,m)){
+    send(p.s,{t:'busy',x:m.x,z:m.z,round:r.round});return
+   }
    if(Math.abs(m.x)<86&&Math.abs(m.z)<83&&!blocks.some(o=>inside(o,m.x,m.z,.35))&&!r.walls.some(w=>inside(w.box,m.x,m.z,.4)))warp(p,m.x,m.z);return
   }
   if(m.round!==r.round||now<r.begin||r.result)return;
@@ -633,7 +653,7 @@ function winterServer(server,publicOrigin){
    pool.push(p.last);p.last=null;send(p.s,{t:'undo',ok:true});sync(r);return
   }
   function clearSpot(d){
-   return Math.abs(d.x)<86&&Math.abs(d.z)<83&&!ice(d.x,d.z)&&!blocks.some(o=>inside(o,d.x,d.z,.7))&&
+   return Math.abs(d.x)<86&&Math.abs(d.z)<83&&!diningArea(d.x,d.z,.7,.7)&&!ice(d.x,d.z)&&!blocks.some(o=>inside(o,d.x,d.z,.7))&&
     !r.walls.some(w=>inside(w.box,d.x,d.z,.9))&&!pool.some(f=>dist(f,d)<1.96)&&!list(r).some(o=>dist(o,d)<1.15)
   }
   if(m.t==='snow'&&Array.isArray(m.look)&&m.look.length===5&&m.look.every((v,i)=>Number.isInteger(v)&&v>=0&&v<[5,4,5,6,3][i])){
@@ -653,7 +673,7 @@ function winterServer(server,publicOrigin){
    const near=r.walls.find(f=>f.owner===p.id&&inside(f.box,x,z,.65));
    if(near){r.walls.splice(r.walls.indexOf(near),1);sync(r);return}
    if(r.walls.length>=40||r.walls.filter(f=>f.owner===p.id).length>=10)return err(p,'눈벽은 한 사람 10개, 방마다 40개까지예요.');
-   if(Math.abs(x)>85||Math.abs(z)>82||ice(x,z)||[...blocks,...r.walls.map(f=>f.box)].some(o=>x+w>o[0]&&x-w<o[1]&&z+d>o[2]&&z-d<o[3])||
+   if(Math.abs(x)>85||Math.abs(z)>82||diningArea(x,z,w,d)||ice(x,z)||[...blocks,...r.walls.map(f=>f.box)].some(o=>x+w>o[0]&&x-w<o[1]&&z+d>o[2]&&z-d<o[3])||
     pool.some(f=>inside(box,f.x,f.z,1))||list(r).some(o=>inside(box,o.x,o.z,.55)))return err(p,'눈벽을 쌓을 빈 땅을 찾아요.');
    r.walls.push({id:++r.serial,box,owner:p.id,hp:3});sync(r);
    if(mode==='fort'&&r.walls.length===8)all(r,{t:'notice',msg:'눈벽 8개 완성! 요새를 더 키워 봐요.'})
@@ -773,7 +793,7 @@ function winterServer(server,publicOrigin){
    }
    if(r.balls.length)r.balls=r.balls.filter(b=>!r.result&&flight(r,b)&&!r.result);
    if(frame%4===0)all(r,{t:'tick',round:r.round,wait:Math.max(0,Math.ceil((r.begin-now)/1000)),left:Math.max(0,Math.ceil((r.end-now)/1000)),total:r.total,
-    pos:list(r).map(p=>[p.id,+p.x.toFixed(2),+p.z.toFixed(2),+p.yaw.toFixed(3),p.duck?1:p.pack?2:0,p.score])})
+    pos:list(r).map(p=>[p.id,+p.x.toFixed(2),+p.z.toFixed(2),+p.yaw.toFixed(3),p.duck?1:p.pack?2:0,p.score,p.tray||null])})
   }
  },25);timer.unref();
  server.on('close',()=>{clearInterval(timer);for(const s of io.clients)s.terminate();io.close()});
