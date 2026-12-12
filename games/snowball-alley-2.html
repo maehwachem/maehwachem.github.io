@@ -280,6 +280,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .card{color:#1c3e60;box-sizing:border-box}
 .card h2{color:#264870;font-size:30px}
 #close{position:absolute;right:12px;top:10px;font-size:23px;width:36px;height:36px;border-radius:50%;color:#345;background:#e5eff9}
+#faceTitle{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:0 3px 8px}
+#faceLabel{font-size:16px;font-weight:400;color:#13685f;background:#cdf2ea;border-radius:15px;padding:4px 12px}
+#villageLooks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#villageLooks button{font:clamp(13px,3.7vw,16px) Jua,sans-serif;border:2px solid #d6e3ef;overflow:hidden;padding:0 0 4px;border-radius:13px;background:white;color:#193d5e}
+#villageLooks canvas{display:block;width:100%;height:auto;margin-bottom:4px}
+#villageLooks button[aria-pressed=true]{border-color:#0b7c72;background:#0b7c72;color:white}
+#gear #wearDone{font-size:17px;margin:4px 0 13px;padding:10px 22px}
+#gear h2{margin:4px 0 12px}
+#looks #paired{background:#def6ed}
+#looks #paired small{margin-top:6px;word-break:keep-all}
 #looks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
 #looks button{background:#eef4fa;border:2px solid transparent;color:#20456d;padding:10px 0;border-radius:13px;font-size:16px}
 #looks button.sel{border-color:#317ac4}
@@ -1064,6 +1074,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  <header><h2 id="winterTitle">함께 놀기</h2><button id="doorClose" aria-label="닫기">×</button></header>
  <p class="noAccount">가입 없이 최대 10명 · 산책부터 미니게임까지</p>
  <label>내 별명<span class="nickHelp">실명은 쓰지 마세요.</span><input id="nickname" autocomplete="off" maxlength="8" placeholder="예) 눈송이" /></label>
+ <p class="roomTip">내 모습 · <b id="doorLook"></b>　같은 모습이 있으면 이 방에서만 바뀌어요.</p>
  <div class="entryTabs"><button id="newTab" aria-pressed="true">방 만들기</button><button id="joinTab" aria-pressed="false">초대받았어요</button></div>
  <div id="partyCreate">
   <label>방 크기<select id="partyCap"><option value="8">최대 8명</option><option value="10">최대 10명 · 5대5 가능</option></select></label>
@@ -1074,7 +1085,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  </div>
  <div class="saveNote" id="saveNote">
   <p><strong>혼자 놀기</strong>에서 만든 눈사람은 이 브라우저에 최대 72개까지 저장돼요.</p>
-  <p><strong>함께 놀기</strong>에서는 별명과 작품, 식탁에 차린 간식이 친구에게 보여요. 모두 나가거나 20분간 활동이 없으면 방이 닫히고 작품도 사라져요.</p>
+  <p><strong>함께 놀기</strong>에서는 별명, 캐릭터, 작품과 간식이 친구에게 보여요. 모두 나가거나 20분간 활동이 없으면 방이 닫히고 작품도 사라져요.</p>
  </div>
  <button id="enterWinter" aria-describedby="saveNote" class="hot">새 방 열기</button>
  <p id="doorNote" role="status"></p>
@@ -1240,7 +1251,11 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
 <a class="legacy" href="https://kjelab.kr/games/snowball-alley-improved/?online=1" target="_blank" rel="noopener noreferrer">기존 개선판에서 온라인 팀전 열기 ↗</a>
   </div>
   <div id="gear" hidden>
-  <h2>내 캐릭터</h2><div id="rank"></div><p class="sub">단계 첫 승리 +35 · 일반 승리 +25 · 패배 +10<br>성장과 설정은 이 브라우저에 저장돼요.</p><div id="styles"></div><h3>내 옷장</h3><p>경기에서 이기면 새 겨울옷을 얻어요.</p><div id="looks"></div>
+  <h2>내 캐릭터</h2>
+  <div id="faceTitle"><span>내 모습</span><b id="faceLabel"></b></div>
+  <div id="villageLooks" role="group" aria-label="내 모습 고르기"></div>
+  <button class="btn" id="wearDone">이 모습으로 놀기</button>
+  <div id="rank"></div><p class="sub">단계 첫 승리 +35 · 일반 승리 +25 · 패배 +10<br>성장과 설정은 이 브라우저에 저장돼요.</p><div id="styles"></div><h3>내 옷장</h3><p>경기에서 이기면 새 겨울옷을 얻어요.</p><div id="looks"></div>
   <button class="btn ghost" id="titleBookBtn" aria-haspopup="dialog">내 칭호 0/7</button>
     </div>
     <div id="help" hidden><h2>놀이 방법</h2>
@@ -2134,7 +2149,8 @@ function buildModel(col) {
   for(let i=0;i<3;i++)orb(upper,white,0,.73+i*.145,-.266,.023,.023,.012);
   const face=new THREE.Group();upper.add(face);face.position.y=1.48;
   const hair=M(0x42283a),pink=M(0xff8578),ink=M(0x24192b);
-  const eyes=[],cheeks=[];
+  const eyes=[],cheeks=[],classic=new THREE.Group(),extras=new THREE.Group(),details=new THREE.Group();
+  face.add(classic,extras);upper.add(details);
   orb(face,hair,0,0,.037,.326,.303,.314);
   orb(face,skin,0,-.018,-.049,.306,.263,.273);
   for(const s of [-1,1]){
@@ -2145,16 +2161,16 @@ function buildModel(col) {
     cheek.rotation.y=-s*.57;cheeks.push(cheek);
     orb(face,hair,.262*s,.04,-.158,.052,.11,.055);
   }
-  for(let i=-2;i<=2;i++)orb(face,hair,i*.082,.13+Math.abs(i)*.013,-.288+i*i*.009,.068,.064,.041).rotation.z=.36;
+  for(let i=-2;i<=2;i++)orb(classic,hair,i*.082,.13+Math.abs(i)*.013,-.288+i*i*.009,.068,.064,.041).rotation.z=.36;
   const smile=new THREE.Mesh(new THREE.TorusGeometry(.041,.009,6,14,Math.PI),ink);
   smile.position.set(0,-.083,-.302);smile.rotation.z=Math.PI;face.add(smile);
-  orb(face,hat,0,.217,0,.352,.277,.347);
-  orb(face,hat,0,.158,0,.38,.09,.369);
-  for(let i=0;i<34;i++){let a=i*Math.PI/17;orb(face,hat,Math.sin(a)*.349,.16,Math.cos(a)*.344,.036,.071,.036)}
-  const pom=orb(face,white,0,.51,0,.111,.11,.111);
+  orb(classic,hat,0,.217,0,.352,.277,.347);
+  orb(classic,hat,0,.158,0,.38,.09,.369);
+  for(let i=0;i<34;i++){let a=i*Math.PI/17;orb(classic,hat,Math.sin(a)*.349,.16,Math.cos(a)*.344,.036,.071,.036)}
+  const pom=orb(classic,white,0,.51,0,.111,.11,.111);
   for(let i=0;i<9;i++)orb(pom,white,.72*Math.sin(i*2.4),.74*Math.cos(i*2.4),i%2?.33:-.33,.38,.38,.38);
-  orb(face,white,0,.163,-.38,.064,.05,.01);
-  orb(face,scarfMat,0,.166,-.39,.029,.025,.01);
+  orb(classic,white,0,.163,-.38,.064,.05,.01);
+  orb(classic,scarfMat,0,.166,-.39,.029,.025,.01);
   orb(upper,scarfMat,0,1.237,0,.324,.108,.306);
   const tail=new THREE.Group();upper.add(tail);tail.position.set(.135,1.24,.244);
   for(const [y,h,m] of [[-.145,.30,scarfMat],[-.319,.05,white],[-.387,.09,scarfMat]]){
@@ -2172,7 +2188,7 @@ function buildModel(col) {
   const bang = new THREE.Sprite(new THREE.SpriteMaterial({ map: bangTexture(), depthTest: false, transparent: true }));
   bang.scale.set(0.55, 0.55, 1); bang.position.y = 2.25; bang.visible = false; bang.renderOrder = 10; upper.add(bang);
   scene.add(root);
-  return { root, upper, hat, face, eyes, cheeks, smile, tail, pom, fluff, scarfMat, legs, armL: arms[0], armR: arms[1], held, jacket, bang };
+  return { root, upper, hat, face, hair, skin, classic, extras, details, eyeSize:1, eyeSpace:.11, eyes, cheeks, smile, tail, pom, fluff, scarfMat, legs, armL: arms[0], armR: arms[1], held, jacket, bang };
 }
 function makeFighter(isPlayer, col) {
   return {
@@ -4562,21 +4578,225 @@ const rivals=[['민준',0xef4d39,0x1c9f77,0xffd12e],['하늘',0xa93aa7,0xfd9c49,
 wardrobe.push(['서리꽃',0x58dbe3,0x5b47a8,0xf64972],['노을빛',0xfb7036,0xf7d64c,0x285263],['은하수',0x33316e,0xf5df8e,0xb982ff],['축제의 밤',0x2fadb0,0xed5491,0xffba2e],['눈의 왕관',0x5d44bc,0xffd44a,0xf6f5ff]);
 rivals.push(['슬기',0xda3c69,0xfdbb38,0x8d233f],['건우',0xcf233a,0xffe53d,0x453561],['소율',0xf36024,0xfefaae,0xa62b57],['지호',0xdf3f3a,0xffb321,0xeaffee],['보라',0xc33773,0xffe9a5,0x902349]);
 let suit=0;
-try{const n=Number(localStorage.getItem('firstsnow2.suit'))|0;suit=cleared.has(n-1)?n:0}catch{}
+try{const n=Number(localStorage.getItem('firstsnow2.suit'))|0;suit=wardrobe[n]&&cleared.has(n-1)?n:0}catch{}
 function dress(c,a){c.m.jacket.color.setHex(a[1]);c.m.hat.color.setHex(a[2]);c.m.scarfMat.color.setHex(a[3])}
+// 얼굴, 머리, 겨울 소품은 옷장의 보상 색상과 독립적으로 선택한다.
+// 이름, 기본 외투·모자·목도리, 머리색, 피부색, 얼굴 폭·길이, 눈 간격, 눈 크기
+const villagers=[
+ ['방울',0x2379dd,0xffad18,0xfb3c31,0x42283a,0xf2c9a0,1,1,.110,1],
+ ['토끼',0xc84372,0xffbfd8,0xffeccc,0x623331,0xffdcc0,.96,1.02,.119,1.06],
+ ['비행사',0x177361,0x925031,0xffb924,0x2c1824,0xc48356,1.05,.98,.103,.85],
+ ['책벌레',0x385594,0xf0c26b,0x80cfbd,0x251e2d,0xeab28a,.93,1.04,.112,.82],
+ ['고양이',0x754da4,0x9271cd,0x5ff1d3,0x292337,0xffd4a8,1.01,.95,.129,1.03],
+ ['귀마개',0xf67038,0x61dbb4,0xffe6af,0x803f20,0xc48969,.97,1.04,.119,1.06],
+ ['곰돌이',0x914c38,0xd79048,0x94d8fc,0x432426,0xffc18e,1.09,.97,.103,.82],
+ ['베레모',0x149195,0xe64134,0xffdf83,0x312533,0xebc8a8,.93,1.06,.116,.93],
+ ['눈보라',0x4262a8,0x213460,0xf98434,0xb95b24,0xf5c89d,1.04,1,.108,.93],
+ ['쌍방울',0x964372,0xffdd87,0xfee7f5,0x362120,0xaa6444,1,1,.121,1.08]
+];
+const faceGlass=new THREE.TorusGeometry(.082,.01,6,28);
+const trimPalette=new Map();
+function trimMaterial(color){
+ if(!trimPalette.has(color))trimPalette.set(color,new THREE.MeshStandardMaterial({color,roughness:.81}));
+ return trimPalette.get(color)
+}
+function changeLook(m,id){
+ if(m.look===id)return;
+ m.look=id;
+ const {face,eyes,hair,skin,hat,scarfMat,classic,extras,details}=m;
+ const [,,,,hairTone,skinTone,w,h,space,eye]=villagers[id];
+ hair.color.setHex(hairTone);skin.color.setHex(skinTone);
+ face.scale.set(w,h,1);face.position.y=1.48+(h-1)*.65;
+ classic.visible=id===0;
+ m.eyeSpace=space;m.eyeSize=eye;
+ m.grin=[1,1.20,.83,.88,.94,1.15,.8,.89,1.04,1.12][id];
+ m.smile.clear();
+ if([1,5,9].includes(id)){
+  // 웃을 때만 살짝 보이는 입 안과 혀. 식사할 때는 입 모양과 함께 숨긴다.
+  orb(m.smile,m.smile.material,0,.017,-.004,.048,.036,.012);
+  orb(m.smile,trimMaterial(0xfe8087),0,.034,-.015,.029,.014,.007)
+ }
+ m.smile.scale.set(m.grin,1.9-m.grin*.9,1);
+ eyes.forEach((e,i)=>{
+  e.position.x=(i<2?-1:1)*space-(i%2?.006:0);
+  e.position.z=(i%2?-.321:-.302)+(space-.11)*.4;
+  e.scale.y=(i%2?.011:.047)*eye;e.scale.x=(i%2?.008:.028)*(id===4?1.15:eye);
+  e.rotation.z=(i<2?1:-1)*(id===1?.14:id===8?-.18:0);
+  if(!(i%2)){
+   e.clear();
+   if(id===1||id===4||id===9){
+    const lash=orb(e,m.smile.material,i===0?1:-1,.48,-.22,.70,.147,.27);
+    lash.rotation.z=i===0?.48:-.48
+   }
+  }
+ });
+ extras.clear();details.clear();
+ const ink=trimMaterial(0x241f36),snow=trimMaterial(0xfff6e0),rose=trimMaterial(0xfd8095),honey=trimMaterial(0xffb32e);
+ const dot=(mat,x,y,z,a,b,d,angle=0)=>{
+  const item=orb(extras,mat,x,y,z,a,b,d);item.rotation.z=angle;return item
+ };
+ const sides=[-1,1];
+ const cap=(y=.206)=>dot(hat,0,y,.005,.373,.248,.359);
+ const band=(mat,y=.143)=>dot(mat,0,y,0,.389,.07,.376);
+ const bob=()=>{for(const s of sides)dot(hair,s*.277,-.055,.003,.081,.223,.197,-s*.13)};
+ const bangs=(slant=.45)=>{for(let i=-2;i<=2;i++)dot(hair,.084*i,.135+.015*Math.abs(i),-.276+.008*i*i,.069,.102,.045,slant)};
+ const glasses=()=>{
+  for(const s of sides){
+   const rim=new THREE.Mesh(faceGlass,ink);rim.position.set(s*space,-.012,-.336);rim.rotation.y=-s*.18;extras.add(rim);
+   dot(snow,s*space+.043,.043,-.349,.018,.008,.009,.59)
+  }
+  dot(ink,0,0,-.346,.041,.011,.009)
+ };
+ const freckles=()=>{for(const s of sides)for(let i=0;i<3;i++)
+  dot(trimMaterial(0xaa5536),s*(.12+.027*i),-.067+(i%2)*.014,-.30+.011*i,.009,.009,.009)};
+ const braid=s=>{for(let k=0;k<4;k++)dot(hair,s*(.295+k*.028),-.117-.073*k,-.09,.066-k*.006,.069,.067,s*(k%2?.44:-.44));
+  dot(scarfMat,s*.401,-.378,-.09,.059,.033,.068);dot(hair,s*.41,-.424,-.092,.044,.065,.043,s*.2)};
+ if(id===0)freckles();
+ if(id===1){
+  for(let j=-2;j<=2;j++)dot(hair,j*.079,.109+j*.011,-.271+j*j*.009,.061,.085,.042,-.59);
+  cap();band(snow);
+  for(const s of sides){
+   braid(s);
+   dot(hat,.19*s,.438,0,.092,.213,.082,-s*.225);
+   dot(rose,.193*s,.453,-.061,.049,.143,.038,-s*.225)
+  }
+  dot(rose,.237,.161,-.309,.051,.052,.034)
+ }else if(id===2){
+  bangs();cap();band(ink,.219);freckles();
+  for(const s of sides){
+   dot(hat,s*.316,0,.004,.085,.191,.165);
+   dot(snow,s*.352,-.045,-.042,.061,.138,.114);
+   dot(ink,s*.137,.193,-.319,.143,.107,.057);
+   dot(trimMaterial(0x5098aa),s*.137,.193,-.348,.116,.082,.045);
+   dot(snow,s*.137+.037,.223,-.39,.049,.01,.009,.69)
+  }
+ }else if(id===3){
+  dot(hair,0,.141,.022,.352,.257,.338);
+  for(let j=-3;j<=3;j++)dot(hair,.084*j,.127+.005*j*j,-.255+.014*j*j,.099,.083,.094);
+  for(let j=0;j<9;j++)dot(hair,.269*Math.sin(j*2.4),.243+.051*(j%2),.245*Math.cos(j*2.4),.128,.132,.128);
+  glasses();
+  for(const s of sides)dot(hat,s*.332,-.014,0,.063,.114,.105)
+ }else if(id===4){
+  bob();bangs(0);cap(.202);
+  for(const s of sides){
+   for(let j=0;j<5;j++)dot(hat,s*(.233+j*.017),.314+j*.045,-.013,.133-.02*j,.075,.098-j*.012);
+   dot(rose,s*.269,.393,-.095,.047,.075,.025,-s*.32);
+   dot(snow,s*.233,-.028,-.246,.009,.052,.012,s*.37)
+  }
+  band(hat,.176)
+ }else if(id===5){
+  dot(hair,0,.159,.005,.36,.243,.336);bangs(.87);
+  dot(hair,0,.403,.077,.171,.146,.154);
+  dot(scarfMat,0,.33,.04,.176,.044,.163);
+  for(let j=-5;j<=5;j++)dot(hat,.36*Math.sin(j*.288),.39*Math.cos(j*.288),-.036,.066,.047,.059,j*-.288);
+  for(const s of sides){
+   dot(snow,s*.337,-.009,0,.114,.146,.149);
+   dot(hat,s*.375,-.009,-.013,.094,.113,.123)
+  }
+  freckles()
+ }else if(id===6){
+  cap();band(hat,.146);
+  for(const s of sides){
+   dot(hat,.277*s,.362,0,.127,.128,.113);
+   dot(trimMaterial(0x703f27),.277*s,.364,-.074,.079,.08,.055);
+   dot(hat,s*.311,.014,0,.067,.17,.155);
+   dot(ink,.084*s,.203,-.345,.016,.021,.018)
+  }
+  dot(snow,0,.159,-.363,.071,.05,.022);dot(ink,0,.173,-.387,.025,.017,.01)
+ }else if(id===7){
+  bob();bangs(.95);glasses();
+  dot(hat,.048,.239,.013,.426,.173,.379,-.204);
+  dot(hat,.094,.404,.015,.036,.058,.035,-.245);
+  dot(honey,-.212,.235,-.281,.045,.051,.028)
+ }else if(id===8){
+  bangs(-.74);cap(.19);freckles();
+  dot(hat,0,.136,-.256,.358,.044,.235,.052);
+  dot(snow,0,.26,-.344,.064,.066,.022);
+  dot(scarfMat,0,.26,-.363,.043,.044,.009);
+  for(const s of sides)dot(hair,s*.298,.003,-.108,.048,.12,.064,.14)
+ }else if(id===9){
+  bangs(.26);cap(.182);band(snow,.143);
+  for(const s of sides){
+   dot(hair,s*.342,-.076,.007,.147,.147,.152);
+   dot(scarfMat,s*.349,-.026,-.098,.096,.048,.058);
+   dot(hat,s*.271,.375,0,.121,.134,.123);
+   for(let i=0;i<6;i++)dot(snow,s*.269+.074*Math.sin(i*2.4),.386+.079*Math.cos(i*2.4),i%2?.046:-.039,.064,.065,.064)
+  }
+ }
+ if(id>0){
+  // 외투 밑단과 주머니 장식
+  if(id%3===1)orb(details,snow,0,.64,0,.321,.053,.269);
+  if(id%3===2)for(const s of sides)orb(details,scarfMat,.177*s,.79,-.22,.09,.046,.019).rotation.z=.28*s;
+  if(id%3===0)for(const s of sides)orb(details,hat,.146*s,.878,-.24,.022,.288,.019);
+  if(id===3||id===7){
+   for(const x of [-.147,.147])orb(details,scarfMat,x,.735,-.23,.072,.02,.018).rotation.z=-x*1.85
+  }
+ }
+ if(m.dining)for(const [i,lid] of m.dining.lids.children.entries())lid.position.set((i?1:-1)*space,-.036,-.314+(space-.11)*.4);
+}
+let faceChoice=0,paired=true;
+try{
+ const saved=Number(localStorage.getItem('firstsnow2.face'));
+ if(Number.isInteger(saved)&&villagers[saved])faceChoice=saved;
+ paired=localStorage.getItem('firstsnow2.paired')!=='0'&&!suit
+}catch{}
+function styleKid(c,id,coat=-1,side=0){
+ changeLook(c.m,id);
+ dress(c,wardrobe[coat]||villagers[id]);
+ if(side)c.m.jacket.color.setHex(side===2?0xed462d:0x2674e9)
+}
+function homeLooks(){
+ styleKid(P,faceChoice,paired?-1:suit);
+ const opponent=state==='menu'?1:((trialStage??0)+1)%villagers.length;
+ const id=opponent===faceChoice?(opponent+1)%villagers.length:opponent;
+ changeLook(C.m,id)
+}
+function chooseFace(i){
+ faceChoice=i;
+ try{localStorage.setItem('firstsnow2.face',i)}catch{}
+ homeLooks();
+ for(const [j,b] of [...$('villageLooks').children].entries())b.setAttribute('aria-pressed',String(j===i));
+ $('faceLabel').textContent=villagers[i][0];
+ $('doorLook').textContent=villagers[i][0]
+}
+// 실제 게임 모델에서 만든 미리보기. 처음 옷장을 열 때 한 번만 그린다.
+function drawFaces(){
+ if(!$('villageLooks').children.length){
+  const preview=new THREE.Scene(),lens=new THREE.PerspectiveCamera(22,1,.1,12);
+  const light=new THREE.DirectionalLight(0xffecd4,2.25);light.position.set(-3,5,4);
+  preview.add(new THREE.HemisphereLight(0xffffff,0xb5ceee,2.16),light);
+  const kid=makeFighter(false,{jacket:0,hat:0});preview.add(kid.m.root);
+  kid.m.root.rotation.y=Math.PI+.12;kid.m.held.visible=kid.m.bang.visible=false;
+  const w=canvas.width,h=canvas.height,side=Math.min(w,h);
+  lens.aspect=w/h;lens.fov=2*Math.atan(.181*h/side)*180/Math.PI;lens.updateProjectionMatrix();
+  lens.position.set(0,1.62,3.4);lens.lookAt(0,1.563,0);
+  const bg=[0xd7edff,0xffdee3,0xffebc4,0xe4e2ff,0xf4e0ff,0xd2f4ea,0xffe6c7,0xd6f2ff,0xffe8d1,0xffdfed];
+  for(const [i,row] of villagers.entries()){
+   const b=document.createElement('button'),cv=document.createElement('canvas');cv.width=cv.height=156;
+   b.type='button';b.append(cv,row[0]);b.onclick=()=>chooseFace(i);$('villageLooks').append(b);
+   preview.background=new THREE.Color(bg[i]);styleKid(kid,i);renderer.render(preview,lens);
+   cv.getContext('2d').drawImage(canvas,(w-side)/2,(h-side)/2,side,side,0,0,156,156)
+  }
+  preview.remove(kid.m.root);renderWorld()
+ }
+ chooseFace(faceChoice)
+}
 function outfits(){
- $('looks').replaceChildren();
+ const auto=document.createElement('button');auto.id='paired';auto.classList.toggle('sel',paired);
+ auto.innerHTML='기본 코디<small>모습에 어울리는 색 입기</small>';
+ auto.onclick=()=>{paired=true;suit=0;try{localStorage.setItem('firstsnow2.suit',0);localStorage.setItem('firstsnow2.paired',1)}catch{}homeLooks();outfits();$('panel').close()};
+ $('looks').replaceChildren(auto);
  wardrobe.forEach((a,i)=>{
-  const b=document.createElement('button');b.disabled=i>0&&!cleared.has(i-1);b.classList.toggle('sel',suit===i);
-  b.innerHTML='<i style="background:linear-gradient(90deg,'+a.slice(1).map((v,i)=>'#'+v.toString(16).padStart(6,'0')+' '+i*33+'% '+(i+1)*33+'%').join(',')+')"></i>'+a[0]+'<small>'+(b.disabled?i+'단계 승리 후 열림':i===suit?'입는 중':'입어 보기')+'</small>';
-  b.onclick=()=>{suit=i;try{localStorage.setItem('firstsnow2.suit',i)}catch{}dress(P,a);outfits();$('panel').close()};
+  const b=document.createElement('button');b.disabled=i>0&&!cleared.has(i-1);b.classList.toggle('sel',!paired&&suit===i);
+  b.innerHTML='<i style="background:linear-gradient(90deg,'+a.slice(1).map((v,i)=>'#'+v.toString(16).padStart(6,'0')+' '+i*33+'% '+(i+1)*33+'%').join(',')+')"></i>'+a[0]+'<small>'+(b.disabled?i+'단계 승리 후 열림':!paired&&i===suit?'입는 중':'입어 보기')+'</small>';
+  b.onclick=()=>{paired=false;suit=i;try{localStorage.setItem('firstsnow2.paired',0);localStorage.setItem('firstsnow2.suit',i)}catch{}dress(P,a);outfits();$('panel').close()};
   $('looks').append(b);
  });
 }
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  for(const id of ['gear','rounds','help','atlas'])$(id).hidden=b.dataset.open!==id;
  if(b.dataset.open==='atlas')drawAtlas();
- if(b.dataset.open==='gear')drawProfile();
+ if(b.dataset.open==='gear'){drawProfile();drawFaces()}
  if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
   $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요. 함께 놀 때는 모두 같은 날씨를 사용해요. 혼자 놀기와 함께 놀기 마을에서는 잠시 멈춤을 누르면 기념사진을 찍을 수 있어요.';
@@ -4584,7 +4804,7 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
 };
-$('helpDone').onclick=$('close').onclick=()=>$('panel').close();
+$('wearDone').onclick=$('helpDone').onclick=$('close').onclick=()=>$('panel').close();
 $('panel').onclick=e=>{if(e.target===$('panel')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
 let homeLevel=0;
 function chooseHomeLevel(index){
@@ -4664,7 +4884,7 @@ function lobby(){
  home.visible=true;P.m.root.visible=C.m.root.visible=true;
  clearBalls(); for(const b of parts)scene.remove(b.m);parts.length=0;
  for(const d of decals){scene.remove(d.m);d.m.material.dispose()}decals.length=0;
- dress(P,wardrobe[suit]); dress(C,rivals[0]);snowman.model.visible=true;snowman.model.rotation.y=-.32;
+ homeLooks();dress(C,rivals[0]);snowman.model.visible=true;snowman.model.rotation.y=-.32;
  for(const c of fighters)Object.assign(c,{ammo:2,invuln:0,flash:0,stun:0,throwAnim:0,crouchAmt:0,crouch:false,gathering:false,winding:false,kb:new V3()});
  showProfile();syncLevelProgress();chooseHomeLevel(suggestedLevel());homeView(skyView);
  lobbyFrame();
@@ -4856,7 +5076,7 @@ function tickWinter(dt){
  }
 }
 function prepareWinter(){
- stats={throw:0,wall:0,roll:0,block:0};botTimer=5;dress(P,wardrobe[suit]);dress(C,rivals[trialStage??0]);$('pipsCpu').nextElementSibling.textContent=rivals[trialStage??0][0];
+ stats={throw:0,wall:0,roll:0,block:0};botTimer=5;homeLooks();dress(C,rivals[trialStage??0]);$('pipsCpu').nextElementSibling.textContent=rivals[trialStage??0][0];
  for(const p of piles){p.depth=1;p.o.h=.75;p.o.mound.scale.y=1}
 }
 function clearWinter(){
@@ -4930,7 +5150,7 @@ function batchFixed(parent,material){
  m.computeBoundingSphere();parent.add(m)
 }
 for(const f of fighters){
- batchFixed(f.m.face,f.m.hat);batchFixed(f.m.upper,f.m.jacket);batchFixed(f.m.pom,f.m.pom.material);
+ batchFixed(f.m.classic,f.m.hat);batchFixed(f.m.upper,f.m.jacket);batchFixed(f.m.pom,f.m.pom.material);
 }
 for(const mat of [carrot,berry,snowMat])batchFixed(home,mat);
 
@@ -5121,7 +5341,7 @@ function spawnHelpers(){
    const i=runners.length,blue=i%2===0;
    const c=makeFighter(false,{jacket:blue?0x1171ca:0xde3850,hat:[0x53dbff,0xff81a3,0x54ffaf,0xffaf47][i]});
    c.blue=blue;c.nickname=['민준','예린','수아','건우'][i];runners.push(c);
-   softShadow(c.m.root,1.38,.96);batchFixed(c.m.face,c.m.hat);batchFixed(c.m.upper,c.m.jacket);
+   softShadow(c.m.root,1.38,.96);batchFixed(c.m.classic,c.m.hat);batchFixed(c.m.upper,c.m.jacket);
    ringAt(c.m.root,0,0,.68,.09,luminous(blue?0x1599ff:0xef3157));
    const t=canvasTex(192,64,g=>{g.fillStyle=blue?'#165697':'#b63248';g.fillRect(0,0,192,64);g.fillStyle='white';g.font='37px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c.nickname,96,34)});
    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
@@ -5129,7 +5349,7 @@ function spawnHelpers(){
  }
  [ally,opponent]=runners;
  for(const [i,c] of activeTeam().entries()){
-  c.lane=i>1?-1:1;c.m.root.visible=true;
+  changeLook(c.m,villagers.map((_,j)=>j).filter(j=>j!==P.m.look&&j!==C.m.look)[i]);c.lane=i>1?-1:1;c.m.root.visible=true;
   c.pos.set(4.4*c.lane,0,c.blue?8:-8);c.prev.copy(c.pos);c.kb.set(0,0,0);c.vel.set(0,0,0);
   Object.assign(c,{yaw:c.blue?0:Math.PI,pitch:.3,invuln:0,stun:0,throwCd:0,throwAnim:0,flash:0,ammo:4,winding:false,crouch:false,gathering:false,gatherT:0,crouchAmt:0,delay:1.8+i*.75,path:[],retarget:0,goal:0,refill:false,windup:0,powder:0});
   animateFighter(c,.02);
@@ -5290,14 +5510,14 @@ function victoryPhoto(){
   for(let i=0;i<5;i++){
    const kid=makeFighter(false,{jacket:0x2757b2,hat:0xfabe21});
    portraitKids.add(kid.m.root);softShadow(kid.m.root,1.6,.94);
-   kid.m.root.userData.kid=kid;batchFixed(kid.m.face,kid.m.hat);batchFixed(kid.m.upper,kid.m.jacket);
+   kid.m.root.userData.kid=kid;batchFixed(kid.m.classic,kid.m.hat);batchFixed(kid.m.upper,kid.m.jacket);
   }
   portraitKids.visible=false;scene.add(portraitKids)
  }
- const colors=[rivals[5],rivals[0],wardrobe[suit],rivals[9],wardrobe[4]];
+ const colors=[rivals[5],rivals[0],paired?villagers[faceChoice]:wardrobe[suit],rivals[9],wardrobe[4]];
  portraitKids.children.forEach((root,i)=>{
   const kid=root.userData.kid;
-  dress(kid,colors[i]);root.position.set((i-2)*1.22,0,-8.2-.18*Math.abs(i-2));root.rotation.y=Math.PI-(i-2)*.137;
+  changeLook(kid.m,(faceChoice+i+8)%10);dress(kid,colors[i]);root.position.set((i-2)*1.22,0,-8.2-.18*Math.abs(i-2));root.rotation.y=Math.PI-(i-2)*.137;
   kid.m.armR.rotation.set(i===0?2.4:1.03,i===1?.7:0,i===0?.74:.2);
   kid.m.armL.rotation.set(i===4?2.55:.27,0,i===4?-.88:-.2);
   kid.m.held.visible=i!==0;kid.m.face.rotation.z=.09*(i%2?1:-1)
@@ -6486,7 +6706,7 @@ function doorView(join,msg=''){
 }
 function showDoor(join=false,msg=''){
  if(state!=='menu')return;
- doorView(join,msg);door.showModal();door.scrollTop=0
+ $('doorLook').textContent=villagers[faceChoice][0];doorView(join,msg);door.showModal();door.scrollTop=0
 }
 $('winterStart').onclick=()=>showDoor(!!$('codeInput').value);
 $('newTab').onclick=()=>doorView(false);$('joinTab').onclick=()=>doorView(true);
@@ -6508,6 +6728,7 @@ function connectWinter(hello){
  const resuming=hello.t==='back',local=['127.0.0.1','localhost'].includes(location.hostname);
  const endpoint=local?'ws://'+location.host+'/winter':'wss://snowball-alley-improved.onrender.com/winter';
  if(!resuming){
+  hello.look=faceChoice;hello.coat=paired?-1:suit;
   if(!local)fetch('https://snowball-alley-improved.onrender.com/healthz',{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
   for(const id of ['newTab','joinTab','enterWinter'])$(id).disabled=true;
   $('doorNote').textContent='방에 연결하고 있어요. 서버가 쉬고 있으면 1분 정도 걸릴 수 있어요.'
@@ -6536,6 +6757,7 @@ function connectWinter(hello){
    applyRoom(m.info);arrive(m);P.ammo=m.ammo;updateHUD();
    $('hint').classList.add('hidden');hintT=0;
    if(!resuming&&hello.t==='create')openRoom();
+   else if(!resuming&&P.m.look!==faceChoice)tell('친구와 모습이 같아서 이 방에서는 ‘'+villagers[P.m.look][0]+'’ 모습으로 놀아요.',4500);
    else tell(resuming?'다시 연결됐어요!':'방에 들어왔어요. 왼쪽 지도에서 친구를 찾아요.');
    return
   }
@@ -6664,15 +6886,19 @@ function applyRoom(info){
   }
   if(!initial)tell(playNames[info.mode]+' · '+playRules[info.mode],3200)
  }
+ function wear(c,p){
+  styleKid(c,villagers[p.look]?p.look:(p.id-1)%10,p.coat??-1,p.side)
+ }
+ const me=mineNow();if(me)wear(P,me);
  const live=info.people.filter(p=>p.live&&p.id!==a.id);
  for(const [id,c] of a.peers)if(!live.some(p=>p.id===id)){dropPeer(c);a.peers.delete(id)}
  for(const p of live){
   let c=a.peers.get(p.id);
   if(!c){
    c=makeFighter(false,{jacket:thread[p.id%6],hat:thread[(p.id+2)%6]});
-   c.dest=new V3();c.nick=p.name;c.turn=0;c.m.root.visible=false;a.peers.set(p.id,c)
+   batchFixed(c.m.classic,c.m.hat);batchFixed(c.m.upper,c.m.jacket);batchFixed(c.m.pom,c.m.pom.material);c.dest=new V3();c.nick=p.name;c.turn=0;c.m.root.visible=false;a.peers.set(p.id,c)
   }
-  if(c.side!==p.side){c.side=p.side;c.m.jacket.color.setHex(p.side===2?0xed462d:p.side===1?0x2674e9:thread[p.id%6]);labelPeer(c,c.nick)}
+  wear(c,p);if(c.side!==p.side){c.side=p.side;labelPeer(c,c.nick)}
  }
  for(const f of [...friends]){
   const d=info.snow.find(d=>d.id===f.d.id);
@@ -6859,7 +7085,7 @@ function onlineFrame(dt){
   if(resting){
    seated(c,now*.001);syncTray(c,resting)
   }else{unseat(c);clearTray(c)}
-  c.tag.position.y=resting?2.12:2.38;
+  c.tag.position.y=(resting?2.12:2.38)+(c.m.look===1?.092:0);
   const scale=THREE.MathUtils.clamp(c.pos.distanceTo(camera.position)*.105,.38,2.6);
   c.tag.scale.set(1.72*scale,.43*scale,1);
  }
@@ -7079,7 +7305,7 @@ function makeDiningPose(m){
  const lids=new THREE.Group();m.face.add(lids);
  for(const s of [-1,1]){
   const lid=new THREE.Mesh(new THREE.TorusGeometry(.039,.010,6,12,2.58),m.smile.material);
-  lid.position.set(s*.11,-.036,-.314);lid.rotation.set(0,-s*.34,.28);lids.add(lid)
+  lid.position.set(s*m.eyeSpace,-.036,-.314+(m.eyeSpace-.11)*.4);lid.rotation.set(0,-s*.34,.28);lids.add(lid)
  }
  const lips=new THREE.Group();m.face.add(lips);lips.position.set(0,-.092,-.31);
  orb(lips,m.smile.material,0,0,0,.05,.043,.012);
@@ -7105,12 +7331,12 @@ function expression(m,open,blink,joy,chew,sip){
  lids.visible=blink>.78;
  m.eyes.forEach((eye,i)=>{
   eye.visible=!lids.visible;
-  eye.scale.y=(i%2?.011:.047)*(1-.87*blink);
+  eye.scale.y=(i%2?.011:.047)*m.eyeSize*(1-.87*blink);
   if(i%2)eye.position.y=.002-.015*blink
  });
  lips.visible=open>.08;m.smile.visible=!lips.visible;
  lips.scale.set(sip?.53:1+.17*open,.34+.81*open,1);
- m.smile.scale.set(1+.3*joy-.42*chew,1+.22*joy-.49*chew,1);
+ m.smile.scale.set(m.grin+.3*joy-.42*chew,1.9-m.grin*.9+.22*joy-.49*chew,1);
  m.smile.position.y=-.083-.008*chew;
  for(const cheek of cheeks){
   cheek.scale.set(.058+.011*joy,.03+.009*joy,.022+.015*chew);
@@ -7147,13 +7373,13 @@ function seated(c,clock){
  const wave=c.wave>0&&!(c===P?meal?.active:c.tray?.[4]);
  m.armL.visible=wave;
  m.upper.rotation.x=m.upper.position.z=m.face.rotation.y=0;
- m.face.rotation.x=-.035+.025*Math.sin(clock*2.6);
+ m.face.rotation.x=-.035+.025*Math.sin(clock*2.6+m.look*1.86);
  for(const arm of m.dining.arms){
   const show=arm.side<0||!wave;
   for(const item of [arm.upper,arm.lower,arm.glove,arm.thumb])item.visible=show;
   tableArm(m,arm,new V3(-arm.side*.328,.768,-.45))
  }
- const blink=Math.max(0,1-Math.abs(clock%4.1-2.4)/.106);
+ const blink=Math.max(0,1-Math.abs((clock+m.look*.62)%4.1-2.4)/.106);
  expression(m,0,blink,0,0,false)
 }
 function mealTick(dt){
@@ -7191,7 +7417,7 @@ function liftSnack(c,a,t){
  m.upper.position.y+=.66*(1-Math.cos(angle))+.014*chew;
  m.face.rotation.x=-.035-.09*lean+(sip&&!straw?.2:-.045)*tilt+.035*chew+.06*relish;
  m.face.rotation.y=-side*.11*reach;
- m.face.rotation.z=side*(.04*lift+.105*relish);
+ m.face.rotation.z=side*(.04*lift+(.077+.013*(m.look%4))*relish);
  const mouth=new V3(0,-.092,-.318).applyEuler(m.face.rotation).add(m.face.position).applyEuler(m.upper.rotation).add(m.upper.position);
  const lip=new V3(a.x-mouth.x,mouth.y,a.z-mouth.z);
  const left=sip?a.sips:a.bites;
