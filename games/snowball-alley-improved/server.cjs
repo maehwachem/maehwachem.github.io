@@ -528,7 +528,7 @@ function winterServer(server,publicOrigin){
  const men=r=>open(r)?r.snow:r.mode==='show'?r.entries:[];
  function info(r){
   return {t:'info',code:r.code,host:r.host,cap:r.cap,mode:r.mode,round:r.round,size:r.size,track:tracks[r.mode],result:r.result,
-   people:list(r).map(p=>({id:p.id,name:p.name,side:p.side,live:!!p.s})),snow:men(r),walls:open(r)?r.walls:[],vote:r.vote,
+   people:list(r).map(p=>({id:p.id,name:p.name,side:p.side,live:!!p.s,look:p.look,coat:p.coat})),snow:men(r),walls:open(r)?r.walls:[],vote:r.vote,
    votes:r.vote?list(r).filter(p=>p.vote).length:0};
  }
  function sync(r){all(r,info(r))}
@@ -753,6 +753,11 @@ function winterServer(server,publicOrigin){
    if(!name)return fail('한글이나 숫자, 영문으로 별명을 적어요.');
    if(list(r).some(o=>o.name===name))return fail('이미 쓰는 별명이에요. 다른 별명을 골라 주세요.');
    p={name,id:++r.serial,s,key:randomBytes(24).toString('hex'),x:0,z:0,score:0,side:0,cool:0,shield:0,emote:0,ammo:5};
+   // 재접속을 기다리는 친구의 모습도 유지한다. 방마다 최대 열 명이다.
+   const used=new Set(list(r).map(o=>o.look));
+   p.look=Number.isInteger(m.look)&&m.look>=0&&m.look<10?m.look:0;
+   while(used.has(p.look))p.look=(p.look+1)%10;
+   p.coat=Number.isInteger(m.coat)&&m.coat>=0&&m.coat<=10?m.coat:-1;
    r.members.set(p.id,p);place(r,p,r.members.size-1)
   }
   r.active=Date.now();s.player=p;s.room=r;
