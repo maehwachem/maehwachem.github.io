@@ -555,6 +555,62 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 }
 
 </style>
+<style>
+#splash h1{margin-bottom:3.7vh}
+#startView,#route{background:#163558ed;border:2px solid #e5f6ff;border-radius:22px;box-shadow:0 4px #122b48a1,0 6px 15px #14284436;display:flex;align-items:center;color:white}
+#route{margin:0 0 16px;gap:6px;padding:6px 5px}
+#route button,#startView button{display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;font-family:inherit;border:0;background:transparent;min-height:42px}
+#route button{width:39px;padding:0;border-radius:16px;background:#34577c}
+#route button:hover{background:#477499}
+#route svg,#startView svg{width:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;fill:none}
+.trail{flex:1;margin:0 5px}
+#course,#stops{display:flex;align-items:center;justify-content:space-between}
+#routeName{font-size:clamp(15px,1.36vw,20px);white-space:nowrap}
+#wins{color:#ffda73;font-size:14px}
+#stops{margin:9px 4px 2px;height:3px;background:#55789c;border-radius:2px}
+#stops span{width:8px;height:8px;border-radius:50%;background:#7793ab;box-shadow:0 0 0 2px #163558}
+#stops .open{background:#ecfaff}
+#stops .won{background:#ffcf56}
+#stops .here{background:#ff7854;box-shadow:0 0 0 2px white,0 0 0 4px #193954}
+#startView{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));padding:4px;border-radius:30px;gap:2px}
+#startView button{font-size:16px;gap:5px;padding:0 15px;border-radius:24px}
+#startView [aria-pressed=true]{color:#16375b;background:#ffdf84}
+#startView svg{width:18px;stroke-width:2}
+@media(orientation:portrait){
+ #startView{top:calc(7vh + min(17vw,12vh) + 20px);right:50%;transform:translateX(50%);white-space:nowrap}
+ #startView button{min-height:34px;font-size:14px}
+ #splash h1{margin-bottom:0}
+}
+@media(max-height:570px),(max-width:720px){
+ #route{padding:3px;margin-bottom:10px;border-radius:17px;gap:2px}
+ #route button{min-height:36px;width:33px;border-radius:13px}
+ #routeName{font-size:14px}#wins{font-size:12px}#stops{margin-top:7px}
+ #startView{padding:3px}
+ #startView button{min-height:32px;padding:0 11px;font-size:14px}
+ #continueSolo{margin-bottom:10px}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #splash h1{margin:3px 0 12px}#startView{top:7px;right:10px}
+ #tools button{flex-direction:row;gap:3px;padding:10px 1px}
+ #tools{gap:5px;margin-top:12px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #splash h1{font-size:min(7vw,12vh)}
+ #splash:has(#continueSolo:not(.hidden)) .season{display:none}
+}
+@media(max-width:570px) and (orientation:landscape){
+ #splash{width:51%;margin-left:1%}
+ .choices{width:98%}#wins{display:none}
+ #tools svg{display:none}
+}
+@media(orientation:portrait) and (max-height:700px){
+ #splash{top:2.5%;bottom:4%}#startView{top:calc(5vh + min(17vw,12vh) + 18px)}
+ #maker{font-size:10px}
+ #splash h1{font-size:min(13.2vw,9vh)}
+ #continueSolo,#go{padding:6px}
+}
+
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -591,9 +647,14 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 
 <div id="menu" class="overlay">
   <div id="splash">
-    <div class="season">✳　우리 동네에 첫눈이 내렸다　✳</div>
+    <div class="season">❄　우리 동네에 첫눈이 내렸다　❄</div>
     <h1>골목 눈싸움<span>2</span></h1>
     <div class="choices">
+      <section id="route" aria-label="단계 선택">
+        <button id="backMap" aria-label="이전 열린 단계"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div class="trail"><div id="course"><span id="routeName"></span><span id="wins"></span></div><div id="stops" aria-hidden="true"></div></div>
+        <button id="nextMap" aria-label="다음 열린 단계"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </section>
     <button class="btn hidden" id="continueSolo">이어하기</button>
       <button id="go"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 24 5 20Z" fill="currentColor"/></svg><span id="goLabel">눈싸움 시작</span></button>
       <div id="tools">
@@ -603,7 +664,11 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
       </div>
     </div>
   </div>
-  <span id="maker">KJE　❄　첫눈 편  1–10</span>
+  <div id="startView" role="group" aria-label="시작 시점">
+    <button id="followStart"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3q0-5 8-5t8 5v3Z"/></svg>등 뒤</button>
+    <button id="skyStart"><svg viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6zM2 14l10 6 10-6"/></svg>하늘</button>
+  </div>
+  <span id="maker">KJE　❄　첫눈 편</span>
   <dialog class="card" id="panel"><button id="close" aria-label="닫기">×</button>
     <div id="rounds" hidden><h2>우리 동네</h2>
       <p class="sub" id="trialLabel">혼자 하기 · 10개 경기장</p>
@@ -645,7 +710,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
         </label>
         <button class="btn ghost open-key-settings" aria-haspopup="dialog">키 설정</button>
       </div>
-      <label class="opt hidden"><span>두 엄지 조작<small>멀리 밀면 달리기 · 눈더미에서 멈추면 자동 충전</small></span><input type="checkbox" class="simpleOption"></label>
+      <label class="opt hidden"><span>두 엄지 조작<small>멀리 밀면 달리기 · 눈밭에서 멈추면 자동으로 눈 뭉치기</small></span><input type="checkbox" class="simpleOption"></label>
       <div class="controls" id="ctlText"></div>
       <p class="sub">상대가 <b style="color:#d33;font-weight:400">팔을 번쩍 들면</b> 곧 던진다는 신호예요. 상대가 사라지면 눈 위의 발자국을 찾아봐요.</p>
       <label class="opt"><span>조준 보조<small>목표가 화면 가운데 근처에 있으면 알아서 겨눠요</small></span><input type="checkbox" id="optAssist"></label>
@@ -675,7 +740,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
 <div id="pause" class="overlay hidden">
   <div class="card">
     <h2>잠시 멈춤</h2><p id="goalText"></p><p id="thumbHelp">던지기를 톡 누르거나 끌었다 놓아 직접 겨눠요. 오른쪽 빈 곳을 누르면 상대를 다시 봐요.</p>
-    <label class="opt hidden"><span>두 엄지 조작<small>멀리 밀면 달리기 · 눈더미에서 멈추면 자동 충전</small></span><input type="checkbox" class="simpleOption"></label>
+    <label class="opt hidden"><span>두 엄지 조작<small>멀리 밀면 달리기 · 눈밭에서 멈추면 자동으로 눈 뭉치기</small></span><input type="checkbox" class="simpleOption"></label>
       <button class="btn" id="resumeBtn">계속하기</button><br>
     <button class="btn ghost" id="toMenuBtn">처음 화면으로</button>
   </div>
@@ -736,7 +801,7 @@ const $ = id => document.getElementById(id);
 
 // ================= 상수 =================
 const G = 9.8, VTHROW = 15, R_CHAR = 0.4, STAND_H = 1.88, CROUCH_H = 1.23, BALL_R = 0.12;
-const WALL_H = 1.15, WIN = 3, MAX_AMMO = 3, GATHER_T = 0.75, PILE_RANGE = 1.9, HAND_Y = 1.55;
+const WALL_H = 1.15, WIN = 3, MAX_AMMO = 3, GATHER_T = 1.1, PILE_RANGE = 1.9, HAND_Y = 1.55;
 const WALK_SPEED = 4.6, RUN_SPEED = 6.6;
 const isTouch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 
@@ -762,7 +827,14 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI;
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // ================= 렌더러 =================
-const renderer = new THREE.WebGLRenderer({ antialias: !isTouch });
+const renderer = (()=>{
+ try{return new THREE.WebGLRenderer({ antialias: !isTouch })}
+ catch(error){
+  $('menu').style.background='#193e61';
+  $('splash').innerHTML='<h1>골목 눈싸움<span>2</span></h1><p>이 브라우저에서는 3D 화면을 열 수 없어요.</p><p>Chrome이나 Safari에서 다시 열어 주세요.</p><a style="color:#ffdf92" href="https://kjelab.kr/#projects-play">게임 목록으로 돌아가기</a>';
+  throw error
+ }
+})();
 renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -932,8 +1004,8 @@ const MAPS = {
     ammo: { start: 3, max: 4 },
     bot: { firingSpots: [[-7, 9.5], [7, 9.5], [-7, -9.5], [7, -9.5], [0, 6], [0, -6], [-5.6, 0], [5.6, 0]],
       params: { windup: 0.78, err: 0.05, dodge: 0.45, wait: [0.9, 1.8], speed: 4.0, lead: 0.45, opp: 0.3, pref: 10 } },
-    hint: '가판대가 눈덩이를 막아요 · 바깥길 눈더미로 4개까지 채우고, 상대를 3번 맞히면 승리',
-    winTip: '가판대 사이를 잘 누볐어요!', loseTip: '눈덩이 3개로 버티기보다 바깥길 눈더미에서 4개를 채워 보세요.',
+    hint: '가판대가 눈덩이를 막아요 · 어디서든 4개까지 뭉치고, 상대를 3번 맞히면 승리',
+    winTip: '가판대 사이를 잘 누볐어요!', loseTip: '가판대 뒤에 숨어 눈을 뭉쳐 보세요. 눈더미 옆에서는 더 빨라요.',
   },
   // 전반전 마지막 경기 눈사람 지키기 규칙. 가운데는 트이고 양옆에 담·눈더미
   plaza: {
@@ -1535,6 +1607,8 @@ const P = makeFighter(true, { jacket: 0x3b82f6, hat: 0xffc83d });
 const C = makeFighter(false, { jacket: 0xe0473f, hat: 0x2f9e6e });
 const fighters = [P, C];
 const heightOf = c => STAND_H - (STAND_H - CROUCH_H) * c.crouchAmt;
+const canPack = c => mapId !== 'rink' || !iceZone(c.pos.x,c.pos.z) || nearPile(c);
+const packTime = c => nearPile(c) ? .6 : GATHER_T;
 const nearPile = c => piles.some(p => Math.hypot(p.x - c.pos.x, p.z - c.pos.z) < PILE_RANGE);
 function handPos(c, yaw = c.yaw) {
   const f = fwd(yaw), r = rightV(yaw);
@@ -2103,7 +2177,7 @@ function updateThumb(dt){
    if(darkTarget()||Math.abs(angDiff(P.yaw,thumb.bearing))<.045)thumb.bearing=null;
    else{quickTurn(thumb.bearing,dt);return}
  }
- if(thumb.seek&&P.ammo===0&&!nearPile(P)){
+ if(thumb.seek&&P.ammo===0&&!canPack(P)){
    quickTurn(yawTo(P.pos,thumb.seek),dt);
    return;
  }
@@ -2224,7 +2298,7 @@ throwButton.addEventListener('touchstart',e=>{
  if(!quick){playerThrow();return}
  if(thumb.shot!==null||touch.aimId!==null||P.stun>0)return;
  if(P.ammo<=0&&!pushing){
-   if(!nearPile(P)){thumb.seek=nearestSnow();thumb.bearing=null;thumb.look=0}
+   if(!canPack(P)){thumb.seek=nearestSnow();thumb.bearing=null;thumb.look=0}
    return;
  }
  const t=e.changedTouches[0];
@@ -2268,19 +2342,19 @@ tbtn('bGather', () => { touch.gather = true; $('bGather').classList.add('on'); i
   () => { touch.gather = false; $('bGather').classList.remove('on'); gatherCtl.held = false; },
   () => { touch.gather = false; $('bGather').classList.remove('on'); cancelGather(true); });
 
-// ----- 시험 판 모바일 눈 뭉치기: 짧게=1개, 길게=0.75초마다 계속, 떼면 진행 중인 1개까지 -----
+// ----- 시험 판 모바일 눈 뭉치기: 짧게=1개, 길게=계속, 떼면 진행 중인 1개까지 -----
 const gatherCtl = { active: false, held: false };
 const trialGatherMode = () => trialStage !== null && isTouch;
 function gatherPress() {
   if (state !== 'play' || !trialGatherMode()) return;
-  if (!nearPile(P)) { showMsg('파란 원 안에서 눌러요', '#cfe6ff', 0.8); return; }
+  if (!canPack(P)) { showMsg('빙판을 벗어나 눈밭에서 뭉쳐요', '#cfe6ff', 0.8); return; }
   if (P.ammo >= maxAmmo) { showMsg('눈덩이가 가득 찼어요', '#cfe6ff', 0.8); return; }
   if (P.stun > 0 || P.winding) return;
   gatherCtl.active = true; gatherCtl.held = true;
-  $('bGather').classList.add('prog'); $('bGather').style.setProperty('--p', P.gatherT / GATHER_T);
+  $('bGather').classList.add('prog'); $('bGather').style.setProperty('--p', P.gatherT / packTime(P));
 }
 function cancelGather(log = false) {
-  if (log && gatherCtl.active && P.gatherT > 0) logTrial('gatherCancel', { progress: +(P.gatherT / GATHER_T).toFixed(2) });
+  if (log && gatherCtl.active && P.gatherT > 0) logTrial('gatherCancel', { progress: +(P.gatherT / packTime(P)).toFixed(2) });
   gatherCtl.active = gatherCtl.held = false;
   if (!teamSession?.round) P.gatherT = 0;
   $('bGather').classList.remove('prog'); $('bGather').style.setProperty('--p', 0);
@@ -2441,10 +2515,12 @@ const practiceLessons = [
   { title: '담 너머로 던지기', x: -3.3, z: 18.4, target: [-3, 9.3], pitch: 0,
     text: '담 뒤의 눈사람이 목표예요. 조준을 조금씩 높여 담 위로 던져보세요.' },
   { title: '눈덩이 다시 뭉치기', x: -3, z: 19.4, pitch: 0.03,
-    text: '앞쪽 파란 원 안으로 이동해 눈덩이 하나를 뭉쳐보세요.' },
+    text: '지금 서 있는 눈밭에서 눈덩이 하나를 뭉쳐 보세요.' },
 ];
 
+let walkedInLesson=false;
 function setPracticeStep(step) {
+  walkedInLesson=false;
   practiceStep = step;
   resetCamera();
   practiceHit = false;
@@ -2468,7 +2544,7 @@ function setPracticeStep(step) {
 
 function updatePracticeCopy(){
  if(practiceStep===null||!practiceLessons[practiceStep])return;
- $('practiceText').textContent=quick?['주황 점선이 보이면 오른쪽 던지기를 톡 눌러요.','던지기를 위로 끌다가 점선이 주황색이 되면 손을 떼요.','파란 원 안에서 멈추면 자동으로 눈을 뭉쳐요.'][practiceStep]:practiceLessons[practiceStep].text;
+ $('practiceText').textContent=quick?['주황 점선이 보이면 오른쪽 던지기를 톡 눌러요.','던지기를 위로 끌다가 점선이 주황색이 되면 손을 떼요.','눈밭을 조금 걸어 보세요. 멈추면 눈을 뭉쳐요.'][practiceStep]:practiceLessons[practiceStep].text;
 }
 function resetRound() {
   resetCamera();
@@ -2518,7 +2594,7 @@ function updateSoloContinue() {
   const available = save && (save.mode !== 'trial' || unlocked(save.stage));
   button.classList.toggle('hidden', !available);
   if (available) {
-    const title = save.mode === 'trial' ? `레벨 ${save.stage + 1} · ${MAPS[TRIAL_MAPS[save.stage]].title}` :
+    const title = save.mode === 'trial' ? `${save.stage + 1}단계 · ${MAPS[TRIAL_MAPS[save.stage]].title}` :
       save.mode === 'guard' ? '눈사람 지키기' : '골목 자유 대결';
     button.textContent = '이어하기 · ' + title;
   }
@@ -2710,7 +2786,7 @@ $('titleBookBtn').addEventListener('click', showTitleBook);
 setFollowingOpponent(followingOpponent);
 $('optAssist').checked = true;
 if (isTouch) {
-  const classicCopy = '<b>왼쪽 조이스틱</b>으로 이동 · <b>달리기</b>를 눌러 켜기·끄기<br><b>상대 추적</b>을 켜면 보이는 상대를 계속 바라봐요<br><b>오른쪽 화면</b>을 위아래로 끌어 조준 높이 조절 · 좌우로 끌면 추적 해제<br><b>숙이기</b>로 담 뒤에 숨기 · 눈더미 근처에서 <b>눈 뭉치기</b> 길게 누르기';
+  const classicCopy = '<b>왼쪽 조이스틱</b>으로 이동 · <b>달리기</b>를 눌러 켜기·끄기<br><b>상대 추적</b>을 켜면 보이는 상대를 계속 바라봐요<br><b>오른쪽 화면</b>을 위아래로 끌어 조준 높이 조절 · 좌우로 끌면 추적 해제<br><b>숙이기</b>로 담 뒤에 숨기 · 눈밭 어디서든 <b>눈 뭉치기</b> 길게 누르기';
   const options=document.querySelectorAll('.simpleOption');
   const hudHead=document.createElement('div');hudHead.id='hudHead';
   const applyMobile=enabled=>{
@@ -2726,7 +2802,7 @@ if (isTouch) {
      $('hud').prepend($('scoreMode'));$('hud').after($('stageNotice'));hudHead.remove();
      throwButton.textContent='던지기';
     }
-    $('ctlText').innerHTML=quick?'<b>왼쪽</b>을 짧게 밀면 걷고, 길게 밀면 달려요.<br><b>던지기</b>를 톡 누르거나 끌어서 조준한 뒤 손을 떼요.<br><b>오른쪽 빈 곳</b>을 밀면 둘러보고, 탭하면 다시 상대를 봐요.<br><b>눈이 없을 때</b> 파란 버튼을 누르면 눈더미 쪽을 봐요. 파란 원 안에서 멈추면 눈을 뭉쳐요.':classicCopy;
+    $('ctlText').innerHTML=quick?'<b>왼쪽</b>을 짧게 밀면 걷고, 길게 밀면 달려요.<br><b>던지기</b>를 톡 누르거나 끌어서 조준한 뒤 손을 떼요.<br><b>오른쪽 빈 곳</b>을 밀면 둘러보고, 탭하면 다시 상대를 봐요.<br><b>눈밭</b> 어디서든 멈추면 눈을 뭉쳐요. 파란 원 안에서는 더 빨라요.':classicCopy;
     updatePracticeCopy();
     if(state==='paused'){$('hint').classList.add('hidden');$('prompt').classList.add('hidden')}
   };
@@ -2747,7 +2823,7 @@ if (isTouch) {
     clearKeys();
     for (const select of selects) select.value = keyboardLayout;
     const key = action => keyName(activeBindings[action]);
-    $('ctlText').innerHTML = `<b>${moveLabel()}</b> 이동 · <b>${key('run')}</b> 누르고 달리기<br><b>${aimLabel()}</b> 조준 · <b>${key('throw')}</b> 던지기<br>마우스로 조준하고 클릭으로 던져도 돼요<br><b>${key('track')}</b> 상대 추적 · <b>${key('crouch')}</b> 누르기 또는 <b>${key('crouchToggle')}</b>로 숙이기<br><b>${key('gather')}</b> 누르고 눈 뭉치기 · <b>${key('pause')} / Esc</b> 일시정지<br><b>Tab</b>으로 메뉴 이동 · <b>Enter</b>로 선택`;
+    $('ctlText').innerHTML = `<b>${moveLabel()}</b> 이동 · <b>${key('run')}</b> 누르고 달리기<br><b>${aimLabel()}</b> 조준 · <b>${key('throw')}</b> 던지기<br>마우스로 조준하고 클릭으로 던져도 돼요<br><b>${key('track')}</b> 상대 추적 · <b>${key('crouch')}</b> 누르기 또는 <b>${key('crouchToggle')}</b>로 숙이기<br><b>${key('gather')}</b> 누르고 눈밭 어디서든 눈 뭉치기 · <b>${key('pause')} / Esc</b> 일시정지<br><b>Tab</b>으로 메뉴 이동 · <b>Enter</b>로 선택`;
   };
   const dialog = $('keySettings'), status = $('keySettingStatus');
   let draft = null, capturing = null;
@@ -2885,7 +2961,7 @@ function updateHUD() {
   $('ammoMe').innerHTML = ballsHTML(P.ammo); $('ammoCpu').innerHTML = ballsHTML(C.ammo, true);
 }
 function showMsg(text, color = '#fff', t = 1.2) { const m = $('msg'); m.textContent = text; m.style.color = color; m.style.opacity = 1; msgT = t; }
-const skyTips=['주황 점선일 때 민준이를 세 번 맞혀요','샛길로 돌거나 담 위로 높게 던져요','놀이 탑 양쪽으로 돌아갈 수 있어요','장터 바깥의 눈더미에서 눈을 뭉쳐요','우리 눈사람을 지키고 빨간 눈사람을 맞혀요','빙판에서 숙이면 멈춰요','왕눈덩이를 굴려 맞히면 두 점이에요','어두운 곳에서는 발자국을 따라가요','민준이와 한 팀으로 세 점을 내요','빨간 눈사람의 방패를 깨고 세 번 맞혀요'];
+const skyTips=['주황 점선일 때 민준이를 세 번 맞혀요','샛길로 돌거나 담 위로 높게 던져요','놀이 탑 양쪽으로 돌아갈 수 있어요','가판대 뒤에서 눈을 뭉치면 안전해요','우리 눈사람을 지키고 빨간 눈사람을 맞혀요','빙판에서 숙이면 멈춰요','왕눈덩이를 굴려 맞히면 두 점이에요','어두운 곳에서는 발자국을 따라가요','민준이와 한 팀으로 세 점을 내요','빨간 눈사람의 방패를 깨고 세 번 맞혀요'];
 function showHint(text) {
  if(skyView&&trialStage!==null&&text===mapCfg.hint)text=skyTips[trialStage];
  if(!text){$('hint').classList.add('hidden');return} const h = $('hint'); h.textContent = text; h.classList.remove('hidden'); hintT = 7; }
@@ -2964,9 +3040,9 @@ function updateFighter(c, dt) {
   const crouchT = (c.crouch || c.gathering) && !c.winding ? 1 : 0;
   c.crouchAmt += (crouchT - c.crouchAmt) * Math.min(1, dt * 10);
   if (c.winding) { c.windup -= dt; if (c.windup <= 0) release(c); }
-  if (c.gathering && nearPile(c) && c.ammo < maxAmmo && c.stun <= 0) {
+  if (c.gathering && canPack(c) && c.ammo < maxAmmo && c.stun <= 0) {
     c.gatherT += dt;
-    if (c.gatherT >= GATHER_T * (c.isPlayer ? 1 : 1.15)) { c.ammo++; if(practiceStep===null) scoop(c); c.gatherT = 0; if (c.isPlayer) { sfx.pop(); onPlayerGathered(); } updateHUD(); }
+    if (c.gatherT >= packTime(c) * (c.isPlayer ? 1 : 1.15)) { c.ammo++; if(practiceStep===null) scoop(c); c.gatherT = 0; if (c.isPlayer) { sfx.pop(); onPlayerGathered(); } updateHUD(); }
   } else c.gatherT = 0;
   c.throwAnim = Math.max(0, c.throwAnim - dt);
   animateFighter(c, dt);
@@ -2983,7 +3059,7 @@ function animateFighter(c, dt) {
   m.upper.position.y = -0.65 * ca;
   for (let i = 0; i < 2; i++) { m.legs[i].position.y = hip; m.legs[i].scale.y = Math.max(0.12, hip / 0.75); m.legs[i].rotation.x = i ? sw : -sw; }
   let rT = -sw * 0.8, lT = sw * 0.8;
-  if (c.gathering && c.ammo < maxAmmo && nearPile(c)) { rT = lT = -1.0 + Math.sin(performance.now() / 120) * 0.25; }
+  if (c.gathering && c.ammo < maxAmmo && canPack(c)) { rT = lT = -1.0 + Math.sin(performance.now() / 120) * 0.25; }
   if (c.winding) { rT = -2.75; lT = 0.9; }
   else if (c.throwAnim > 0) { rT = 1.3; lT = -0.4; }
   const k = Math.min(1, dt * (c.winding ? 14 : 12));
@@ -3019,17 +3095,18 @@ function updatePlayer(dt) {
   }
   P.crouch = !!(actionHeld('crouch') || crouchToggle);
   if(pushing){P.gathering=false;cancelGather()}else if(quick){
-    const still=Math.hypot(mx,my)<.025&&P.stun<=0&&!P.winding&&thumb.shot===null&&nearPile(P)&&P.ammo<maxAmmo;
+    if(practiceStep===2&&Math.hypot(mx,my)>.1)walkedInLesson=true;
+    const still=(practiceStep!==2||walkedInLesson)&&Math.hypot(mx,my)<.025&&P.stun<=0&&!P.winding&&thumb.shot===null&&canPack(P)&&P.ammo<maxAmmo;
     thumb.idle=still?thumb.idle+dt:0;
-    P.gathering=still&&thumb.idle>=.12;
+    P.gathering=still&&thumb.idle>=(nearPile(P)?.12:.3);
   }else if (trialGatherMode()) {
     // 이동 조작·범위 이탈·맞음·던지기는 미완성분 취소
     const moving = Math.hypot(mx, my) > 0.3;
-    if (gatherCtl.active && (moving || !nearPile(P) || P.stun > 0 || P.winding || P.ammo >= maxAmmo)) cancelGather(true);
+    if (gatherCtl.active && (moving || !canPack(P) || P.stun > 0 || P.winding || P.ammo >= maxAmmo)) cancelGather(true);
     P.gathering = gatherCtl.active;
   } else {
     P.gathering = !!gatherHeld() && !P.winding &&
-      P.stun <= 0 && nearPile(P) && P.ammo < maxAmmo;
+      P.stun <= 0 && canPack(P) && P.ammo < maxAmmo;
   }
   if (P.stun > 0 || P.gathering) mx = my = 0;
   const speed = pushing ? 3.2 : P.crouchAmt > 0.5 ? 2.0 : run && !P.crouch ? RUN_SPEED : WALK_SPEED;
@@ -3099,7 +3176,7 @@ function aiDecide(closer = false) {
     aiGoTo(P.pos.x>0?4.65:-4.65,-2.5,'cover');return;
   }
   if (C.ammo === 0 || (C.ammo < maxAmmo && Math.random() < 0.2 && dP > 9)) {
-    if (nearPile(C)) { ai.state = 'reload'; return; }
+    if (nearPile(C) || (C.ammo === 0 && canPack(C))) { ai.state = 'reload'; return; }
     const B = mapCfg.bot, pileList = B?.piles ? piles.filter(p => B.piles.some(q => q[0] === p.x && q[1] === p.z)) : piles;
     let best = null, bs = -1e9;
     for (const p of pileList) {
@@ -3256,7 +3333,7 @@ function aiUpdate(dt) {
       break;
     case 'reload':
       turnTo(C, toP, dt, 6);
-      if (!nearPile(C)) { aiDecide(); break; }
+      if (!canPack(C)) { aiDecide(); break; }
       C.gathering = true;
       if (C.ammo >= maxAmmo || (C.ammo >= 1 && dist2(C.pos, P.pos) < 7 && Math.random() < dt * 2)) { C.gathering = false; ai.state = 'think'; ai.timer = 0.1; }
       break;
@@ -3289,8 +3366,8 @@ function aiStrafeUpdate(dt) {
     C.pitch = ai.shot.pitch;
     return;
   }
-  if (ai.state === 'reload' || C.ammo === 0) { // 자기 눈더미에서 다시 채움
-    if (nearPile(C)) {
+  if (ai.state === 'reload' || C.ammo === 0) { // 눈밭에서 다시 채움
+    if (canPack(C)) {
       ai.path = []; turnTo(C, toP, dt, 6);
       if (C.ammo < maxAmmo) { C.gathering = true; ai.state = 'reload'; return; }
       ai.state = 'strafe'; ai.timer = randR(B.throwEvery);
@@ -3400,7 +3477,7 @@ function updateSkySignals(){
  ptr.hidden=true;skyMarks.visible=skyView&&['countdown','play','ending'].includes(state);
  if(!skyMarks.visible)return;
  const hidden=darkTarget(),goal=practiceStep!==null?snowman:playerGoal();
- const supply=quick&&!P.ammo&&!pushing&&nearestSnow();
+ const supply=quick&&!P.ammo&&!canPack(P)&&!pushing&&nearestSnow();
  const mark=supply||goal?.pos;
  meHalo.position.copy(P.pos);meHalo.position.y+=slope()*P.pos.z;
  haloNormal.set(0,1,-slope()).normalize();
@@ -3427,7 +3504,7 @@ function skyCamera(dt){
  const thin=camera.aspect<.95;
  const baseSpan=thin?Math.min(39,Math.max(28,16/camera.aspect)):Math.max(20,Math.min(26,38/camera.aspect));
  const target=practiceStep!==null?snowman:playerGoal();
- const goal=quick&&!P.ammo&&!pushing?nearestSnow():darkTarget()||practiceStep===2?null:target?.pos;
+ const goal=quick&&!P.ammo&&!canPack(P)&&!pushing?nearestSnow():darkTarget()||practiceStep===2?null:target?.pos;
  const distance=goal?Math.max(Math.abs(P.pos.z-goal.z)*(slope()?1.09:1),Math.abs(P.pos.x-goal.x)/camera.aspect):0;
  const want=Math.max(baseSpan,Math.min(thin?47:31,distance*(thin?1.56:1.36)));
  const span=skyCenter?skyCenter.y+(want-skyCenter.y)*(1-Math.exp(-2.1*dt)):want;
@@ -3491,9 +3568,9 @@ function updateAim() {
   aimLine.visible = aimRing.visible = aimDot.visible = show;
   if(quick){
     const empty=P.ammo<=0&&!pushing;
-    const title=pushing?'굴리기':empty?nearPile(P)?'눈 뭉치기':'눈더미':thumb.manual&&thumb.shot!==null?'놓기':'던지기';
-    let detail=pushing?'앞으로':empty?'멈춰요':P.ammo+' / '+maxAmmo;
-    if(empty&&!nearPile(P)){
+    const title=pushing?'굴리기':empty?canPack(P)?'눈 뭉치기':'눈더미':thumb.manual&&thumb.shot!==null?'놓기':'던지기';
+    let detail=pushing?'앞으로':empty?P.gathering?'뭉치는 중':'멈춰요':P.ammo+' / '+maxAmmo;
+    if(empty&&!canPack(P)){
       const p=nearestSnow();
       if(p){
         const dir=Math.round(angDiff(skyView?0:P.yaw,yawTo(P.pos,p))/(Math.PI/4));
@@ -3537,27 +3614,28 @@ function updatePrompt(dt) {
   const el = $('prompt');
   if (state !== 'play') { el.classList.add('hidden'); return; }
   let text = '', prog = -1;
-  const canGather = nearPile(P) && P.ammo < maxAmmo;
+  const canGather = canPack(P) && P.ammo < maxAmmo;
   if (isTouch) $('bGather').classList.toggle('dim', !canGather);
   if (trialGatherMode()) {
     $('bGather').classList.toggle('prog', gatherCtl.active);
-    $('bGather').style.setProperty('--p', gatherCtl.active ? Math.min(1, P.gatherT / GATHER_T) : 0);
+    $('bGather').style.setProperty('--p', gatherCtl.active ? Math.min(1, P.gatherT / packTime(P)) : 0);
   }
-  if (canGather) {
+  if (canGather && (P.gathering || P.ammo===0 || nearPile(P))) {
     text = trialGatherMode() ? '눈 뭉치기: 짧게 누르면 1개 · 누르고 있으면 계속' :
       isTouch ? '눈 뭉치기 버튼을 누르고 있어요' : keyName(activeBindings.gather) + ' 키를 누르고 있으면 눈 뭉치기';
-    if (P.gathering) { text = trialStage !== null ? `눈 뭉치는 중… (${P.ammo}/${maxAmmo})` : '눈 뭉치는 중…'; prog = P.gatherT / GATHER_T; }
-  } else if (P.ammo === 0) text = '눈덩이가 없어요 — 파란 원이 있는 눈더미로!';
+    if (P.gathering) { text = trialStage !== null ? `눈 뭉치는 중… (${P.ammo}/${maxAmmo})` : '눈 뭉치는 중…'; prog = P.gatherT / packTime(P); }
+  } else if (P.ammo === 0) text = '빙판이에요 · 눈밭으로 이동해요';
   if(pushing && state==='play'){text=(isTouch?'밀기':keyName(activeBindings.roller))+'로 굴리기  ·  '+Math.round(pushing.r/.91*100)+'%';prog=pushing.r/.91;}
   if(quick){
     text='';prog=-1;
     if(pushing){text='앞으로 밀고 굴리기 · '+Math.round(pushing.r/.91*100)+'%';prog=pushing.r/.91}
-    else if(P.gathering&&canGather){text='눈 뭉치는 중 · '+P.ammo+'/'+maxAmmo;prog=P.gatherT/GATHER_T}
-    else if(canGather&&!P.winding&&thumb.shot===null)text='멈추면 눈을 뭉쳐요';
-    else if(!P.ammo&&!canGather)text=thumb.seek?'파란 원까지 이동해서 멈춰요':'눈더미 버튼을 눌러 방향 찾기';
+    else if(P.gathering&&canGather){text='눈 뭉치는 중 · '+P.ammo+'/'+maxAmmo;prog=P.gatherT/packTime(P)}
+    else if(canGather&&!P.winding&&thumb.shot===null&&!P.ammo&&practiceStep!==2)text='눈밭에서 멈추면 눈을 뭉쳐요';
+    else if(!P.ammo&&!canGather)text='빙판이에요 · 가까운 눈밭으로 이동해요';
     else if(thumb.shot!==null&&thumb.manual)text='손을 떼면 던져요';
     else if(thumb.look>.5&&practiceStep===null&&!darkTarget())text=skyView?'오른쪽 빈 곳을 톡 눌러 상대 조준':'오른쪽 빈 곳을 톡 눌러 상대 보기';
   }
+  if(P.gathering&&canGather&&nearPile(P)&&!pushing)text='빠르게 뭉치는 중 · '+P.ammo+'/'+maxAmmo;
   if (!text) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden'); $('ptext').textContent = text;
   $('gbar').style.display = prog >= 0 ? 'block' : 'none';
@@ -3728,15 +3806,43 @@ function outfits(){
 }
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  for(const id of ['gear','rounds','help'])$(id).hidden=b.dataset.open!==id;
- if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(suggestedLevel()>=5)}
+ if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
  $('viewHelp').textContent=(isTouch?'경기 중 하늘 버튼':'경기 중 '+viewKey().toUpperCase()+' 키')+'으로 위에서 내려다봐요. 이때 이동 방향은 화면을 기준으로 해요. 다시 누르면 등 뒤로 돌아와요.';
- $('snowRules').innerHTML=(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
+ $('snowRules').innerHTML='<b>눈 뭉치기</b> — 눈밭 어디서나 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  $('panel').showModal();$('panel').scrollTop=0;
 };
 $('close').onclick=()=>$('panel').close();
 $('panel').onclick=e=>{if(e.target===$('panel')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
-$('go').onclick=()=>startGame('trial',suggestedLevel());
+let homeLevel=0;
+function chooseHomeLevel(index){
+ homeLevel=index;
+ $('routeName').textContent=(index+1)+'단계　'+MAPS[TRIAL_MAPS[index]].title;
+ $('wins').textContent='★ '+cleared.size+'/10';
+ $('stops').replaceChildren(...TRIAL_MAPS.map((id,i)=>{
+   const el=document.createElement('span');
+   el.className=[i===index?'here':'',cleared.has(i)?'won':unlocked(i)?'open':''].join(' ');
+   return el
+ }));
+ $('goLabel').textContent=cleared.has(index)?'한 번 더 도전':'눈싸움 시작';
+}
+function changeMap(direction){
+ let i=homeLevel;
+ do{i=(i+10+direction)%10}while(!unlocked(i));
+ chooseHomeLevel(i);
+}
+$('nextMap').onclick=()=>changeMap(1);
+$('backMap').onclick=()=>changeMap(-1);
+$('go').onclick=()=>startGame('trial',homeLevel);
+function homeView(sky){
+ skyView=sky;syncViewLabel();
+ $('followStart').setAttribute('aria-pressed',String(!skyView));
+ $('skyStart').setAttribute('aria-pressed',String(skyView));
+}
+for(const b of [$('followStart'),$('skyStart')])b.onclick=()=>{
+ homeView(b.id==='skyStart');
+ try{localStorage.setItem(viewStore,skyView?'on':'off')}catch{}
+};
 const home=new THREE.Group();scene.add(home);
 function cube(parent,mat,x,y,z,w,h,d){
  const m=new THREE.Mesh(cube.shape??=new THREE.BoxGeometry(1,1,1),mat);m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m;
@@ -3763,6 +3869,19 @@ for(const [x,z,h] of [[-.55,14.2,3.75],[4.3,16.2,4.3],[3.95,16.6,2.65],[-3.8,16,
  }
 }
 for(let i=0;i<16;i++)orb(home,snowMat,rand(-4.3,4.3),0,rand(14.8,15.2),.68,rand(.32,.56),.61);
+const ducks=[];
+for(const [x,z,k] of [[2.56,18.09,1],[2.99,17.94,.76],[3.33,17.72,.6]]){
+ const d=new THREE.Group();home.add(d);d.position.set(x,0,z);d.scale.setScalar(k);ducks.push(d);
+ orb(d,snowMat,0,.107,0,.148,.122,.199);
+ orb(d,snowMat,0,.265,.096,.125,.126,.122);
+ orb(d,carrot,0,.24,.218,.086,.031,.075);
+ for(const side of [-1,1]){
+  orb(d,coal,side*.075,.29,.189,.015,.017,.015);
+  orb(d,snowMat,side*.122,.126,-.035,.045,.069,.103);
+ }
+ orb(d,berry,0,.191,.071,.128,.031,.113);
+}
+for(const [x,y,z] of [[.7,.115,18.2],[.96,.115,18.17],[1.22,.115,18.18],[.82,.32,18.19],[1.08,.32,18.19],[.95,.526,18.19]])orb(home,snowMat,x,y,z,.13,.13,.13);
 const breathTex=flakeTexture(),puffs=[];
 function puff(pos,steam=false){
  const p=new THREE.Sprite(new THREE.SpriteMaterial({map:breathTex,transparent:true,opacity:.45,depthWrite:false}));p.position.copy(pos);scene.add(p);puffs.push({p,t:0,steam})
@@ -3775,7 +3894,7 @@ function lobby(){
  for(const d of decals){scene.remove(d.m);d.m.material.dispose()}decals.length=0;
  dress(P,wardrobe[suit]); dress(C,rivals[0]);snowman.model.visible=true;snowman.model.rotation.y=-.32;
  for(const c of fighters)Object.assign(c,{ammo:2,invuln:0,flash:0,stun:0,throwAnim:0,crouchAmt:0,crouch:false,gathering:false,winding:false,kb:new V3()});
- $('goLabel').textContent=!cleared.size?'눈싸움 시작':cleared.size===10?'눈의 성 다시 하기':MAPS[TRIAL_MAPS[suggestedLevel()]].title+' 가기';
+ syncLevelProgress();chooseHomeLevel(suggestedLevel());homeView(skyView);
  lobbyFrame();
 }
 function leaveLobby(){
@@ -3783,6 +3902,7 @@ function leaveLobby(){
 }
 function lobbyFrame(){
  let t=performance.now()/1000, portrait=camera.aspect<=1;
+ ducks.forEach((d,i)=>{d.rotation.y=-.66+.17*Math.sin(t*1.6-i);d.rotation.z=.055*Math.sin(t*2.5-i)})
  camera.fov=portrait?Math.atan(Math.max(.732,.483/camera.aspect))*114.592:Math.max(47, 2*Math.atan(.87/camera.aspect)*57.296);camera.updateProjectionMatrix();
  let center=portrait?1.61:1.68-Math.min(2.65,Math.max(1.59,camera.aspect*1.01));
  camera.position.set(center+.062*Math.sin(t*.43),1.36,21.65);
@@ -4263,7 +4383,7 @@ function helpTeam(c,dt){
  else{
   if(!c.ammo)c.refill=true;
   if(c.ammo>=4)c.refill=false;
-  if(c.refill&&nearPile(c)){c.gathering=true;c.path=[]}
+  if(c.refill&&canPack(c)){c.gathering=true;c.path=[]}
   else{
    const solution=!c.refill&&c.delay<=0&&partnerShot(c);
    if(solution){
