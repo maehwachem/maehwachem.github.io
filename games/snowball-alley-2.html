@@ -705,6 +705,73 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
  .quick #typePick i{width:9px;height:9px}
 }
 </style>
+<style>#starts{display:grid;grid-template-columns:1.09fr 1fr;gap:9px}
+#starts button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;font-size:clamp(17px,min(5.5vw,3vw + 1vh),23px);padding:.52em .1em;white-space:nowrap;min-height:44px}
+#freeStart{background:#098575;color:#fff;border-radius:24px;border:3px solid #dbfff6;box-shadow:0 6px #065058,0 10px 16px #20355b45;text-shadow:0 2px #005155}
+#freeStart svg{width:1.05em;fill:currentColor}
+#startView{max-width:96vw}
+#startView button{font-size:clamp(12px,3.65vw,16px);padding:0 clamp(6px,2vw,14px);white-space:nowrap}
+#viewBtn{font-size:14px;gap:3px;padding:0 7px}
+#viewBtn svg{display:none}
+#viewLabel{white-space:nowrap}
+@media(orientation:landscape) and (max-width:850px){
+ #startView button{padding:0 7px;font-size:clamp(12px,1.7vw,14px)}
+ #starts button{font-size:clamp(16px,2.6vw,20px);padding:5px 0;min-height:39px}
+}
+@media(orientation:portrait){#starts button{font-size:clamp(17px,5.45vw,22px)}}
+@media(max-width:340px),(max-width:640px) and (orientation:landscape){#startView svg{display:none}#starts button{gap:3px}}
+@media(max-width:619px),(orientation:portrait){
+ #viewBtn,.phone #viewBtn{min-width:49px;padding:0 4px}
+ #viewLabel{width:3em;line-height:1.1;white-space:normal;word-break:keep-all;font-size:13px}
+}
+.freePlay.roam #miniWalk{display:none}
+.freePlay.roam #bThrow:not(.hidden){display:flex!important;justify-content:center;align-items:center}
+.freePlay #visit{background:#007a70;box-shadow:0 4px #104560;min-height:47px}
+.freePlay #visit:disabled{background:#285072ec}
+.freePlay.phone #visit{bottom:calc(var(--foot,25px) + var(--size,92px) + 15px);right:var(--edge,15px);font-size:16px;min-width:104px;padding:4px 8px}
+#makerDialog{margin:auto;padding:16px;box-sizing:border-box;background:#edf8ff;color:#173959;max-width:min(96vw,700px);width:700px;border:3px solid white;border-radius:24px;box-shadow:0 6px #6e9cb6,0 22px 48px #05193469;max-height:96vh;max-height:96dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;font:17px Jua,sans-serif}
+#makerDialog::backdrop{background:#0e284aa8}
+#makerDialog header,#makerDialog footer,#decorations>div{display:flex;align-items:center;gap:6px}
+#makerDialog h2{font:25px Jua,sans-serif;margin:0 auto 0 3px}
+#makerDialog button{border:0;font:inherit;cursor:pointer;border-radius:13px;background:white;color:inherit;box-shadow:0 2px #aecbdf;min-height:41px;padding:3px;white-space:nowrap;touch-action:manipulation}
+#makerDialog #leaveMaker{font-size:26px;min-height:36px;width:38px}
+#makerBody{display:grid;grid-template-columns:41% 1fr;gap:14px;align-items:center;margin:12px 0 16px}
+#studio{position:relative;overflow:hidden;background:#c5e8ff;border-radius:18px;box-shadow:inset 0 0 0 2px #fff}
+#preview{width:100%;display:block;margin:auto;touch-action:none;cursor:grab}
+#studio button{position:absolute;top:50%;transform:translateY(-50%);width:33px;font-size:30px;background:#ffffffd9;line-height:1}
+#spinLeft{left:5px}#spinRight{right:5px}
+#decorations{display:grid;gap:11px;font-size:16px}
+#decorations span{width:42px;flex:none;text-align:center}
+#decorations button{flex:1;min-width:0}
+#decorations button[aria-pressed=true]{color:white;background:#1b527f;box-shadow:0 2px #103557}
+#decorations i{width:23px;height:23px;border-radius:99px;display:block;margin:auto;border:2px solid white;box-shadow:0 0 0 1px #a3b9ca;box-sizing:border-box}
+#makerDialog footer button{padding:4px 13px;min-height:44px}
+#makerDialog #removeFriend{color:#a72c2c}
+#makerDialog #confirmFriend{background:#eb5439;color:white;box-shadow:0 3px #b83928;flex:1;font-size:19px}
+@media(max-width:594px) and (orientation:portrait){
+ #makerDialog{max-width:min(96vw,405px);padding:11px}
+ #makerBody{grid-template-columns:100%;gap:10px;margin:9px 0 13px}
+ #preview{width:min(100%,34dvh)}
+ #decorations{font-size:clamp(14px,4.3vw,16px);gap:8px}
+ #decorations>div{gap:4px}#decorations span{width:35px}
+ #makerDialog footer button{padding:3px 8px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #makerDialog{padding:7px 12px;font-size:15px}#makerBody{grid-template-columns:37% 1fr;gap:9px;margin:5px 0 9px}
+ #preview{width:min(100%,56dvh)}#decorations{gap:5px;font-size:15px}
+ #makerDialog button,#makerDialog #leaveMaker{min-height:clamp(30px,9.6dvh,41px)}
+ #makerDialog h2{font-size:21px}#makerDialog footer button{min-height:37px}
+}
+#decorations span{white-space:nowrap;width:3em}
+@media(orientation:portrait) and (max-height:700px){#startView{top:calc(5vh + min(17vw,12vh) + 26px)}}
+@media(orientation:portrait) and (max-height:600px){#preview{width:30dvh}#decorations button{min-height:38px}}
+@media(max-width:349px){#makerDialog{padding:9px}#decorations{font-size:13px}#decorations span{width:37px}#makerDialog footer button{padding:3px 6px;font-size:15px}#makerDialog #confirmFriend{font-size:17px}}
+#studio{background:linear-gradient(#c5e8ff 66%,#eaf8ff 83%,white);box-shadow:none}
+#preview{mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent)}
+#studio button{border:1px solid #accde0}
+#makerDialog button:active{transform:scale(.97)}
+#studio button:active{transform:translateY(-47%)}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -726,12 +793,24 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
   <div class="ammorow"><span>내 눈덩이</span><span id="ammoMe"></span><span class="vs" id="ammoRivalLabel">상대</span><span id="ammoCpu"></span></div>
 </div>
 <button id="typePick" hidden></button><canvas width="180" height="180" id="miniWalk" aria-label="동네에서 내 위치"></canvas><button id="visit" hidden></button>
+<dialog id="makerDialog" aria-labelledby="makerTitle">
+ <header><h2 id="makerTitle">눈사람 만들기</h2><button id="leaveMaker" aria-label="꾸미기 취소">×</button></header>
+ <div id="makerBody">
+  <div id="studio">
+   <canvas id="preview" width="512" height="512" aria-label="눈사람 미리 보기"></canvas>
+   <button id="spinLeft" aria-label="왼쪽으로 돌리기">‹</button><button id="spinRight" aria-label="오른쪽으로 돌리기">›</button>
+  </div>
+  <div id="decorations"></div>
+ </div>
+ <footer><button id="removeFriend" hidden>지우기</button><button id="mixFriend">무작위</button><button id="confirmFriend">여기에 세우기</button></footer>
+</dialog>
+
 <div id="stageNotice" hidden></div>
 <div id="practiceCard" class="hidden" role="status">
   <div id="practiceTitle"></div>
   <p id="practiceText"></p>
 </div>
-<button id="viewBtn" class="hidden" aria-label="하늘 시점으로 전환" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span id="viewLabel">하늘</span><span id="viewKey"></span></button>
+<button id="viewBtn" class="hidden" aria-label="하늘에서 내려다보기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span id="viewLabel">위에서 보기</span><span id="viewKey"></span></button>
 <div id="skyPointer" hidden><i>↑</i><span></span></div>
 <button id="pauseBtn" class="hidden">Ⅱ</button>
 <div id="prompt" class="hidden"><span id="ptext"></span><span id="gbar"><i></i></span></div>
@@ -751,7 +830,8 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
         <button id="nextMap" aria-label="다음 열린 단계"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
       </section>
     <button class="btn hidden" id="continueSolo">이어하기</button>
-      <button id="go"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 24 5 20Z" fill="currentColor"/></svg><span id="goLabel">눈싸움 시작</span></button>
+      <div id="starts"><button id="go"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 24 5 20Z" fill="currentColor"/></svg><span id="goLabel">눈싸움 시작</span></button>
+      <button id="freeStart"><svg viewBox="0 0 28 30" aria-hidden="true"><path d="M7 18 1 13m20 5 6-5" stroke="currentColor" stroke-width="2.6"/><circle cx="14" cy="20" r="9"/><circle cx="14" cy="8" r="7"/><path stroke="#ffbf4a" stroke-width="3.8" d="M7 13h14"/><g fill="#175574"><circle cx="11" cy="7" r="1.2"/><circle cx="17" cy="7" r="1.2"/><circle cx="14" cy="19" r="1.4"/><circle cx="14" cy="24" r="1.4"/></g></svg>혼자 놀기</button></div>
       <div id="tools">
         <button data-open="atlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>동네 지도</button>
         <button data-open="gear"><svg viewBox="0 0 24 24"><path d="M8 3L2 6l2 6 3-1v10h10V11l3 1 2-6-6-3C15 7 9 7 8 3Z"/></svg>내 캐릭터</button>
@@ -759,9 +839,9 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
       </div>
     </div>
   </div>
-  <div id="startView" role="group" aria-label="시작 시점">
-    <button id="followStart"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3q0-5 8-5t8 5v3Z"/></svg>등 뒤</button>
-    <button id="skyStart"><svg viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6zM2 14l10 6 10-6"/></svg>하늘</button>
+  <div id="startView" role="group" aria-label="어디에서 볼까요?">
+    <button id="followStart"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M1 21v-2q0-5 7-5t7 5v2ZM19 16V3m-4 4 4-4 4 4"/></svg>등 뒤에서 앞을 보기</button>
+    <button id="skyStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v11m-4-4 4 4 4-4M6 13l-4 3 10 6 10-6-4-3"/></svg>하늘에서 내려다보기</button>
   </div>
   <span id="maker">KJE　❄　첫눈 편</span>
   <dialog class="card" id="panel"><button id="close" aria-label="닫기">×</button>
@@ -831,7 +911,7 @@ html:not(.phone) #pauseBtn{white-space:nowrap;padding:0 2px;font-size:15px}
     </div>
     <div id="help" hidden><h2>놀이 방법</h2>
     <p>친구를 세 번 맞히면 이겨요. 상대가 팔을 들면 숙이거나 옆으로 피해요.</p>
-    <p id="snowGuide"></p><p id="viewHelp"></p><p id="snowRules"></p>
+    <p id="snowGuide"></p><p id="viewHelp"></p><p><b>혼자 놀기</b>에서는 상대와 시간 제한이 없어요. 눈밭의 고리에 눈사람을 세우고, 가까이 가면 다시 꾸밀 수 있어요. 눈덩이를 던져 맞혀 보세요! 만든 눈사람은 이 브라우저에 최대 24개까지 저장돼요.</p><p id="snowRules"></p>
       <div class="key-layout-row hidden">
         <label class="opt key-layout">키보드 배치
           <select class="key-layout-select"><option value="left">왼손 이동</option><option value="right">오른손 이동</option><option value="custom">사용자 설정</option></select>
@@ -1816,6 +1896,10 @@ function moveChar(c, dx, dz) {
   const drag=c.powder>0?.54:1;
   c.pos.x += dx*drag; c.pos.z += dz*drag;
   for (let it = 0; it < 2; it++) for (const o of obstacles) resolveCircle(c.pos, R_CHAR, o);
+  if(town()&&friends.length){
+    for(const f of friends)keepApart(c.pos,f.pos,R_CHAR+.68*sizes[f.d.look[4]]);
+    for(const o of obstacles)resolveCircle(c.pos,R_CHAR,o)
+  }
   // 캐릭터끼리 겹침 방지
   if (practiceStep !== null||town()) return;
   if(festival()){
@@ -1841,6 +1925,7 @@ function hitObstacle(p,radius=BALL_R) {
   return null;
 }
 function hitTarget(c, p, radius=BALL_R) {
+  if(c.d&&c.isSnowman&&c.g)return p.y>0&&p.y<c.height+radius&&dist2(p,c.pos)<c.width+radius;
   if (c.isSnowman) {
     if(mapId==='castle'&&c.shield>0&&Math.hypot(p.x-c.pos.x,p.z-c.pos.z,(p.y-.97)*.88)<1.06+radius)return true;
     return snowmanBody.some(([y, radius]) =>
@@ -2172,7 +2257,7 @@ addEventListener('keydown', e => {
   keys[k] = true;
   if (k === 'escape' || k.startsWith('arrow') || k === 'space' || Object.values(activeBindings).includes(k)) e.preventDefault();
   if (state !== 'play') return;
-  if(town()&&[activeBindings.throw,activeBindings.fort,activeBindings.roller].includes(k)){if(!e.repeat)visit();return}
+  if(town()&&(!freePlay()||k!==activeBindings.throw)&&[activeBindings.throw,activeBindings.fort,activeBindings.roller].includes(k)){if(!e.repeat)visit();return}
   if (k === activeBindings.crouchToggle && !e.repeat) crouchToggle = !crouchToggle;
   if (k === activeBindings.track && !e.repeat && practiceStep === null) setFollowingOpponent(!followingOpponent);
   if ((k === activeBindings.pause || k === 'escape') && !teamSession?.round) pauseGame();
@@ -2826,7 +2911,7 @@ function startGame(mode = 'duel', stage = 0, saved = null) {
   $('bFocus').innerHTML = guardMode ? '눈사람<br>추적' : '상대<br>추적';
   $('offL').textContent = guardMode ? '◀ 목표' : '◀ 상대';
   $('offR').textContent = guardMode ? '목표 ▶' : '상대 ▶';
-  C.m.root.visible = !practice;
+  C.m.root.visible = !practice && !town();
   if (practice) setPracticeStep(0);
   ['menu', 'result', 'pause'].forEach(id => $(id).classList.add('hidden'));
   $('hud').classList.toggle('hidden', practice);
@@ -3247,7 +3332,14 @@ function movementIntent() {
 function updatePlayer(dt) {
   let {mx,my,run}=movementIntent();
   if(holding)holdTime=Math.min(1.45,holdTime+dt);
-  if(town()){if(followingOpponent)setFollowingOpponent(false);if(skyView&&(mx||my))P.yaw=Math.atan2(-mx,my)}
+  if(town()){
+    if(followingOpponent)setFollowingOpponent(false);
+    if(skyView&&(mx||my)&&!(thumb.manual&&(thumb.shot!==null||P.winding)))P.yaw=Math.atan2(-mx,my);
+    if(freePlay()&&thumb.wait>0){
+      thumb.wait-=dt;
+      if(!P.winding&&P.throwCd<=0){thumb.wait=0;playerThrow()}
+    }
+  }
   else if(quick)updateThumb(dt);
   else if (practiceStep === null && followingOpponent && !pushing) {
     const target = playerGoal();
@@ -3296,20 +3388,21 @@ function aimPoint(target) {
 // 상대가 화면 가운데 근처(약 ±26°)면 맞힐 수 있는 각도를 찾아 줌. 조준을 높게 들고 있으면 높은 포물선을 먼저 고름
 function assistSolve() {
   const speed=currentBall().speed;
-  if(town()||darkTarget())return null;
-  const target = playerGoal();
+  if((town()&&!freePlay())||darkTarget())return null;
+  const target = freePlay()?friendInFront():playerGoal();
+  if(!target)return null;
   const leadPoint=target.pos.clone();
   if(!target.isSnowman&&P.pitch<.60&&target.vel.length()<7)leadPoint.addScaledVector(target.vel,Math.min(.68,dist2(P.pos,target.pos)/speed)*.77);
   const yaw=yawTo(P.pos,leadPoint)+Math.asin(Math.min(.5,.30/Math.max(.6,dist2(P.pos,leadPoint))));
   if (Math.abs(angDiff(P.yaw, yaw)) > 0.45) return null;
-  const aim = leadPoint.setY(aimPoint(target).y), h = handPos(P, yaw);
+  const aim = leadPoint.setY(target.d?target.height*.59:aimPoint(target).y), h = handPos(P, yaw);
   const d = Math.hypot(aim.x - h.x, aim.z - h.z), dy = aim.y - h.y + slope()*(aim.z-h.z), v2 = speed * speed;
   const disc = v2 * v2 - G * (G * d * d + 2 * dy * v2);
   if (disc < 0 || d < 0.5) return null;
   const sq = Math.sqrt(disc), low = Math.atan((v2 - sq) / (G * d)), high = Math.atan((v2 + sq) / (G * d));
   const order = P.pitch > 0.6 ? [high, low] : [low, high];
   for (const a of order) {
-    if (a < -0.3 || a > 1.3) continue;
+    if (a < (freePlay()?-.85:-.3) || a > 1.3) continue;
     if (simReach(h, shotVector(yaw,a,speed), aim) >= 0) return { yaw, pitch: a, leadPoint, target };
   }
   return null;
@@ -3568,6 +3661,7 @@ function updateBalls(dt) {
       if (trialCoverWall && b.owner === P && !b.overCover) b.overCover = crossedWallTop(prev, b.pos, trialCoverWall);
       if (trialStage !== null && !b.overWall) b.overWall = obstacles.some(o => o.type === 'wall' && crossedWallTop(prev, b.pos, o));
       if (practiceStep === null) {
+        if(freePlay()&&hitFriend(b)){dead=true;break}
         for (const c of rivalsOf(b.owner)) if (hitTarget(c, b.pos,BALL_R*b.size)) { onHit(c, b); dead = true; break; }
         if (!dead && guardMode) {
           const target = b.owner === P ? enemySnowman : homeSnowman;
@@ -3604,11 +3698,11 @@ try{skyView=localStorage.getItem(viewStore)==='on'}catch{}
 const viewKey=()=>['v','b','n','m','j','h','k','i','u','y','t','o','l','z','x','1','2','3','4','5'].find(k=>!Object.values(activeBindings).includes(k));
 function syncViewLabel(){
  document.documentElement.classList.toggle('sky',skyView);
- const label=skyView?'등 뒤':'하늘';
+ const label=skyView?'뒤에서 보기':'위에서 보기',direction=skyView?'등 뒤에서 앞을 보기':'하늘에서 내려다보기';
  $('viewLabel').textContent=label;$('viewKey').textContent=viewKey().toUpperCase();
  $('viewBtn').setAttribute('aria-pressed',String(skyView));
- $('viewBtn').setAttribute('aria-label',label+' 시점으로 전환');
- $('viewBtn').title=label+' 시점으로 전환';
+ $('viewBtn').setAttribute('aria-label',direction);
+ $('viewBtn').title=direction;
 }
 function switchView(){
  if(!['play','countdown'].includes(state))return;
@@ -3619,7 +3713,7 @@ function switchView(){
    else setFollowingOpponent(priorFollow)
  }
  $('viewBtn').blur();$('skyPointer').hidden=true;
- showHint(skyView?'하늘 시점 · 화면 방향대로 이동해요':'등 뒤 시점 · 바라보는 쪽이 앞이에요');hintT=2.2;
+ showHint(skyView?'하늘에서 내려다보기 · 화면 위쪽이 북쪽이에요':'등 뒤에서 앞을 보기 · 캐릭터가 보는 쪽이 앞이에요');hintT=2.2;
 }
 $('viewBtn').onclick=switchView;
 const skyMarks=new THREE.Group();skyMarks.visible=false;scene.add(skyMarks);
@@ -3744,7 +3838,7 @@ function updateAim() {
     throwButton.classList.toggle('empty',empty);
     if(!show)throwButton.classList.remove('ready');
   }
-  if (!show||town()) { if(town())aimLine.visible=aimRing.visible=aimDot.visible=false;return }
+  if (!show||(town()&&!freePlay())) { if(town())aimLine.visible=aimRing.visible=aimDot.visible=false;return }
   tmpPts.length = 0;
   const as = assistOn() ? assistSolve() : null;
   const ay = as ? as.yaw : P.yaw, ap = as ? as.pitch : P.pitch;
@@ -3752,7 +3846,7 @@ function updateAim() {
     practiceStep === null ? (guardMode ? [C, enemySnowman] : rivalsOf(P)) : snowman.model.visible ? [snowman] : [];
 
   // 이동하는 상대에게 조준 보조가 적용되면 점선도 같은 예상 지점을 사용한다.
-  let preview=targets;
+  let preview=freePlay()?friends:targets;
   if(quick&&as&&!as.target.isSnowman){
     preview=targets.map(t=>t===as.target?{pos:as.leadPoint,crouchAmt:t.crouchAmt}:t);
   }
@@ -3978,7 +4072,7 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  if(b.dataset.open==='rounds'){updateLevelMenu();chooseChapter(homeLevel>=5)}
  outfits();
   $('snowGuide').textContent=ballHelp()+' 완전히 키운 눈덩이는 눈더미와 나무 위 눈을 무너뜨려요. 자동 날씨는 24초마다 바뀌고 가로등 밤거리는 늘 밤이에요.';
-  $('viewHelp').textContent=(isTouch?'경기 중 하늘 버튼':'경기 중 '+viewKey().toUpperCase()+' 키')+'으로 위에서 내려다봐요. 이때 이동 방향은 화면을 기준으로 해요. 다시 누르면 등 뒤로 돌아와요.';
+  $('viewHelp').textContent='등 뒤에서 앞을 보면 캐릭터가 향하는 쪽이 앞이에요. 하늘에서 내려다보면 화면 위쪽이 항상 북쪽이에요. '+(isTouch?'화면 위의 보기 버튼':viewKey().toUpperCase()+' 키')+'을 눌러 바꿔 보세요.';
  $('snowRules').innerHTML='<b>눈 뭉치기</b> — 기본 속도로 눈밭에서는 1.1초, 눈더미 옆에서는 0.6초면 한 개가 완성돼요. 맨얼음에서는 눈을 얻을 수 없어요.<br><br>'+(isTouch?'눈벽':keyName(activeBindings.fort)+' · 눈벽')+' — 눈덩이 1개로 쌓아요. 앞에 서서 다시 누르면 보수해요. 두 번 맞거나 28초가 지나면 무너져요. 두 개까지 유지돼요.<br><br>'+(isTouch?'왕눈덩이':keyName(activeBindings.roller)+' · 왕눈덩이')+' — 2개로 만들고 앞으로 밀어 키워요. 다시 누르면 앞으로 굴러가요. 연습장에서는 기본 동작만 익혀요.';
  if(!$('panel').open)$('panel').showModal();$('panel').scrollTop=0;
 };
@@ -4743,7 +4837,7 @@ const power=()=>clamp01((holdTime-.48)/.9);
 const currentBall=()=>pendingBall||ballSpec(power());
 function cancelCharge(){holding='';holdTime=0}
 function holdBall(which){
- if(state!=='play'||holding||town()||P.stun>0||P.winding)return;
+ if(state!=='play'||holding||(town()&&!freePlay())||P.stun>0||P.winding)return;
  if(P.ammo<=0||pushing||practiceStep!==null){playerThrow();return}
  if(quick)stopAutoGather();else cancelGather();
  P.gathering=false;holding=which;holdTime=0
@@ -4790,13 +4884,15 @@ function displayBag(){
  }
 }
 // 특별 경기는 정규 경기의 자동 저장을 덮어쓰지 않는다.
+const freePlay=()=>activity==='free';
 const activities={
+ free:{title:'혼자 놀기',map:'town',hint:'눈밭의 고리에 눈사람을 세워 보세요. 가까이 가면 다시 꾸밀 수 있어요.'},
  trio:{title:'3 대 3 · 눈꽃 축제장',map:'fair',hint:'민준, 수아와 한 팀이에요. 빨강팀을 합쳐서 세 번 맞혀요.'},
  flag:{title:'깃발 뺏기',map:'playground',hint:'빨간 깃발을 가져와 파란 원에 돌아오세요. 맞으면 깃발을 놓쳐요.'},
  walk:{title:'우리 동네 산책',map:'town',hint:'번호가 있는 곳에서 경기를 열거나 눈사람을 만들어요.'},
  build:{title:'눈사람 만들기',map:'town',hint:'세 곳에서 눈을 모아 눈사람을 세워요. 한 단에 눈덩이 두 개예요.'}
 };
-const town=()=>activity==='walk'||activity==='build',flagMode=()=>activity==='flag';
+const town=()=>freePlay()||activity==='walk'||activity==='build',flagMode=()=>activity==='flag';
 let flags=[],weatherIndex=0,firstClear=false,roundClock=0;
 function setSky(i){
  const look=MAP_LOOKS[mapId];weatherIndex=i;
@@ -4951,6 +5047,7 @@ MAPS.town={title:'우리 동네',ground:[78,78,18,18],sx:1,sz:1,spawn:{player:[-
  fences:[[-30,30,-29,-28,1.4],[-30,30,28,29,1.4],[-30,-29,-28,28,1.4],[29,30,-28,28,1.4]],
  stalls:[[25,27,5,13],[16,18,6,10],[6,9,-16,-14],[12,15,-16,-14]],
  piles:[[-18,21],[18,15],[1,6],[-9,7],[12,-8],[-18,-9],[-3,-14],[22,-17]]};
+const stopRings=[];
 let markerLabels=[],walkMen=[],nearest=-1,completed=0,progress=[],walkWait=0;
 function buildTown(g){
  const snowPath=luminous(0xc8e3f3),ice=luminous(0x78c7ea),glow=luminous(0xffcf6b);
@@ -4960,7 +5057,7 @@ function buildTown(g){
    cube(g,snowPath,(x+a)/2,.006,(z+b)/2,3.4,.01,Math.hypot(dx,dz)).rotation.y=Math.atan2(dx,dz)
   }
   const mat=luminous(i<5?0x197c99:0xdf5845);
-  ringAt(g,x,z,2.5,.18,mat,.075);
+  stopRings.push(ringAt(g,x,z,2.5,.18,mat,.075));
   const t=canvasTex(384,96,(ctx,w,h)=>{
    ctx.fillStyle=i<5?'#10617a':'#b74739';ctx.beginPath();ctx.roundRect(0,0,w,h,24);ctx.fill();
    ctx.font='42px Jua,sans-serif';ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((i+1)+'  '+MAPS[TRIAL_MAPS[i]].title,w/2,50,356)
@@ -4981,13 +5078,22 @@ function buildTown(g){
  for(let i=0;i<12;i++)orb(g,[glow,berry,pine][i%3],5+i,3.8-.9*Math.sin(i*.28),-12,.15,.17,.15);
 }
 function prepareWalk(){
+ document.documentElement.classList.toggle('freePlay',freePlay());
+ for(const r of stopRings)r.visible=!freePlay();
+ for(const m of markerLabels)m.visible=false;
+ if(freePlay()){P.pitch=0;loadFriends()}
  completed=0;nearest=-1;progress=stops.map(()=>0);walkWait=0;
  C.m.root.visible=false;setFollowingOpponent(false);
  for(const m of walkMen)m.visible=false;
 }
-function endWalk(){for(const m of walkMen)m.visible=false}
-function walkStatus(){return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
+function endWalk(){
+ document.documentElement.classList.remove('freePlay');
+ for(const r of stopRings)r.visible=true;
+ clearFriends();
+ for(const m of walkMen)m.visible=false}
+function walkStatus(){if(freePlay())return '눈사람 '+friends.length+'/24 · 눈 '+P.ammo+'/'+maxAmmo;return '눈사람 '+completed+'/3 · 눈 '+P.ammo+'/'+maxAmmo}
 function walkTick(dt){
+ if(freePlay())return freeTick(dt);
  walkWait-=dt;
  nearest=stops.findIndex(([x,z])=>Math.hypot(P.pos.x-x,P.pos.z-z)<3.15);
  const mini=$('miniWalk'),ctx=mini.getContext('2d');
@@ -5002,13 +5108,14 @@ function walkTick(dt){
  ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='#ff6137';ctx.fill();ctx.restore();
  markerLabels.forEach((m,i)=>{m.visible=dist2(P.pos,m.position)<(skyView?19:24)&&(skyView||dist2(camPos,m.position)>4.7);m.position.z=stops[i][1]-(skyView?1.5:0);m.position.y=skyView?1.1:2.95+.13*Math.sin(roundClock*2+i)});
  const b=$('visit'),n=nearest;
- let label=n===-1?'번호로 이동':activity==='walk'?(unlocked(n)?(n+1)+'단계 시작':n+'단계 먼저'):(progress[n]===3?'완성!':P.ammo<2?'눈을 모아요':['아래','몸통','머리'][progress[n]]+' 쌓기');
+ let label=n===-1?'번호로 이동':activity==='walk'?(unlocked(n)?(n+1)+'단계 시작':n+'단계 먼저'):(progress[n]===3?'완성!':P.ammo<2?'눈을 모아요':['아래','몸통','꾸미기'][progress[n]]+(progress[n]===2?'':' 쌓기'));
  if(n>=0&&activity==='build'&&progress[n]<3&&P.ammo>=2)label+=' · 2개';
  if(!isTouch)label=keyName(typeKey())+' · '+label;
  if(b.textContent!==label)b.textContent=label;
  b.disabled=n<0||activity==='build'&&(progress[n]===3||P.ammo<2)
 }
 function visit(){
+ if(freePlay()&&state==='play'&&!P.winding&&walkWait<=0){freeTick(0);if(nearFriend||siteOK)openMaker(-1);return}
  if(!town()||state!=='play'||nearest<0||walkWait>0)return;
  const n=nearest;
  if(activity==='walk'){
@@ -5016,13 +5123,10 @@ function visit(){
   startGame('trial',n);return
  }
  if(P.ammo<2||progress[n]===3)return;
+ if(progress[n]===2){openMaker(n);return}
  walkWait=.35;P.ammo-=2;updateHUD();P.gatherT=0;
  const m=walkMen[n];m.visible=true;progress[n]++;
- m.children.forEach((node,i)=>node.visible=progress[n]===3||i<progress[n]);sfx.pop();burst(m.position.clone().setY(1),16,1.5);
- if(progress[n]===3){
-  completed++;showMsg('눈사람 완성! '+completed+'/3','#fff6c6');
-  if(completed===3){P.score=WIN;finishScoring(P)}
- }
+ m.children.forEach((node,i)=>node.visible=i<progress[n]);sfx.pop();burst(m.position.clone().setY(1),16,1.5);
 }
 $('visit').onclick=()=>{visit();$('visit').blur()};
 function atlasPoint([x,z]){return [200+x*6.84,155+z*5.8]}
@@ -5051,6 +5155,257 @@ $('mapGo').onclick=()=>startGame('trial',chosenMap);
 for(const b of document.querySelectorAll('[data-activity]'))b.onclick=()=>startGame(b.dataset.activity);
 skies.forEach((str,i)=>$('weather').add(new Option(str,String(i))));
 $('weather').value=String(weather);$('weather').onchange=()=>{weather=Number($('weather').value);persist()};
+
+// 혼자 놀기의 눈사람은 경기 이어하기와 독립적으로 저장한다.
+const friendsKey='snowball-firstsnow2.friends.v1',friends=[],friendLimit=24;
+const dressOptions=[
+ ['모양','눈사람','토끼','곰','오리','고양이'],
+ ['표정','방긋','윙크','눈웃음','깜짝'],
+ ['장식','없음','털모자','왕관','꽃','귀마개'],
+ ['목도리','빨강','귤색','초록','파랑','보라','분홍'],
+ ['크기','꼬마','보통','커다랗게']
+];
+const thread=[0xe63839,0xff9900,0x048466,0x1d72dc,0x8140c9,0xf25197];
+const glaze=color=>new THREE.MeshStandardMaterial({color,roughness:.81});
+const knits=thread.map(glaze),blush=glaze(0xff969f),golden=glaze(0xffbc13),cream=glaze(0xffdfac);
+const sizes=[.69,1,1.3],snowEar=new THREE.CylinderGeometry(.014,.19,.39,12);
+function winterFriend([shape,face,cap,hue,scale]){
+ const g=new THREE.Group(),wool=knits[hue],duck=shape===3;
+ const ball=(...args)=>orb(g,...args),bar=(...args)=>cube(g,...args);
+ softShadow(g,1.95,1.55);
+ const y=shape===0?1.97:duck?1.18:1.47, neck=y-.43;
+ if(shape===0){
+  ball(snowMat,0,.52,0,.72,.57,.68);ball(snowMat,0,1.17,0,.59,.52,.56);
+  for(let i=0;i<3;i++)ball(coal,0,1.27-i*.27,[.55,.54,.663][i],.06,.061,.048)
+ }else{
+  ball(snowMat,0,neck*.55,0,.7,neck*.59,duck?.82:.62);
+  if(!duck)ball(shape===2?cream:iceMat,0,.49,.518,.395,.36,.12);
+  if(shape===4)for(let i=0;i<6;i++)ball(i%2?iceMat:snowMat,.57+i*.078,.43+.15*i,-.23,.14,.17,.14);
+  if(duck)ball(snowMat,0,.52,-.61,.26,.18,.46).rotation.x=.5;
+ }
+ ball(snowMat,0,y,0,.587,.535,.552);
+ for(const s of [-1,1]){
+  if(shape===0) {
+   bar(woodMat,s*.775,1.26,0,.077,.86,.076).rotation.z=-s*1.07;
+   bar(woodMat,s*.919,1.465,0,.064,.28,.065).rotation.z=-s*.24
+  }else{
+   ball(snowMat,s*.64,neck*.56,.06,.186,duck?.21:.328,duck?.59:.24).rotation.z=s*.55;
+   ball(duck?carrot:snowMat,s*.31,.127,.41,.226,.132,.28)
+  }
+  if(shape===1){
+   ball(snowMat,s*.34,y+.677,0,.166,.512,.151).rotation.z=-s*.24;
+   ball(blush,s*.34,y+.688,.092,.091,.395,.074).rotation.z=-s*.24
+  }
+  if(shape===2){
+   ball(snowMat,s*.454,y+.363,0,.245,.245,.157);
+   ball(cream,s*.454,y+.363,.096,.154,.158,.07)
+  }
+  if(shape===4){
+   const ear=new THREE.Mesh(snowEar,snowMat);ear.position.set(s*.38,y+.45,.034);ear.rotation.z=-s*.45;g.add(ear);
+   ball(blush,s*.388,y+.46,.144,.08,.115,.028).rotation.z=-s*.45;
+   for(const k of [-1,1])bar(coal,s*.54,y-.117+k*.043,.39,.275,.015,.021).rotation.z=s*k*.16
+  }
+  if(face===2||face===1&&s===1){
+   for(const k of [-1,1])ball(coal,s*.218+k*.036,y+.066,.508-k*s*.017,.069,.023,.026).rotation.z=-k*.5
+  }else{
+   ball(coal,s*.218,y+.065,.512,.058,.082,.045);
+   ball(snowMat,s*.218-.014,y+.092,.551,.016,.019,.011)
+  }
+  ball(blush,s*.36,y-.084,.432,.09,.049,.027).rotation.y=s*.68;
+  if(cap===4)ball(wool,s*.57,y+.067,0,.12,.19,.195)
+ }
+ if(duck){
+  ball(carrot,0,y-.083,.611,.258,.084,.207);ball(golden,0,y-.028,.619,.278,.08,.216)
+ }else{
+  if(shape===2)ball(cream,0,y-.096,.521,.207,.156,.052);
+  ball(shape===0?carrot:shape===1?blush:coal,0,y-.035,.587,.082,.057,shape===0?.17:.042);
+  if(face===3)ball(coal,0,y-.183,.54,.063,.069,.04);
+  else for(let i=-2;i<=2;i++)ball(coal,i*.043,y-.175+i*i*.012,shape===2?.561:.523,.028,.023,.023)
+ }
+ ball(wool,0,neck,0,.554,.118,.525);
+ bar(wool,.287,neck-.16,duck?.69:.555,.206,.396,.092).rotation.z=.24;
+ bar(snowMat,.316,neck-.274,duck?.743:.606,.21,.052,.02).rotation.z=.24;
+ if(cap===1){
+  ball(wool,0,y+.395,0,.51,.329,.468);
+  ball(wool,0,y+.305,0,.574,.106,.547);
+  ball(snowMat,0,y+.763,0,.136,.136,.136);
+  for(let i=-4;i<=4;i++)ball(wool,.569*Math.sin(i*.305),y+.309,.527*Math.cos(i*.305),.056,.093,.056)
+ }else if(cap===2){
+  ball(golden,0,y+.484,.095,.365,.088,.326);
+  for(let i=0;i<7;i++){
+   const a=i*2*Math.PI/7,x=.283*Math.sin(a),z=.093+.27*Math.cos(a);
+   bar(golden,x,y+.586,z,.099,.25,.1).rotation.y=a;ball(berry,x,y+.72,z,.061,.061,.061)
+  }
+ }else if(cap===3){
+  for(let i=0;i<5;i++)ball(knits[5],.353+.132*Math.sin(i*1.257),y+.328+.132*Math.cos(i*1.257),.357,.092,.092,.067);
+  ball(golden,.353,y+.328,.408,.088,.088,.074)
+ }else if(cap===4){
+  for(let i=-6;i<=6;i++)ball(wool,.582*Math.sin(i*.237),y+.59*Math.cos(i*.237),0,.079,.074,.068)
+ }
+ g.scale.setScalar(sizes[scale]);return g
+}
+const locator=ringAt(scene,0,0,.96,.098,luminous(0x008882),.063);
+locator.visible=false;
+let siteOK=false,nearFriend=null,lastFriends=null;
+function addFriend(d){
+ const g=winterFriend(d.look);g.position.set(d.x,0,d.z);g.rotation.y=d.angle;scene.add(g);
+ const s=sizes[d.look[4]];
+ const item={d,g,bounce:0,pos:g.position,isSnowman:true,width:.64*s,height:[2.53,2.63,2.04,1.76,2.12][d.look[0]]*s};friends.push(item);return item
+}
+function clearFriends(){
+ for(const f of friends)scene.remove(f.g);
+ friends.length=0;nearFriend=null;locator.visible=false
+}
+function storeFriends(){
+ lastFriends=friends.map(f=>f.d);
+ try{localStorage.setItem(friendsKey,JSON.stringify(lastFriends));return true}catch{return false}
+}
+function loadFriends(){
+ let values=lastFriends;
+ if(!values)try{values=JSON.parse(localStorage.getItem(friendsKey))}catch{}
+ if(!Array.isArray(values))return;
+ for(const d of values.slice(0,friendLimit)){
+  if(!d||![d.x,d.z,d.angle].every(Number.isFinite)||Math.abs(d.x)>28||Math.abs(d.z)>27||!Array.isArray(d.look))continue;
+  if(d.look.length===5&&d.look.every((n,i)=>Number.isInteger(n)&&n>=0&&n<dressOptions[i].length-1))addFriend(d)
+ }
+}
+function friendInFront(){
+ let best=null,score=Infinity;
+ for(const f of friends){
+  const diff=Math.abs(angDiff(P.yaw,yawTo(P.pos,f.pos))),d=dist2(P.pos,f.pos);
+  if(diff<.44&&d<16&&diff+.037*d<score){best=f;score=diff+.037*d}
+ }
+ return best
+}
+function hitFriend(b){
+ for(const f of friends){
+  if(hitTarget(f,b.pos,BALL_R*b.size)){
+   f.bounce=.72;burst(b.pos,19,2.35);sfx.pop();return true
+  }
+ }
+ return false
+}
+function freeTick(dt){
+ walkWait-=dt;
+ let best=3.5;nearFriend=null;
+ const at=locator.position;
+ at.copy(P.pos).addScaledVector(fwd(P.yaw),3.16).addScaledVector(rightV(P.yaw),.72);at.y=.062;
+ siteOK=Math.abs(at.x)<=28&&Math.abs(at.z)<=27&&((at.x+16)/3.4)**2+((at.z-2)/3.25)**2>1&&!obstacles.some(o=>distPtAABB(at.x,at.z,o)<.91);
+ for(const f of friends){
+  const p=f.g.position,dist=dist2(P.pos,p);
+  if(dist<best){best=dist;nearFriend=f}
+  if(dist2(at,p)<1.98)siteOK=false;
+  if(f.bounce>0){
+   f.bounce=Math.max(0,f.bounce-dt);f.g.rotation.z=Math.sin(f.bounce*17.45)*f.bounce*.32;
+   p.y=.34*Math.sin(Math.PI*f.bounce/.72)
+  }
+ }
+ siteOK=siteOK&&friends.length<friendLimit;
+ locator.visible=!nearFriend&&siteOK;
+ if(nearFriend){locator.visible=true;at.copy(nearFriend.g.position);at.y=.066}
+ locator.material.color.setHex(nearFriend?0xf38c15:0x008882);
+ const b=$('visit'),label=nearFriend?'다시 꾸미기':siteOK?'눈사람 만들기':friends.length===friendLimit?'24개 완성':'빈 곳을 향해요';
+ const name=(isTouch?'':keyName(typeKey())+' · ')+label;
+ if(b.textContent!==name)b.textContent=name;
+ b.disabled=!(nearFriend||siteOK)
+}
+$('freeStart').onclick=()=>startGame('free');
+const makerBox=$('makerDialog'),studio=new THREE.Scene(),portraitLens=new THREE.PerspectiveCamera(33,1,.1,40);
+studio.background=new THREE.Color(0xc5e8ff);
+const lamp=new THREE.DirectionalLight(0xffecd9,2.1);lamp.position.set(-3,5,4);
+studio.add(new THREE.HemisphereLight(0xffffff,0xaac5ed,2.05),lamp);
+orb(studio,snowMat,0,-.87,0,6,.86,5);
+for(let i=0;i<32;i++)orb(studio,snowMat,Math.sin(13*i)*2.85,2+Math.cos(i*2.41)*1.94,-1.5,.023+i%3*.011,.026+i%3*.01,.03);
+for(const x of [-1.86,1.94]){
+ const h=x<0?.68:.49;
+ for(let i=0;i<3;i++){
+  orb(studio,pine,x,h*(.62+i*.79),-1.6,h*(1-i*.18),h*.84,h*.77);
+  orb(studio,snowMat,x,h*(.88+i*.79),-1.6,h*(.98-i*.18),h*.78,h*.82)
+ }
+}
+let mannequin=null,spin=0,choices=[],buildSlot=-1,editing=null,dragSpin=null;
+function displayFriend(){
+ const cv=renderer.domElement,w=cv.width,h=cv.height,side=Math.min(w,h),target=$('preview');
+ portraitLens.aspect=w/h;
+ portraitLens.fov=2*Math.atan(.29*h/side)*180/Math.PI;portraitLens.updateProjectionMatrix();
+ const size=sizes[choices[4]],height=[2.52,2.66,2.07,1.73,2.13][choices[0]]+(choices[0]!==1&&[1,2].includes(choices[2])?.36:0);
+ const mid=height*size*.49,dist=Math.max(4.78,height*(1.45+.82*size));
+ portraitLens.position.set(0,mid+.165*dist,dist);portraitLens.lookAt(0,mid,0);mannequin.rotation.y=spin;
+ renderer.render(studio,portraitLens);
+ const ctx=target.getContext('2d');
+ ctx.drawImage(cv,(w-side)/2,(h-side)/2,side,side,0,0,target.width,target.height);
+ renderWorld()
+}
+function fitFriend(){
+ if(mannequin)studio.remove(mannequin);
+ mannequin=winterFriend(choices);studio.add(mannequin);displayFriend();
+ for(const b of $('decorations').querySelectorAll('button'))b.setAttribute('aria-pressed',String(choices[b.dataset.row]===+b.dataset.choice));
+ $('preview').setAttribute('aria-label',choices.map((v,i)=>dressOptions[i][v+1]).join(' · '));
+ $('removeFriend').textContent='지우기'
+}
+dressOptions.forEach(([title,...items],row)=>{
+ const box=document.createElement('div'),label=document.createElement('span');
+ box.setAttribute('role','group');box.setAttribute('aria-label',title);
+ label.textContent=title;box.append(label);$('decorations').append(box);
+ items.forEach((name,index)=>{
+  const b=document.createElement('button');b.dataset.row=row;b.dataset.choice=index;
+  if(row===3){
+   const dot=document.createElement('i');dot.style.background='#'+thread[index].toString(16).padStart(6,'0');
+   b.title=name;b.setAttribute('aria-label',name);b.append(dot)
+  }else b.textContent=name;
+  b.onclick=()=>{choices[row]=index;fitFriend()};box.append(b)
+ })
+});
+$('mixFriend').onclick=()=>{choices=dressOptions.map(row=>Math.floor(Math.random()*(row.length-1)));spin=0;fitFriend()};
+$('spinLeft').onclick=()=>{spin-=Math.PI/4;displayFriend()};
+$('spinRight').onclick=()=>{spin+=Math.PI/4;displayFriend()};
+$('preview').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);dragSpin=e.clientX};
+$('preview').onpointermove=e=>{if(dragSpin!==null&&e.target.hasPointerCapture(e.pointerId)){spin+=(e.clientX-dragSpin)*.019;dragSpin=e.clientX;displayFriend()}};
+$('preview').onlostpointercapture=()=>{dragSpin=null};
+function openMaker(slot){
+ if(makerBox.open||state!=='play')return;
+ state='paused';clearKeys();cancelCharge();resetTouchInput();if(document.pointerLockElement)document.exitPointerLock();
+ buildSlot=slot;editing=slot<0?nearFriend:null;
+ choices=editing?[...editing.d.look]:[friends.length%5,0,1,friends.length%6,1];spin=0;
+ $('makerTitle').textContent=editing?'눈사람 다시 꾸미기':'눈사람 만들기';
+ $('removeFriend').hidden=!editing;
+ $('confirmFriend').textContent=editing?'바꾸기':slot<0?'여기에 세우기':'완성하기 · 2개';
+ makerBox.showModal();makerBox.scrollTop=0;fitFriend()
+}
+function leaveMaker(){
+ makerBox.close();studio.remove(mannequin);mannequin=null;walkWait=.3;
+ if(state==='paused')resumeGame();
+ if(freePlay())freeTick(0)
+}
+$('leaveMaker').onclick=leaveMaker;
+makerBox.oncancel=e=>{e.preventDefault();leaveMaker()};
+function forgetFriend(){
+ scene.remove(editing.g);friends.splice(friends.indexOf(editing),1);editing=null
+}
+$('removeFriend').onclick=()=>{
+ if(!editing)return;
+ if($('removeFriend').textContent==='지우기'){$('removeFriend').textContent='정말 지울까요?';return}
+ forgetFriend();const saved=storeFriends();leaveMaker();
+ showHint(saved?'눈사람을 지웠어요.':'이 창에서만 지워졌어요.');hintT=2
+};
+$('confirmFriend').onclick=()=>{
+ const n=buildSlot;
+ if(n>=0&&P.ammo<2)return;
+ const [x,z]=n>=0?stops[n]:[locator.position.x,locator.position.z];
+ const d={x,z,angle:editing?editing.d.angle:P.yaw,look:[...choices]};
+ if(editing)forgetFriend();
+ const item=addFriend(d);item.bounce=.72;
+ if(n>=0){
+  walkMen[n].visible=false;P.ammo-=2;P.gatherT=0;progress[n]=3;completed++;updateHUD()
+ }
+ leaveMaker();sfx.pop();burst(item.g.position.clone().setY(1),20,1.5);
+ if(n<0){
+  showHint(storeFriends()?'눈덩이를 던져 보세요! 조금 떨어지면 또 만들 수 있어요.':'저장 공간이 부족해 이 창에서만 볼 수 있어요.');hintT=3
+ }else{
+  showMsg('눈사람 완성! '+completed+'/3','#fff6c6');
+  if(completed===3){P.score=WIN;finishScoring(P)}
+ }
+};
 
 applyMap('alley'); resetRound(); lobby();
 requestAnimationFrame(frame);
