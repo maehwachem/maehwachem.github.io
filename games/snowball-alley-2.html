@@ -6356,8 +6356,8 @@ function jumpTo(i){
  if(!tripBox.open)return;
  const [,x,z]=fields[i];
  const px=i===4?-21:x,pz=i===4?21:z+([1,6,7,8].includes(i)?15:12);
- let point;
- for(let j=0;j<184;j++){
+ let point=i===5&&party?marketArrival(x,pz):null;
+ for(let j=0;!point&&j<184;j++){
   const d=Math.sqrt(j)*.7;
   const dest=new V3(px+d*Math.sin(j*2.4),0,pz+d*Math.cos(j*2.4));
   if(!wildIce(dest.x,dest.z)&&!obstacles.some(o=>distPtAABB(dest.x,dest.z,o)<.85)&&!friends.some(f=>dist2(dest,f.pos)<1.64)){point=dest;break}
@@ -6888,6 +6888,13 @@ function price(){
 function freeSpot(x,z){
  return !obstacles.some(o=>distPtAABB(x,z,o)<.46)&&!friends.some(f=>Math.hypot(f.pos.x-x,f.pos.z-z)<1.52)
 }
+// 두 사람이 동시에 이동해도 상대 위치가 도착하기 전부터 서로 다른 줄에 선다.
+function marketArrival(x,z){
+ if(!party)return nearbyPoint(x-.45,z);
+ const n=Math.max(0,party.info.people.findIndex(p=>p.id===party.id));
+ const lane=[-.79,.79,-1.97,1.97,0][n%5];
+ return nearbyPoint(x+lane,z+(n%5===4?-.98:0)+Math.floor(n/5)*1.16)
+}
 function nearbyPoint(x,z){
  for(let j=0;j<90;j++){
   const d=.43*Math.sqrt(j),xx=x+Math.sin(2.4*j)*d,zz=z+Math.cos(2.4*j)*d;
@@ -6908,7 +6915,7 @@ function goMarketPoint(p){
 for(const s of stalls){
  const btn=document.createElement('button');btn.style.setProperty('--shop',s.color);
  btn.innerHTML=s.name+'<span>'+s.owner+'네</span>';btn.onclick=()=>{
-  const p=nearbyPoint(s.x-.45,s.z+3.25);
+  const p=marketArrival(s.x,s.z+3.25);
   if(!p){$('shopTitle').textContent='가게 앞이 붐벼요';return}
   goMarketPoint(p);shopOrder(s)
  };
@@ -7106,7 +7113,7 @@ function lunchCamera(){
 $('townAgain').onclick=()=>wSend({t:'mode',mode:'town',size:0});
 $('meetUp').onclick=()=>{
  if(!party||!marketOpen()||meal)return;
- const p=nearbyPoint(58,10);
+ const p=marketArrival(58,10);
  if(!p)return tell('장터 입구가 붐벼요.');
  closePanels();goMarketPoint(p);tell('장터 메뉴에서 가게를 골라요. 인사로 친구를 불러 보세요!')
 };
