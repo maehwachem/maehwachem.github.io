@@ -2134,14 +2134,15 @@ function buildModel(col) {
   for(let i=0;i<3;i++)orb(upper,white,0,.73+i*.145,-.266,.023,.023,.012);
   const face=new THREE.Group();upper.add(face);face.position.y=1.48;
   const hair=M(0x42283a),pink=M(0xff8578),ink=M(0x24192b);
-  const eyes=[];
+  const eyes=[],cheeks=[];
   orb(face,hair,0,0,.037,.326,.303,.314);
   orb(face,skin,0,-.018,-.049,.306,.263,.273);
   for(const s of [-1,1]){
     orb(face,skin,.292*s,-.036,0,.063,.079,.059);
     eyes.push(orb(face,ink,.11*s,-.013,-.302,.028,.047,.021),
       orb(face,white,.11*s-.006,.002,-.321,.008,.011,.007));
-    orb(face,pink,.179*s,-.084,-.252,.058,.03,.022).rotation.y=-s*.57;
+    const cheek=orb(face,pink,.179*s,-.084,-.252,.058,.03,.022);
+    cheek.rotation.y=-s*.57;cheeks.push(cheek);
     orb(face,hair,.262*s,.04,-.158,.052,.11,.055);
   }
   for(let i=-2;i<=2;i++)orb(face,hair,i*.082,.13+Math.abs(i)*.013,-.288+i*i*.009,.068,.064,.041).rotation.z=.36;
@@ -2171,7 +2172,7 @@ function buildModel(col) {
   const bang = new THREE.Sprite(new THREE.SpriteMaterial({ map: bangTexture(), depthTest: false, transparent: true }));
   bang.scale.set(0.55, 0.55, 1); bang.position.y = 2.25; bang.visible = false; bang.renderOrder = 10; upper.add(bang);
   scene.add(root);
-  return { root, upper, hat, face, eyes, smile, tail, pom, fluff, scarfMat, legs, armL: arms[0], armR: arms[1], held, jacket, bang };
+  return { root, upper, hat, face, eyes, cheeks, smile, tail, pom, fluff, scarfMat, legs, armL: arms[0], armR: arms[1], held, jacket, bang };
 }
 function makeFighter(isPlayer, col) {
   return {
@@ -2265,6 +2266,17 @@ function moveChar(c, dx, dz) {
   for (let it = 0; it < 2; it++) for (const o of obstacles) resolveCircle(c.pos, R_CHAR, o);
   if(town()&&friends.length){
     for(const f of friends)keepApart(c.pos,f.pos,R_CHAR+.68*sizes[f.d.look[4]]);
+    for(const o of obstacles)resolveCircle(c.pos,R_CHAR,o)
+  }
+  // 가게로 걸어오거나 이동 후 같은 자리에 서도 두 손님 사이에 여유를 둔다.
+  if(c===P&&party&&marketOpen()&&fieldIndex(P.pos)===5){
+    for(const [id,peer] of party.peers){
+      if(!peer.placed)continue;
+      const gap=dist2(c.pos,peer.dest);
+      if(gap>=1.04)continue;
+      if(gap<1e-6)c.pos.x+=party.id<id?-.001:.001;
+      keepApart(c.pos,peer.dest,1.04);
+    }
     for(const o of obstacles)resolveCircle(c.pos,R_CHAR,o)
   }
   // 캐릭터끼리 겹침 방지
@@ -4286,6 +4298,12 @@ function updateCamera(dt) {
   const narrow=camera.aspect<.9; const cp = pushing ? (narrow?-.31:-.19) : P.pitch * (isTouch ? 0.4 : 0.5) - (narrow?.262:.132);
   const look = new V3(f.x * Math.cos(cp), Math.sin(cp), f.z * Math.cos(cp));
   const offset = pushing?(narrow?.76:1.4):quick ? (narrow ? .66 : 1.02) : narrow ? .47 : isTouch ? 0.6 : 0.85;
+  // 두 줄의 가게 사이에서 계산대를 바라볼 때 두 손님이 함께 보이도록 어깨 위치를 조절한다.
+  const counter=party&&marketOpen()&&narrow&&!pushing&&fieldIndex(P.pos)===5&&stalls.find(s=>P.pos.z>s.z+1.3&&P.pos.z<s.z+3.6&&Math.abs(P.pos.x-s.x)<1.44);
+  if(counter){
+    const weight=THREE.MathUtils.smoothstep(-f.z,.78,.99)*THREE.MathUtils.smoothstep(counter.z+3.6-P.pos.z,0,1)*THREE.MathUtils.smoothstep(1.44-Math.abs(P.pos.x-counter.x),0,.65);
+    r.multiplyScalar(1+weight*(THREE.MathUtils.clamp((counter.x-P.pos.x)/offset,-1.4,1.4)-1))
+  }
   const shoulder = pivot.clone().addScaledVector(r, offset);
   const sideHit = rayT(pivot, shoulder);
   cameraSide = extendCamera(cameraSide, Math.max(0, offset * sideHit - (sideHit < 1 ? 0.08 : 0)), dt);
@@ -5991,52 +6009,80 @@ const stalls=[
 const drinks=['핫초코','유자차','귤주스','딸기우유','어묵 국물'];
 const dishName=n=>n<8?stalls[n].name:drinks[n-8];
 const dishHeight=[.066,.02,.053,.065,.067,.063,.125,.126,.094,.094,.107,.107,.082];
-function dish(n,emit){
+function dish(n,emit,left=3){
  const o=(...p)=>emit('round',...p),b=(...p)=>emit('box',...p),c=(...p)=>emit('cup',...p);
  const cream=0xfff5db,red=0xe73136,toast=0xba6120,dark=0x552d23,stick=0xe7b471;
- if(n===0){
+ // 진열대는 완성품, 식탁에서는 남은 조각만 만든다.
+ if(n===0&&left<3){
+  // 꼬리 → 몸통 → 머리. 잘린 쪽에 빵 가장자리와 팥이 드러난다.
+  const body=left===2,w=body?.173:.087,h=body?.139:.11;
+  o(0xf0a237,0,0,0,w,h,.075);
+  o(dark,-w*.24,.014,.034,.022,.022,.013);
+  if(body){
+   o(0xe08b26,.027,.056,0,.075,.039,.046);
+   for(const x of [-.008,.013])o(toast,x,0,.037,.012,.037,.008,.45)
+  }
+  for(let j=-1;j<=1;j++){
+   const x=w*(j?.365:.315),y=j*h*.23;
+   o(0xffdc88,x,y,.012,.047,h*.411,.058);
+   o(0x802635,x+.003,y,.025,.029,h*.294,.045)
+  }
+ }else if(n===0){
   o(0xf0a237,-.025,0,0,.209,.139,.075);
   for(const s of [-1,1])o(0xe09026,.098,s*.021,0,.064,.098,.048,-s*.7);
   o(toast,-.073,.014,.033,.024,.024,.014);
   o(0xe08b26,0,.057,0,.093,.04,.049);
   for(let j=0;j<3;j++)o(toast,j*.021-.02,0,.037-.003*j,.012,.039,.008,.45)
+ }else if(left<3&&[1,2,4].includes(n)){
+  const w=[0,.212,.26,0,.18][n]*left/3,h=dishHeight[n]*2;
+  const color=n===1?0xe99a2a:n===2?0x8b2846:cream;
+  if(n===1)c(color,0,0,0,w,h,.21);
+  else o(color,0,0,0,w,h,n===2?.119:.18);
+  o(n===2?0xffc639:dark,w*.36,h*.1,.008,w*.39,h*.79,n===1?.152:n===2?.091:.128,-.21)
  }else if(n===1){
   c(0xec9f31,0,0,0,.212,.04,.21);c(0xb56021,0,.021,0,.173,.007,.17);
   for(const [x,z] of [[.02,.02],[-.04,-.03],[.05,-.04]])o(0xedaa49,x,.025,z,.046,.007,.04)
  }else if(n===2){
   o(0x8b2846,0,0,0,.26,.115,.119,.11);
   o(0xffb62d,-.063,.019,.032,.113,.097,.056,.19);o(0xffdf6b,-.059,.023,.058,.082,.064,.009,.25)
+ }else if(n===3&&left<3){
+  for(let i=0;i<left;i++){
+   const x=(i-(left-1)/2)*.051;
+   o(0xff9819,x,0,0,.055,.121,.106);
+   o(0xffde84,x-.009,.01,.047,.009,.081,.01)
+  }
  }else if(n===3){
   o(0xff8911,0,0,0,.143,.127,.137);o(0x238145,.018,.066,0,.078,.027,.043,.44)
  }else if(n===4){
   o(cream,0,0,0,.18,.136,.18);
   for(let i=0;i<5;i++)o(0xfffef2,.034*Math.cos(1.256*i),.052,.034*Math.sin(1.256*i),.056,.044,.048)
  }else if(n===5){
-  for(let i=0;i<5;i++)b(i%2?cream:0xf3c284,0,i*.026-.05,0,.172,.026,.146);
-  b(cream,0,.068,0,.18,.022,.15);o(red,0,.108,0,.067,.081,.067);o(0x439446,0,.142,0,.059,.018,.04)
+  for(let i=0;i<5;i++)b(i%2?cream:0xf3c284,0,i*.026-.05,0,.172*left/3,.026,.146);
+  b(cream,0,.068,0,.18*left/3,.022,.15);
+  if(left===3){o(red,0,.108,0,.067,.081,.067);o(0x439446,0,.142,0,.059,.018,.04)}
  }else if(n===6||n===7){
-  b(stick,0,.028,0,.012,.317,.012);
-  if(n===6)for(let i=0;i<3;i++)o([0x78b958,cream,0xf28193][i],0,-.027+.081*i,0,.087,.086,.087);
-  else for(let i=0;i<6;i++){
+  b(stick,0,.028-.04*(3-left),0,.012,.317-.08*(3-left),.012);
+  if(n===6)for(let i=0;i<left;i++)o([0x78b958,cream,0xf28193][i],0,-.027+.081*i,0,.087,.086,.087);
+  else for(let i=0;i<2*left;i++){
    const s=i%2?1:-1;
    b(i%2?0xd78c39:0xf8c572,0,-.052+i*.04,0,.134,.028,.084,.31*s);
    o(0xe7a34e,s*.056,-.032+i*.04,0,.038,.056,.083)
   }
  }else{
   const cold=n===10||n===11,tone=[0x653019,0xffb028,0xff931e,0xff92ab,0xc67a2c][n-8],mug=n===8?0xc63638:n===9?0x1a9589:cream;
-  const h=dishHeight[n];
-  c(cold?0xe4fbff:mug,0,0,0,.151,h*2,.151);
-  c(tone,0,h,0,.135,.005,.135);
-  if(cold){
-   c(tone,0,-.004,0,.154,.174,.154);
-   b(0xe6fcff,-.037,0,.068,.013,.149,.009);
-   c(0xe8fcff,0,h,0,.165,.014,.165);
-   b(red,.021,.171,0,.014,.147,.014,-.16)
-  }else if(n!==12){
+  // 유리잔 옆면으로 남은 양이 보이게 하고 테두리와 손잡이는 그대로 둔다.
+  const h=dishHeight[n],rim=cold?0xe4fbff:mug,base=.016-h,level=(2*h-.026)*left/3;
+  c(rim,0,-h+.008,0,.155,.016,.155);
+  c(0xd5ebf3,0,0,0,.15,2*h-.02,.15);
+  if(left)c(tone,0,base+level/2,0,.154,level,.154);
+  b(0xf5faff,-.037,0,.068,.011,1.49*h,.007);
+  c(rim,0,h-.006,0,.161,.015,.161);
+  c(left===3?tone:0x859cac,0,h+.003,0,.132,.005,.132);
+  if(cold)b(red,.021,.171,0,.014,.147,.014,-.16);
+  else if(n!==12){
    emit('handle',mug,.081,.009,0,.106,.108,.034);
-   o(cream,0,0,.076,.049,.049,.009);
-   if(n===8)for(let j=-1;j<=1;j++)b(cream,j*.033,h+.009,j%2*.025,.031,.026,.029);
-   else o(0xffdf4d,.026,h+.015,.008,.08,.025,.061)
+   if(left===3&&n===8)for(let j=-1;j<=1;j++)b(cream,j*.033,h+.012,j%2*.025,.031,.026,.029);
+   if(left===3&&n===9)o(0xffdf4d,.026,h+.015,.008,.08,.025,.061)
   }
  }
 }
@@ -6782,7 +6828,7 @@ function raceFrame(){
 function sendMotion(){
  wSend({t:'move',x:P.pos.x,z:P.pos.z,yaw:P.yaw,duck:!!meal||P.crouch,pack:P.gathering,
   tray:meal?[meal.bites,meal.cups[0]??-1,meal.sips,meal.cups[1]??-1,
-   meal.active==='bite'?1:meal.active==='sip'?2:0,Math.min(30,Math.round(meal.progress*30/1.54))]:undefined})
+   meal.active==='bite'?1:meal.active==='sip'?2:0,Math.min(30,Math.round(meal.progress*30/mealDuration))]:undefined})
 }
 function socialTargets(){
  if(!party)return friends;
@@ -6892,13 +6938,13 @@ function freeSpot(x,z){
 function marketArrival(x,z){
  if(!party)return nearbyPoint(x-.45,z);
  const n=Math.max(0,party.info.people.findIndex(p=>p.id===party.id));
- const lane=[-.79,.79,-1.97,1.97,0][n%5];
- return nearbyPoint(x+lane,z+(n%5===4?-.98:0)+Math.floor(n/5)*1.16)
+ const lane=[-.67,.67,-1.86,1.86][n%4];
+ return nearbyPoint(x+lane,z+Math.floor(n/4)*1.12)
 }
 function nearbyPoint(x,z){
  for(let j=0;j<90;j++){
   const d=.43*Math.sqrt(j),xx=x+Math.sin(2.4*j)*d,zz=z+Math.cos(2.4*j)*d;
-  if(freeSpot(xx,zz)&&(!party||![...party.peers.values()].some(p=>Math.hypot(p.dest.x-xx,p.dest.z-zz)<.88)))return {x:xx,z:zz}
+  if(freeSpot(xx,zz)&&(!party||![...party.peers.values()].some(p=>Math.hypot(p.dest.x-xx,p.dest.z-zz)<1.04)))return {x:xx,z:zz}
  }
 }
 // 지도 → 가게 → 식탁을 연달아 누른 경우, 앞선 이동 답신이 새 자리를 덮지 않게 한다.
@@ -6915,7 +6961,7 @@ function goMarketPoint(p){
 for(const s of stalls){
  const btn=document.createElement('button');btn.style.setProperty('--shop',s.color);
  btn.innerHTML=s.name+'<span>'+s.owner+'네</span>';btn.onclick=()=>{
-  const p=marketArrival(s.x,s.z+3.25);
+  const p=marketArrival(s.x,s.z+2.25);
   if(!p){$('shopTitle').textContent='가게 앞이 붐벼요';return}
   goMarketPoint(p);shopOrder(s)
  };
@@ -6949,14 +6995,16 @@ function sitDown(buy){
  sfx.pop()
 }
 const dishMats=new Map();
-function dishMesh(n){
- const g=new THREE.Group();
+function servePortion(g,n,left){
+ if(g.userData.left===left)return;
+ g.userData.left=left;
+ g.clear();
+ if(!left&&n<8)return;
  dish(n,(shape,color,x,y,z,w,h,d,r=0)=>{
   if(!dishMats.has(color))dishMats.set(color,new THREE.MeshStandardMaterial({color,roughness:.76}));
   const o=new THREE.Mesh(sceneryGeometry[shape==='round'?'bulb':shape],dishMats.get(color));
   o.scale.set(w,h,d);o.position.set(x,y,z);o.rotation.z=r;g.add(o)
- });
- scene.add(g);return g
+ },left)
 }
 function clearTray(c){
  if(!c.dinner)return;
@@ -6979,14 +7027,15 @@ function arrange(a=meal){
  for(const o of a.items)o.removeFromParent();
  a.items=[];
  function add(n,dx,dz,kind){
-  const g=dishMesh(n),flat=n===6||n===7;
-  if(flat)g.rotation.z=Math.PI/2;
-  const scale=kind==='bite'?.64+.12*a.bites:1;
-  g.scale.setScalar(scale);g.position.set(a.x+dx,.767+scale*(flat?(n===7?.077:.044):dishHeight[n]),a.z+dz);
-  g.userData={n,kind,home:g.position.clone()};a.items.push(g)
+  const g=new THREE.Group(),flat=n===6||n===7;
+  if(flat)g.rotation.z=-Math.PI/2;
+  g.position.set(a.x+dx,.767+(flat?(n===7?.077:.044):dishHeight[n]),a.z+dz);
+  g.userData={n,kind,home:g.position.clone()};
+  servePortion(g,n,kind==='bite'?a.bites:kind==='sip'?a.sips:3);
+  scene.add(g);a.items.push(g)
  }
- if(a.bites)add(a.food,-.133,.997,'bite');
- a.cups.forEach((n,j)=>add(n,.104+j*.197,.944+j*.151,j?'extra':'sip'));
+ if(a.bites)add(a.food,-.142,.897,'bite');
+ a.cups.forEach((n,j)=>add(n,.105+j*.197,.893+j*.151,j?'extra':'sip'));
  if(a!==meal)return;
  $('bite').hidden=!a.bites;$('sip').hidden=!a.sips;
  $('bite').textContent='한입 먹기 · '+a.bites;
@@ -7016,25 +7065,68 @@ function stand(){
  clearKeys();resetTouchInput();requestLock()
 }
 $('standUp').onclick=stand;
-function happy(c,on){
- const m=c.m;if(!m.squint&&!on)return;
- if(!m.squint){
-  m.squint=new THREE.Group();m.face.add(m.squint);
-  for(const s of [-1,1])for(const t of [-1,1]){
-   const line=orb(m.squint,coal,s*.11+t*.021,-.015,-.312,.034,.012,.014);
-   line.rotation.z=-t*.53
-  }
+// 식탁에서는 몸을 앞으로 조금 숙이고, 어깨와 장갑 사이에 팔꿈치를 둔다.
+const mealDuration=2.08;
+const easeMeal=(t,a,b)=>THREE.MathUtils.smoothstep(t,a,b);
+function makeDiningPose(m){
+ const rig=new THREE.Group();m.root.add(rig);
+ const arms=[-1,1].map(side=>{
+  const sleeve=()=>orb(rig,m.jacket,0,0,0,.105,.205,.105);
+  const glove=orb(rig,m.hat,0,0,0,.105,.109,.11);
+  const thumb=orb(rig,m.hat,0,0,0,.053,.065,.056);
+  return {side,upper:sleeve(),lower:sleeve(),glove,thumb}
+ });
+ const lids=new THREE.Group();m.face.add(lids);
+ for(const s of [-1,1]){
+  const lid=new THREE.Mesh(new THREE.TorusGeometry(.039,.010,6,12,2.58),m.smile.material);
+  lid.position.set(s*.11,-.036,-.314);lid.rotation.set(0,-s*.34,.28);lids.add(lid)
  }
- m.squint.visible=on;for(const eye of m.eyes)eye.visible=!on;m.smile.scale.setScalar(on?1.32:1)
+ const lips=new THREE.Group();m.face.add(lips);lips.position.set(0,-.092,-.31);
+ orb(lips,m.smile.material,0,0,0,.05,.043,.012);
+ orb(lips,berry,0,-.019,-.008,.032,.016,.008);
+ return {rig,arms,lids,lips,cheeks:m.cheeks}
+}
+function tableArm(m,arm,hand){
+ const {side,upper,lower,glove,thumb}=arm;
+ const shoulder=new V3(-side*.308,1.15,0).applyEuler(m.upper.rotation).add(m.upper.position);
+ const bend=Math.sqrt(Math.max(0,.296**2-shoulder.distanceToSquared(hand)*.25));
+ const elbow=shoulder.clone().lerp(hand,.49);
+ elbow.x-=side*bend*.68;elbow.y-=bend*.8;
+ function segment(mesh,a,b){
+  const dir=b.clone().sub(a);
+  mesh.position.lerpVectors(a,b,.5);mesh.scale.y=dir.length()*.5+.082;
+  mesh.quaternion.setFromUnitVectors(new V3(0,1,0),dir.normalize())
+ }
+ segment(upper,shoulder,elbow);segment(lower,elbow,hand);
+ glove.position.copy(hand);thumb.position.copy(hand);thumb.position.x+=side*.071;thumb.position.y+=.051;thumb.position.z-=.026
+}
+function expression(m,open,blink,joy,chew,sip){
+ const {lids,lips,cheeks}=m.dining;
+ lids.visible=blink>.78;
+ m.eyes.forEach((eye,i)=>{
+  eye.visible=!lids.visible;
+  eye.scale.y=(i%2?.011:.047)*(1-.87*blink);
+  if(i%2)eye.position.y=.002-.015*blink
+ });
+ lips.visible=open>.08;m.smile.visible=!lips.visible;
+ lips.scale.set(sip?.53:1+.17*open,.34+.81*open,1);
+ m.smile.scale.set(1+.3*joy-.42*chew,1+.22*joy-.49*chew,1);
+ m.smile.position.y=-.083-.008*chew;
+ for(const cheek of cheeks){
+  cheek.scale.set(.058+.011*joy,.03+.009*joy,.022+.015*chew);
+  cheek.position.y=-.084+.008*chew
+ }
 }
 function unseat(c){
- happy(c,false);
  if(!c.knees?.visible)return;
- c.knees.visible=false;
- for(const leg of c.m.legs)leg.visible=true
+ const m=c.m;
+ c.knees.visible=m.dining.rig.visible=false;
+ m.armR.visible=m.armL.visible=true;
+ m.upper.rotation.x=m.upper.position.z=m.face.rotation.y=0;
+ expression(m,0,0,0,0,false);
+ for(const leg of m.legs)leg.visible=true
 }
 function seated(c,clock){
- happy(c,false);
  const m=c.m;
  if(!c.knees){
   const g=c.knees=new THREE.Group();m.root.add(g);
@@ -7049,9 +7141,20 @@ function seated(c,clock){
  }
  c.knees.visible=true;for(const leg of m.legs)leg.visible=false;
  m.root.rotation.y=Math.PI;m.upper.position.y=-.122+.011*Math.sin(clock*2.63);
- m.held.visible=false;m.armR.rotation.set(.78,0,-.12);
- if(!c.wave||c.wave<=0)m.armL.rotation.set(.81,0,.12);
- m.face.rotation.x=.07+.053*Math.sin(clock*2.6)
+ m.held.visible=m.armR.visible=false;
+ m.dining??=makeDiningPose(m);
+ m.dining.rig.visible=true;
+ const wave=c.wave>0&&!(c===P?meal?.active:c.tray?.[4]);
+ m.armL.visible=wave;
+ m.upper.rotation.x=m.upper.position.z=m.face.rotation.y=0;
+ m.face.rotation.x=-.035+.025*Math.sin(clock*2.6);
+ for(const arm of m.dining.arms){
+  const show=arm.side<0||!wave;
+  for(const item of [arm.upper,arm.lower,arm.glove,arm.thumb])item.visible=show;
+  tableArm(m,arm,new V3(-arm.side*.328,.768,-.45))
+ }
+ const blink=Math.max(0,1-Math.abs(clock%4.1-2.4)/.106);
+ expression(m,0,blink,0,0,false)
 }
 function mealTick(dt){
  const a=meal;if(!a)return;
@@ -7062,7 +7165,7 @@ function mealTick(dt){
  }
  if(!a.active)return;
  a.progress+=dt;
- if(a.progress<1.54)return liftSnack(P,a,a.progress/1.54);
+ if(a.progress<mealDuration)return liftSnack(P,a,a.progress/mealDuration);
  const sip=a.active==='sip';
  if(sip){if(!--a.sips){a.cups.shift();if(a.cups.length)a.sips=3}}
  else a.bites--;
@@ -7072,21 +7175,40 @@ function mealTick(dt){
 function liftSnack(c,a,t){
  const o=a.items.find(g=>g.userData.kind===a.active);
  if(!o)return;
- const v=Math.min(1,t*3,(1-t)*3),lift=v*v*(3-2*v);
- const sip=a.active==='sip',m=c.m;
- const nibble=t>.33&&t<.67?Math.sin((t-.33)*Math.PI*12):0;
- const high=dishHeight[o.userData.n],straw=[10,11].includes(o.userData.n);
- const side=sip?1:-1;
- const arm=sip?m.armL:m.armR;
- arm.rotation.x=1.14+lift*(.63-.55*high-(straw?.28:0))+.032*nibble;
- arm.rotation.z=side*(.21+.24*lift);
- m.face.rotation.x=.12*lift+.07*nibble;m.face.rotation.z=side*lift*.09;
- const home=o.userData.home;
- o.position.set(home.x+(a.x+side*.088-home.x)*lift,home.y+(1.273-high*.37-(straw?.128:0)-home.y)*lift+.021*nibble,home.z+(a.z+.412-home.z)*lift);
- if(a.food===6||a.food===7)o.rotation.z=sip?0:Math.PI*.5*(1-lift);
- o.rotation.x=sip?(o.userData.n===10||o.userData.n===11?-.11:-.54)*lift:0;
- if(t>.5&&!sip)o.scale.setScalar(.64+.12*(a.bites-1));
- if(t>.34&&t<.78)happy(c,true)
+ const n=o.userData.n,m=c.m,sip=a.active==='sip',side=sip?1:-1;
+ const straw=n===10||n===11,stick=n===6||n===7,home=o.userData.home;
+ const cycle=(a,b,c,d)=>easeMeal(t,a,b)*(1-easeMeal(t,c,d));
+ const reach=cycle(0,.16,.81,.97),lift=cycle(.16,.44,.57,.81);
+ const lastBite=!sip&&a.bites===1;
+ const back=lastBite?1-easeMeal(t,.53,.78):1;
+ const grasp=cycle(.04,.16,.81,.93)*back,lean=(reach-.66*lift)*back;
+ const relish=cycle(.43,.6,.84,1);
+ const chew=sip?0:cycle(.49,.56,.76,.86)*(.5-.5*Math.cos(46*(t-.49)));
+ const tilt=cycle(.38,.49,.55,.65);
+ // 상체가 허리를 중심으로 움직여 손이 음식에 닿은 뒤에만 음식이 들린다.
+ const angle=.29*lean;
+ m.upper.rotation.x=-angle;m.upper.position.z=.66*Math.sin(angle);
+ m.upper.position.y+=.66*(1-Math.cos(angle))+.014*chew;
+ m.face.rotation.x=-.035-.09*lean+(sip&&!straw?.2:-.045)*tilt+.035*chew+.06*relish;
+ m.face.rotation.y=-side*.11*reach;
+ m.face.rotation.z=side*(.04*lift+.105*relish);
+ const mouth=new V3(0,-.092,-.318).applyEuler(m.face.rotation).add(m.face.position).applyEuler(m.upper.rotation).add(m.upper.position);
+ const lip=new V3(a.x-mouth.x,mouth.y,a.z-mouth.z);
+ const left=sip?a.sips:a.bites;
+ const zAngle=stick?-Math.PI*.5*(1-lift)-.65*lift:sip?0:.25*lift;
+ o.rotation.set(sip?(straw?-.13:-.65)*tilt:0,0,zAngle);
+ const edge=sip?new V3(straw?.033:0,straw?.242:dishHeight[n],straw?0:-.071):
+   stick?new V3(0,(n===6?.171:.187)-(3-left)*.081,-.026):
+   new V3(n===0?[0,.039,.078,.124][left]:.036*left,0,-.032);
+ const target=lip.sub(edge.applyEuler(o.rotation));
+ o.position.lerpVectors(home,target,lift);
+ o.position.y+=.065*Math.sin(Math.PI*lift);
+ const hold=new V3(a.x-o.position.x-side*(sip?.155:stick?.08:.10),o.position.y-(sip?.008:stick?.085:.068),a.z-o.position.z+.036);
+ hold.y=Math.max(.868,hold.y);
+ const hand=new V3(-side*.328,.768,-.45).lerp(hold,grasp);
+ tableArm(m,m.dining.arms[sip?1:0],hand);
+ servePortion(o,n,left-(t>=.5?1:0));
+ expression(m,cycle(.32,.423,.49,sip?.6:.54),cycle(.41,.48,.745,.86),relish,chew,sip)
 }
 function marketTick(dt){
  if(!marketOpen())return;
