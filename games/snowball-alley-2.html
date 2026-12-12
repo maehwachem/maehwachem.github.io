@@ -1186,7 +1186,78 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  #snackShop #counter #shopInfo{grid-column:1/4;font-size:13px;padding-top:3px}
  #snackShop #counter :is(#paySnack,#restOnly,#otherShop){grid-row:4}
 }
-#craftBox #giftShift{font-size:15px;background:#923a60;color:white;width:auto;min-height:37px;border-radius:12px;padding:5px 9px;margin-left:auto}
+#workTalk{width:min(94vw,426px);max-height:96dvh;background:#fff8ec;color:#233951;border:3px solid #fffef5;box-shadow:0 5px var(--edge),0 14px 32px #182c4880;padding:12px 13px 16px;word-break:keep-all}
+#workTalk::backdrop{background:#122844b8}
+#workTalk header{margin-bottom:10px}
+#workTalk header button{background:#ffe7c1;color:#6f351b;box-shadow:none;border-radius:14px}
+#workTalk h2{font-size:clamp(19px,5.5vw,24px)}
+#workTalk .meet{position:relative;margin-bottom:20px}
+#talkView{position:static;display:block;width:100%;height:auto;border-radius:17px;background:var(--paper)}
+#talkName{position:absolute;bottom:-11px;left:11px;border:2px solid #fffcf1;padding:5px 14px;border-radius:16px;color:white;background:var(--ink);font:17px Jua,sans-serif;box-shadow:0 2px #21334e24}
+#workTalk #talkText{font-size:clamp(17px,4.8vw,20px);line-height:1.42;padding:0 5px;white-space:pre-line;margin:0 0 10px;text-align:left}
+#talkTerms{padding:8px 4px;border-radius:12px;background:var(--paper);color:var(--ink);text-align:center;line-height:1.32;font-size:16px}
+#answers{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+#answers button{flex:1 1 36%;background:#ffebcf;color:#613818;border:2px solid white;box-shadow:0 3px #d8ac75;font-size:16px;padding:6px 4px;min-height:45px}
+#answers button:first-child{flex-basis:100%;color:white;background:var(--ink);box-shadow:0 3px var(--edge);font-size:19px}
+#workBoard #jobLead{margin:5px 0 10px;white-space:pre-line;word-break:keep-all;line-height:1.3}
+#workBoard #jobRecord{margin-top:11px}
+#jobList #dollWork b{font-size:17px}
+#jobList #dollWork canvas{object-fit:contain}
+#snackShop #counter.short #greet{display:flex;align-items:center;gap:10px;text-align:left;background:#fffdf8;border-radius:15px;padding:7px;font-size:16px;line-height:1.28;color:#503526}
+#counter #greet canvas{display:block;position:static;width:66px;height:66px;flex:none;border-radius:12px;object-fit:cover}
+#counter #greet b{display:block;color:var(--shop);font:16px Jua,sans-serif;margin-bottom:2px}
+#snackShop #counter.short #shopWork{background:#086c5f;color:white;border:2px solid ivory;box-shadow:0 4px #064637;font-size:18px;margin:0 0 11px;min-height:45px}
+#snackShop #counter button[hidden],#answers [hidden]{display:none}
+#snackShop #counter.short #priceTag{color:#8e391d}
+#taskKeys .returnCart{background:#09695f;box-shadow:0 3px #064940}
+#taskKeys:has(.returnCart){flex-wrap:wrap}
+#taskKeys:has(.returnCart) button{min-height:42px;font-size:16px}
+#taskKeys .returnCart{flex-basis:100%}
+@media(orientation:portrait) and (max-height:740px){
+ #workBoard{padding:8px 10px 11px}
+ #workBoard #jobList{gap:7px}
+ #workBoard #jobList button{padding:3px 7px;gap:5px}
+ #workBoard #jobList canvas{width:48px;height:44px}
+ #workBoard #jobList b{font-size:17px}
+ #workBoard #jobList small,#workBoard #jobList em{font-size:13px}
+ #workBoard #jobRecord{font-size:13px}
+ #winterJob:has(.returnCart){width:min(95vw,54dvh)}
+ #winterJob:has(.returnCart) #taskHUD{gap:6px}
+ #winterJob:has(.returnCart) #taskHint{font-size:16px}
+}
+@media(orientation:portrait) and (max-height:630px){
+ #workTalk{padding:7px 10px 11px}
+ #workTalk #talkText{font-size:17px}
+ #workTalk .meet{max-width:320px;margin:0 auto 17px}
+ #workTalk #talkTerms,#answers button{font-size:15px}
+ #snackShop #counter.short #greet{margin:4px 0 7px;font-size:14px}
+ #snackShop #counter.short #greet canvas{width:55px;height:55px}
+ #snackShop #counter.short #shopInfo{margin-top:7px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #workTalk{width:min(96vw,780px);padding:7px 11px 11px}
+ #workTalk header{margin-bottom:5px}
+ #workTalk section{display:grid;grid-template-columns:40% 1fr;gap:12px;align-items:center}
+ #workTalk #talkView{height:clamp(145px,59dvh,240px);object-fit:cover}
+ #workTalk #talkText{font-size:16px;line-height:1.25;margin-bottom:6px}
+ #workTalk #talkTerms{padding:5px 3px;font-size:14px}
+ #answers{margin-top:8px;gap:7px}
+ #answers button,#answers button:first-child{min-height:39px;font-size:15px;padding:5px 2px}
+ #workBoard #jobLead{white-space:normal;font-size:14px;margin:3px 0 7px}
+ #workBoard #jobRecord{font-size:13px;margin-top:7px}
+ #workBoard #jobList button{gap:5px}
+ #workBoard #jobList small{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #snackShop #counter.short #greet{grid-column:1/4;grid-row:1;font-size:14px;padding:4px;gap:8px;min-height:50px}
+ #snackShop #counter.short #greet b{display:inline;margin-right:7px;font-size:14px}
+ #snackShop #counter.short #greet canvas{width:46px;height:46px}
+ #snackShop #counter.short #priceTag{grid-column:3;grid-row:2}
+ #snackShop #counter.short #shopWork{grid-column:1;grid-row:4;font-size:16px;margin:0}
+ #snackShop #counter.short #shopInfo{padding-top:1px}
+ #snackShop #counter.short{gap:7px}
+ #winterJob:has(.returnCart) #taskHUD{gap:5px}
+}
 #cameraBtn{position:fixed;z-index:16;left:9px;top:9px;width:45px;height:45px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;background:#163c60ef;border:1.5px solid #fffe;color:white;cursor:pointer;box-shadow:0 3px #18334b59;touch-action:manipulation}
 #cameraBtn svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;fill:none;flex:none}
 #cameraBtn small{position:absolute;right:-4px;bottom:-4px;font:13px Jua,sans-serif;color:#17365b;border-radius:7px;padding:1px 4px;background:#ffdf7e}
@@ -1301,9 +1372,20 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
   <div class="ammorow"><span>내 눈덩이</span><span id="ammoMe"></span><span class="vs" id="ammoRivalLabel">상대</span><span id="ammoCpu"></span></div>
 </div>
 <button id="typePick" hidden></button><canvas width="180" height="180" id="miniWalk" aria-label="동네에서 내 위치"></canvas><button id="visit" hidden></button>
+<dialog id="workTalk" class="onlineBox" aria-labelledby="talkTitle" aria-describedby="talkText">
+ <header><h2 id="talkTitle"></h2><span class="cash"></span><button id="talkClose" aria-label="대화 닫기">×</button></header>
+ <section>
+  <div class="meet"><canvas id="talkView" width="780" height="390" aria-hidden="true"></canvas><b id="talkName"></b></div>
+  <div class="replies">
+   <p id="talkText"></p>
+   <div id="talkTerms"></div>
+   <div id="answers"></div>
+  </div>
+ </section>
+</dialog>
 <dialog id="workBoard" class="onlineBox" aria-labelledby="workListTitle">
  <header><h2 id="workListTitle">마을 알바</h2><span class="cash"></span><button id="jobsExit" aria-label="알바 목록 닫기">×</button></header>
- <p>하고 싶은 일을 고르면 그곳으로 이동해요.</p>
+ <p id="jobLead">일을 고르면 부탁을 먼저 들어볼 수 있어요.</p>
  <div id="jobList"></div><small id="jobRecord"></small>
 </dialog>
 <dialog id="winterJob" class="onlineBox" aria-labelledby="taskName">
@@ -1352,9 +1434,9 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
   <button id="mainSnack" aria-pressed="true"></button>
   <div id="sips"></div>
   <p id="priceTag" role="status"></p>
-  <button id="bakeHere" hidden>붕어빵 알바 시작 <b>동전 2~3개</b></button>
-  <button id="soupHere" hidden>어묵집 알바 시작 · 동전 2개</button>
-  <button id="shopWork" hidden>산장 기념품점으로 이동</button>
+  <button id="bakeHere" hidden>붕어빵 알바 문의 <b>동전 2~3개</b></button>
+  <button id="soupHere" hidden>어묵집 알바 문의 · 동전 2개</button>
+  <button id="shopWork" hidden>일자리 보기</button>
   <button id="paySnack" class="hot">사서 앉기</button>
   <button id="restOnly">그냥 쉬기 · 무료</button>
   <button id="otherShop">다른 가게</button>
@@ -1395,7 +1477,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  <small>두 마을의 눈사람은 이 브라우저에 따로 저장돼요.</small>
 </dialog>
 <dialog id="craftBox" class="onlineBox" aria-labelledby="craftTitle">
- <header><h2 id="craftTitle">눈인형 공방</h2><button id="giftShift">포장 알바</button><button id="exitCraft" aria-label="공방 닫기">×</button></header>
+ <header><h2 id="craftTitle">눈인형 공방</h2><button id="exitCraft" aria-label="공방 닫기">×</button></header>
  <div id="craftBody">
   <section><div id="orderCard"><b id="buyer"></b><p id="wish"></p></div>
    <canvas id="sampleDoll" width="424" height="424" aria-label="만드는 눈인형"></canvas>
@@ -1471,7 +1553,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
  <header><h2 id="tripName">겨울 지도</h2><button id="jobMap" hidden>알바 찾기</button><button id="exitTrip" aria-label="지도 닫기">×</button></header>
  <p>가고 싶은 곳을 누르면 바로 이동해요.</p>
  <div id="tripGrid"></div>
- <button id="mapWork" hidden>산장 기념품점으로 이동</button>
+ <button id="mapWork" hidden>기념품점 사장님 만나기</button>
  <button id="marketRoute">눈꽃 장터 · 간식과 음료 고르기</button>
  <footer><span id="tripCount"></span><span>주황색 표시가 내 위치예요</span></footer>
 </dialog>
@@ -1622,7 +1704,7 @@ html.freePlay #visit[data-shop]{background:#a63927;border:2px solid #fff3c4;colo
     </details>
     <section class="guideGroup">
      <h3>혼자 놀기 · 아홉 지역</h3>
-     <p>쉬는 마을과 함께 놀기에서는 식탁에서 쉬면 동전이 다시 채워져요. 일하는 마을에서는 공방에서 눈인형을 만들어 산장 마을 기념품점에 팔아요. 알바를 눌러 붕어빵 굽기, 어묵집, 선물 포장, 산장 돕기, 눈오리 만들기 중 하나를 골라요. 두 마을의 눈사람은 따로 저장돼요.</p>
+     <p>쉬는 마을과 함께 놀기에서는 식탁에서 쉬면 동전이 다시 채워져요. 일하는 마을에서는 기념품점 사장님의 부탁을 듣고 눈덩이 2개로 눈인형을 만들어 팔아요. 동전이 부족하면 음식점 사장님에게 일자리를 물어보세요. 알바 버튼으로도 마을의 일거리를 찾을 수 있어요. 두 마을의 눈사람은 따로 저장돼요.</p>
      <p>왼쪽 위 카메라를 누르면 식탁에서도 사진을 찍을 수 있어요. 사진에 별명과 버튼은 나오지 않아요.</p>
      <p>지도에서 가고 싶은 곳을 골라요. 시간 제한 없이 눈사람을 만들고 이 브라우저에 최대 72개까지 저장해요. 다른 기기나 브라우저로는 옮겨지지 않아요.</p>
      <p>가까이 가면 다시 꾸밀 수 있어요. 세 번 맞히면 무너지고, 같은 놀이에서 마지막으로 부순 눈사람은 되돌릴 수 있어요.</p>
@@ -4843,7 +4925,7 @@ function update(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.max(.001,Math.min(0.065, (now - last) / 1000)); last = now;
-  if(bakery.frame(now)||jobs.frame(now))return;
+  if($('workTalk').open||bakery.frame(now)||jobs.frame(now))return;
   if (state !== 'paused' && state !== 'over') update(dt);
   else if (state === 'over') {
     updateFighter(P, dt);
@@ -6273,8 +6355,8 @@ function walkTick(dt){
 }
 function visit(){
  if(state==='play'&&!P.winding&&marketOpen()&&!meal){
-  const job=jobs.nearby();if(job)return jobs.start(job);
-  if(atSouvenir())return openOrder();
+  const job=jobs.nearby();if(job)return jobs.ask(job);
+  if(atSouvenir())return jobs.ask('doll');
   const s=shoppingSpot();
   if(s)return s==='list'?shopList():shopOrder(s)
  }
@@ -6482,7 +6564,7 @@ function freeTick(dt){
   b.toggleAttribute('data-shop',true);b.disabled=false;locator.visible=false;return
  }
  if(atShop){
-  const txt=(isTouch?'':keyName(typeKey())+' · ')+(atShop==='gift'?'기념품점 주문':atShop==='list'?'장터 메뉴':atShop.name+' 주문');
+  const txt=(isTouch?'':keyName(typeKey())+' · ')+(atShop==='gift'?'사장님과 대화':atShop==='list'?'장터 메뉴':atShop.name+' 주문');
   if(b.textContent!==txt)b.textContent=txt;
   b.toggleAttribute('data-shop',true);b.disabled=false;locator.visible=false;return
  }
@@ -7100,7 +7182,7 @@ function openTrip(){
  fieldArt(3,cabinTile.querySelector('canvas'));
  cabinTile.querySelector('span').textContent=working()?'산장 기념품점':'산장 마을';
  $('tripCount').textContent='눈사람 '+friends.length+' / '+friendLimit;
- $('jobMap').hidden=$('mapWork').hidden=!working();$('mapWork').textContent='산장 기념품점으로 이동 · 동전 '+ledger.coins+'개';
+ $('jobMap').hidden=$('mapWork').hidden=!working();$('mapWork').textContent='기념품점 사장님 만나기';
  $('marketRoute').textContent=working()?'눈꽃 장터 · 간식과 알바':'눈꽃 장터 · 간식과 음료 고르기';
  $('marketRoute').hidden=!marketOpen();tripBox.showModal()
 }
@@ -7109,7 +7191,10 @@ function jumpTo(i){
  if(!tripBox.open)return;
  const [,x,z]=fields[i];
  const px=i===4?-21:x,pz=i===4?21:z+([1,6,7,8].includes(i)?15:12);
- if(working()&&i===3)return visitSouvenir();
+ if(working()&&i===3){
+  const p=giftArrival();if(!p)return;
+  clearBalls();goMarketPoint(p);closeTrip();showHint('기념품점 사장님이 일손을 찾고 있어요.');hintT=2.6;return
+ }
  let point=i===5&&party?marketArrival(x,pz):null;
  for(let j=0;!point&&j<184;j++){
   const d=Math.sqrt(j)*.7;
@@ -7671,21 +7756,16 @@ function giftArrival(){
  if(!point)showHint('기념품점 앞이 붐벼요. 주변 눈사람을 조금 옮겨 주세요.');
  return point
 }
-function visitSouvenir(){
- if(!working()||meal||!(shopBox.open||tripBox.open))return;
- if(shopBox.open)closeShop();else closeTrip();
- const p=giftArrival();if(!p)return;
- clearBalls();goMarketPoint(p);showHint('기념품점에서 눈인형 주문을 받아요.');hintT=2.4
-}
+function visitSouvenir(){jobs.ask('doll')}
 function nextOrder(){
  const t=ledger.sales;
- return {shape:[1,3,4,2,0][t%5],color:(t*5+3)%6}
+ return {shape:[0,1,3,4,2][t%5],color:(t*5+3)%6}
 }
 function paintOrder(){
  const {shape,color}=nextOrder();
  const hasSnow=P.ammo>=2,match=shape===orderLook[0]&&color===orderLook[3];
- $('buyer').textContent='산장 기념품점  ·  주문 '+(ledger.sales+1);
- $('wish').textContent=['빨간','귤색','초록','파란','보라','분홍'][color]+' 목도리를 두른 '+dressOptions[0][shape+1]+' 인형을 부탁해요!';
+ $('buyer').textContent='소담 사장님의 부탁 · 동전 2개';
+ $('wish').textContent=jobs.dollName()+' 하나 부탁해요!';
  for(const b of $('dollOptions').querySelectorAll('button'))b.setAttribute('aria-pressed',String(orderLook[b.dataset.part]===+b.dataset.n));
  if(modelDoll)studio.remove(modelDoll);
  modelDoll=winterFriend(orderLook);studio.add(modelDoll);
@@ -7693,9 +7773,9 @@ function paintOrder(){
  $('sampleDoll').setAttribute('aria-label',[0,3,1].map(i=>dressOptions[i][orderLook[i]+1]).join(' · '));
  const need=shape!==orderLook[0]?'모양':color!==orderLook[3]?'목도리 색':'';
  $('craftInfo').textContent='눈덩이 '+P.ammo+'개 보유 · 재료 2개 · 동전 '+ledger.coins+'개\n'+
-  (!hasSnow?'눈밭에서 눈을 더 뭉쳐 주세요.':match?'주문과 딱 맞아요! 표정은 자유롭게 골라요.':'주문에 맞게 '+need+'을 골라 주세요.');
+  (!hasSnow?'눈밭에서 눈을 더 뭉쳐 주세요.':match?'딱 맞아요! 표정은 마음대로 골라요.':'부탁받은 '+need+'을 골라 주세요.');
  $('sellDoll').disabled=!match||!hasSnow;$('sellDoll').hidden=!hasSnow;
- $('sellDoll').textContent='기념품점에 팔기 · 동전 +2';
+ $('sellDoll').textContent='사장님께 건네기 · 동전 +2';
  $('findSnow').hidden=hasSnow
 }
 for(const part of [0,3,1]){
@@ -7714,11 +7794,11 @@ for(const part of [0,3,1]){
  $('dollOptions').append(line)
 }
 function openOrder(){
- if(!working()||meal||craft.open||state!=='play')return;
+ if(!working()||meal||craft.open||state!=='paused')return;
  state='paused';clearKeys();cancelCharge();resetTouchInput();
  if(document.pointerLockElement)document.exitPointerLock();
  loadLedger();refreshWallet();
- orderLook??=[0,0,0,nextOrder().color===0?1:0,1];
+ orderLook??=[nextOrder().shape===0?1:0,0,0,nextOrder().color===0?1:0,1];
  craft.showModal();craft.scrollTop=0;paintOrder()
 }
 function closeOrder(resume=true){
@@ -7729,14 +7809,14 @@ function closeOrder(resume=true){
  if(resume&&state==='paused')resumeGame()
 }
 addEventListener('resize',()=>{if(craft.open)paintOrder()});
-$('workbench').onclick=openOrder;
-$('shopWork').onclick=visitSouvenir;
+$('workbench').onclick=()=>jobs.ask('doll');
+$('shopWork').onclick=()=>jobs.list();
 $('mapWork').onclick=visitSouvenir;
-$('giftShift').onclick=()=>{if(craft.open){closeOrder(false);state='play';jobs.start('wrap')}};
+
 $('exitCraft').onclick=()=>closeOrder();
 craft.oncancel=e=>{e.preventDefault();closeOrder()};
-$('findSnow').onclick=()=>{
- closeOrder();
+$('findSnow').onclick=()=>{closeOrder();gatherHint()};
+function gatherHint(){
  showHint(isTouch?(quick?'눈밭에 잠시 멈추면 눈을 뭉쳐요.':'눈밭에서 눈 뭉치기를 길게 눌러요.'):keyName(activeBindings.gather)+' 키를 눌러 눈을 뭉쳐요.')
 };
 $('sellDoll').onclick=()=>{
@@ -7747,9 +7827,8 @@ $('sellDoll').onclick=()=>{
  if(!point){$('craftInfo').textContent='가게 앞에 빈자리가 필요해요.';return}
  ledger.stock[displaySlot(ledger.sales)]=[...orderLook];ledger.sales++;ledger.coins+=2;saveLedger();
  P.ammo-=2;P.gatherT=0;updateHUD();orderLook=null;
- closeOrder();showDisplays();clearBalls();goMarketPoint(point);sfx.pop();
- showMsg('납품 완료 · 동전 +2','#fff0ac',1.55);
- showHint(temporaryWallet?'이 창에서만 판매 기록을 보관할 수 있어요.':'산장 기념품점에 진열했어요. 간식은 지도에서 눈꽃 장터로 가요.');hintT=4
+ closeOrder(false);showDisplays();clearBalls();goMarketPoint(point);sfx.pop();
+ jobs.delivered(dressOptions[0][shape+1])
 };
 
 let pocketCoins=8,orderAt=null,includeFood=true,juice=-1,meal=null,shopSteam=0;
@@ -7776,7 +7855,7 @@ const bakery=(()=>{
    wrap:['포장하기','갓 구운 붕어빵을 봉투에 담아요.','담는 중'],
    bag:['건네기','따뜻할 때 손님에게 건네주세요.','손님에게 건네기'],
    serve:['건네기','손님이 붕어빵을 받았어요.','건네는 중'],
-   paid:['판매 완료',earned===3?'양면이 노릇해요! 동전 +3':'한 마리 판매 완료! 동전 +2','다음 손님'],
+   paid:['판매 완료',earned===3?'보리  “노릇하게 잘 구웠네요!” 동전 +3':'보리  “덕분에 잘 팔렸어요!” 동전 +2','다음 손님'],
    burn:['다시 굽기','빵이 탔어요. 다시 구워 볼까요?','새로 굽기']
   };
   const verb=step==='front'?'뒤집기':'봉투에 담기';
@@ -7790,7 +7869,7 @@ const bakery=(()=>{
   const stage=['start','pour'].includes(step)?0:filling||step==='spoon'?1:['top','seal'].includes(step)?2:['wrap','bag','serve','paid'].includes(step)?4:3;
   [...$('bakeTrack').children].forEach((el,i)=>el.className=done||i<stage?'done':i===stage?'current':'');
   $('redBean').hidden=$('custard').hidden=!filling||stop;
-  $('backToBori').hidden=!done&&!stop;$('backToBori').textContent=stop?'그만하기':'가게로';
+  $('backToBori').hidden=!done&&!stop;$('backToBori').textContent=stop?'그만하기':jobs.returnLabel()||'보리네로';
   act.hidden=filling&&!stop;act.disabled=!stop&&(busy||waiting);act.textContent=stop?'계속하기':row[2];
   act.classList.toggle('ready',!stop&&(hot()&&!waiting||step==='bag'||done));
   pan.disabled=stop||busy||waiting||filling||done||step==='burn';
@@ -7821,6 +7900,7 @@ const bakery=(()=>{
   stop=false;step='';tick=0
  }
  function leave(){
+  if(step==='paid'&&jobs.returnLabel()){jobs.returnShop();return}
   reset();
   if(working())shopOrder(stalls[0])
  }
@@ -7871,7 +7951,7 @@ const bakery=(()=>{
   }
   draw();return true
  }
- $('bakeJob').onclick=$('bakeHere').onclick=open;
+ $('bakeJob').onclick=$('bakeHere').onclick=()=>jobs.ask('bake');
  $('redBean').onclick=()=>fillWith('팥');$('custard').onclick=()=>fillWith('슈크림');
  act.onclick=pan.onclick=action;
  $('quitBake').onclick=pause;$('backToBori').onclick=leave;
@@ -8060,7 +8140,7 @@ const bakery=(()=>{
   for(const s of [-1,1])oval(83+s*31,112+reach*(17+3*s),11-reach*2,8+reach*3,'#ffe9bf',.1*s)
  }
 
- return {frame,reset}
+ return {frame,reset,open}
 })();
 // 일하는 마을 전용. 지도와 가게에서 같은 작업을 열며, 마을 시계는 멈춘다.
 const jobs=(()=>{
@@ -8068,12 +8148,13 @@ const jobs=(()=>{
  const catalog={
   bake:['붕어빵 굽기','눈꽃 장터 · 보리네','2~3','#a34223','#fff0d4','#be7c51'],
   soup:['어묵집 알바','눈꽃 장터 · 바다네',2,'#205a88','#dff0fc','#6094bf','꼬치|국물|건네기'],
+  doll:['눈인형 만들기','산장 기념품점',2,'#11675c','#dff5ee','#529c82'],
   wrap:['선물 포장','산장 기념품점',2,'#923a60','#ffe5e8','#d8819b','포장지|접기|리본|전달'],
   lodge:['산장 돕기','산장 마을 · 숲속 산장',3,'#206557','#d6f0e3','#529c82','눈 치우기|장작 나르기|불 켜기'],
   duck:['눈오리 만들기','눈오리 공원',3,'#5f5098','#ebe6ff','#9886c9','눈 채우기|틀 닫기|목도리|진열']
  };
  const dyes=['#bf3544','#146fa5','#11745e'],names=['빨강','파랑','초록'],wool=[0,3,2];
- const count=id=>id==='bake'?ledger.bakes:ledger.jobs[id]||0;
+ const count=id=>id==='doll'?ledger.sales:id==='bake'?ledger.bakes:ledger.jobs[id]||0;
  let id='',j={},step=0,clock=0,tick=0,stop=false,moving=null,drag=null,tip='',tipEnd=0,dirty=false;
  const styles=(el,k)=>['--ink','--paper','--edge'].forEach((prop,n)=>el.style.setProperty(prop,catalog[k][3+n]));
  function cash(el){el.querySelector('.cash').textContent='동전 '+ledger.coins+'개'}
@@ -8081,37 +8162,208 @@ const jobs=(()=>{
   state='paused';clearKeys();cancelCharge();resetTouchInput();P.gathering=false;
   if(document.pointerLockElement)document.exitPointerLock()
  }
+ // 대화만 열어 보는 동안에는 위치와 장바구니를 바꾸지 않는다.
+ const talk=$('workTalk'),choices=$('answers');
+ let cart=null,meeting='',counterFace=null;
+ const traders={bake:stalls[0],soup:stalls[7]};
+ const hosts={bake:'보리 사장님',soup:'바다 사장님',doll:'소담 사장님',wrap:'소담 사장님',lodge:'산장지기 솔찬',duck:'공원지기 나래'};
+ function dollName(){
+  const {shape,color}=nextOrder();
+  return ['빨간','귤색','초록','파란','보라','분홍'][color]+' 목도리를 두른 '+dressOptions[0][shape+1]+(shape?' 인형':'')
+ }
+ // 실제 가게와 주인을 대화창에 담는다. 걷기 시점이나 플레이어 위치는 유지한다.
+ function portrait(cv,k,stall=traders[k]){
+  const park=k==='duck',outside=park||k==='lodge';
+  const helper=outside?helpers.get(k)?.m:null;
+  const x=stall?stall.x:helper?helper.root.position.x:park?58:outside?-69:souvenir.x;
+  const z=stall?stall.z:helper?helper.root.position.z:park?56:outside?-3:souvenir.front-.54;
+  const mid=stall?1.83:outside?1.28:1.87;
+  const height=stall?1.79:outside?1.96:2.02;
+  const ratio=cv.width/cv.height,w=canvas.width,h=canvas.height,side=Math.min(h,w/ratio);
+  const lens=new THREE.PerspectiveCamera(2*Math.atan(height*h/(side*6.4))*180/Math.PI,w/h,.05,126);
+  lens.position.set(x,mid+.25,z+3.2);lens.lookAt(x,mid,z);
+  const hide=[P.m.root,locator,snow,...friends.map(f=>f.g)].filter(v=>v.visible);
+  for(const item of counterDolls.values())if(!item.visible)hide.push(item);
+  const prev=sky.position.clone(),visible=helper?.root.visible,arm=helper?.armR.rotation.clone();
+  try{
+   hide.forEach(v=>v.visible=!v.visible);
+   if(helper){helper.root.visible=true;helper.armR.rotation.set(2.28,0,.83)}
+   sky.position.copy(lens.position);renderer.render(scene,lens);
+   cv.getContext('2d').drawImage(canvas,(w-side*ratio)/2,(h-side)/2,side*ratio,side,0,0,cv.width,cv.height)
+  }finally{
+   if(helper){helper.root.visible=visible;helper.armR.rotation.copy(arm)}
+   hide.forEach(v=>v.visible=!v.visible);sky.position.copy(prev);renderWorld()
+  }
+ }
+ function shortfall(s,need){
+  const greeting=$('greet');
+  if(!counterFace||counterFace.index!==s.i){
+   const cv=document.createElement('canvas');cv.width=cv.height=184;cv.setAttribute('aria-hidden','true');
+   portrait(cv,'market',s);counterFace={index:s.i,cv}
+  }
+  const line=document.createElement('span'),who=document.createElement('b');who.textContent=s.owner+' 사장님';
+  line.append(who,'동전이 '+need+'개 모자라네요. 마을 일을 도우면 동전을 벌 수 있어요. 일자리를 알려 드릴까요?');
+  greeting.replaceChildren(counterFace.cv,line)
+ }
+ function basket(){
+  return shopBox.open&&orderAt&&(includeFood||juice>=8)?{shop:orderAt,food:includeFood,drink:juice}:null
+ }
+ function basketName(c){
+  if(!c.food)return dishName(c.drink);
+  const food=c.shop.name;
+  return c.drink<8?food:food+((food.charCodeAt(food.length-1)-44032)%28?'이랑 ':'랑 ')+dishName(c.drink)
+ }
+ function returnLabel(){return cart?cart.shop.name+' 가게로 돌아가기':''}
+ function returnShop(){
+  if(!cart||!working()||party||meal)return;
+  const c=cart,p=marketArrival(c.shop.x,c.shop.z+2.25);
+  if(!p){
+   $(talk.open?'talkTerms':panel.open?'taskHint':'bakeTip').textContent='가게 앞이 붐벼요. 나중에 다시 와 주세요.';return
+  }
+  if(panel.open){panel.close();id=''}
+  if(talk.open)talk.close();
+  if(board.open)board.close();
+  bakery.reset();cart=null;meeting='';clearBalls();goMarketPoint(p);shopOrder(c.shop);
+  includeFood=c.food;juice=c.drink;price();shopBox.scrollTop=0;
+  if(!$('paySnack').disabled)$('greet').textContent='다녀왔군요! '+basketName(c)+', 아까 고르신 대로 준비할까요?'
+ }
+ function reply(key,text,fn){
+  const b=document.createElement('button');b.dataset.reply=key;b.textContent=text;
+  b.onclick=()=>{if(talk.open&&b.isConnected&&working())fn()};choices.append(b)
+ }
+ function decline(){
+  if(!talk.open)return;
+  talk.close();meeting='';
+  if(!board.open&&!shopBox.open&&!craft.open&&!tripBox.open&&state==='paused')resumeGame()
+ }
+ talk.oncancel=e=>{e.preventDefault();decline()};$('talkClose').onclick=decline;
+ function speak(k,words,terms){
+  meeting=k;styles(talk,k);cash(talk);choices.replaceChildren();
+  $('talkTitle').textContent=k==='doll'?'산장 기념품점':catalog[k][0];$('talkName').textContent=hosts[k];
+  $('talkText').textContent=words;$('talkTerms').textContent=terms;
+  portrait($('talkView'),k);
+  if(!talk.open)talk.showModal();talk.scrollTop=0
+ }
+ function ask(k){
+  if(!working()||party||meal||panel.open||$('bakery').open||!(board.open||shopBox.open||craft.open||tripBox.open||talk.open||state==='play'))return;
+  if(state==='play')pauseWorld();
+  loadLedger();refreshWallet();
+  const first=ledger.sales===0;
+  const dialog={
+   doll:[(first?'여행 온 손님이 기념품을 찾고 있어요. ':'다른 손님도 기념품을 찾으시네요. ')+dollName()+' 하나 만들어 줄래요? 한 개에 동전 2개 드릴게요.','눈덩이 2개 필요 · 지금 '+P.ammo+'개 있어요','제가 만들게요'],
+   bake:['눈이 오니 붕어빵을 찾는 손님이 많네요. 제가 반죽을 준비할 테니 한 마리 구워서 손님께 건네줄래요?','한 마리에 동전 2개 · 양면이 노릇하면 1개 더','제가 구워 볼게요'],
+   soup:['제가 어묵을 더 끓이는 동안 손님 주문을 받아 줄래요? 꼬치 수를 맞추고 국물도 컵의 선까지 부탁해요.','손님 한 분께 건네면 동전 2개','제가 주문 받을게요'],
+   wrap:['토끼 인형을 선물로 사 가는 손님이 있어요. 손님이 고른 포장지로 싸고 리본까지 묶어 줄래요?','선물 한 상자에 동전 2개','제가 포장할게요'],
+   lodge:['산장에 손님이 곧 도착해요. 입구에 쌓인 눈을 쓸고 장작 세 개를 옮겨 불을 밝혀 줄래요?','산장에 불을 켜면 동전 3개','제가 길부터 치울게요'],
+   duck:[ledger.ducks.length?'오늘은 진열대의 눈오리를 새로 꾸미고 싶어요. 눈오리 세 마리를 만들어 바꿔 줄래요?':'공원에 사진 찍으러 온 친구들이 많아요. 목도리를 두른 눈오리 세 마리를 만들어 진열해 줄래요?',ledger.ducks.length?'세 마리 모두 교체 · 동전 3개':'세 마리를 모두 진열하면 동전 3개','제가 눈오리를 만들게요']
+  };
+  const [line,terms,yes]=dialog[k];
+  speak(k,line,terms);
+  const need=k==='doll'&&P.ammo<2;
+  reply('yes',need?'눈을 뭉쳐 올게요':yes,()=>accept(k));
+  if(k==='doll')reply('wrap',need?'포장 일 할래요':'포장 일도 있나요?',()=>ask('wrap'));
+  if(k==='wrap'&&!board.open)reply('doll','인형도 만들까요?',()=>ask('doll'));
+  reply('no',board.open?'목록으로':shopBox.open?'메뉴로':'다음에 할게요',decline)
+ }
+ function accept(k){
+  if(!talk.open||meeting!==k)return;
+  const s=traders[k];
+  const target=s?marketArrival(s.x,s.z+2.25):k==='doll'||k==='wrap'?giftArrival():
+   k==='lodge'?nearbyPoint(-69.65,1.2):stand.parent&&nearbyPoint(stand.position.x-.65,stand.position.z+4.55);
+  if(!target){$('talkTerms').textContent='주변이 붐벼요. 다른 일을 골라 주세요.';return}
+  if(shopBox.open){cart=basket();shopBox.close();orderAt=null}
+  if(tripBox.open)tripBox.close();
+  if(board.open)board.close();
+  if(craft.open)closeOrder(false);
+  talk.close();meeting='';pauseWorld();clearBalls();goMarketPoint(target);showHint('');renderWorld();
+  if(k==='bake'){shopOrder(s);bakery.open();return}
+  if(k==='doll'){
+   if(P.ammo<2){resumeGame();gatherHint();return}
+   openOrder();return
+  }
+  start(k)
+ }
+ function delivered(label){
+  speak('doll','목도리가 잘 어울려요! 방금 만든 '+label+' 인형을 진열대에 올려뒀어요. 약속한 동전 2개예요.',temporaryWallet?'동전 +2 · 이 창에서만 기록해요':'동전 +2 · 지금까지 만든 눈인형 '+ledger.sales+'개');
+  if(cart)reply('cart',returnLabel(),returnShop);
+  reply('finish','진열대 볼게요',decline);
+  reply('next','다음 부탁 듣기',()=>ask('doll'))
+ }
+ const helpers=new Map(),localProps=new THREE.Group(),propsBounds=[];
+ function reserve(node,x,z,rx,rz,h){
+  const bounds={minX:x-rx,maxX:x+rx,minZ:z-rz,maxZ:z+rz,h,type:'landmark'};
+  if(friends.some(f=>distPtAABB(f.pos.x,f.pos.z,bounds)<1.18)||obstacles.some(o=>o.maxX>bounds.minX&&o.minX<bounds.maxX&&o.maxZ>bounds.minZ&&o.minZ<bounds.maxZ))return false;
+  obstacles.push(bounds);propsBounds.push(bounds);node.position.set(x,0,z);node.visible=true;return true
+ }
+ function setKeeper(k,x,z){
+  const park=k==='duck';
+  let helper=helpers.get(k);
+  if(!helper){
+   helper=makeFighter(false,{jacket:0x166452,hat:0xd38122});styleKid(helper,park?9:2);
+   const m=helper.m;m.root.rotation.y=Math.PI;m.face.rotation.z=park?.09:-.04;m.held.visible=false;
+   m.armL.rotation.set(.08,0,-.14);softShadow(m.root,1.47,.83);helpers.set(k,helper)
+  }
+  const root=helper.m.root;root.visible=false;root.position.set(x,0,z);
+  for(const side of [-1,1])if(reserve(root,x+(park?2.51:1.23)*side,z,.41,.33,1.94))break
+ }
+ function greetNearby(){
+  for(const helper of helpers.values()){
+   const m=helper.m;if(!m.root.visible)continue;
+   const near=dist2(m.root.position,P.pos)<6;
+   m.armR.rotation.set(near?2.26:.13,0,near?.86+.15*Math.sin(performance.now()*.004):.16)
+  }
+ }
+ // 산장 앞에는 방금 치운 길과 옮긴 장작이 남는다.
+ const logs=new THREE.Group(),stones=new THREE.Group();
+ localProps.add(logs,stones);
+ const cut=new THREE.CylinderGeometry(.127,.127,1.25,12);
+ for(let i=0;i<3;i++){
+  const beam=new THREE.Mesh(cut,woodMat);
+  beam.rotation.z=Math.PI/2;beam.position.y=.17+.26*i;logs.add(beam);
+  for(const side of [-1,1])orb(logs,cream,.625*side,beam.position.y,0,.016,.112,.112)
+ }
+ for(const side of [-1,1])cube(logs,woodMat,side*.56,.41,.152,.1,.82,.1);
+ for(let i=0;i<15;i++)cube(stones,trimMaterial(i%2?0xb38a70:0xd3a88a),-69+(i%3-1)*.49,.018,-3.33+Math.floor(i/3)*.61,.456,.028,.568);
+ function mountCabin(){
+  scene.add(localProps);localProps.visible=false;setKeeper('lodge',-69,-3.04);
+  if(count('lodge'))placeLogs();
+  localProps.visible=!!count('lodge')
+ }
+ function placeLogs(){
+  if(logs.visible&&localProps.visible)return;
+  logs.visible=false;
+  for(const x of [-66.82,-71.18])if(reserve(logs,x,-3.45,.68,.21,.84))break;
+  localProps.visible=!!count('lodge')
+ }
+ function removeHelpers(){
+  scene.remove(localProps);for(const h of helpers.values())h.m.root.visible=false;
+  for(const o of propsBounds){const i=obstacles.indexOf(o);if(i>=0)obstacles.splice(i,1)}
+  propsBounds.length=0
+ }
+ function resetStory(){
+  if(talk.open)talk.close();cart=null;counterFace=null;meeting=''
+ }
  function list(){
-  if(!working()||party||meal||board.open||panel.open||!(state==='play'||tripBox.open))return;
+  if(!working()||party||meal||board.open||panel.open||!(state==='play'||tripBox.open||shopBox.open))return;
   if(tripBox.open)tripBox.close();
   pauseWorld();showList()
  }
  function showList(){
   loadLedger();refreshWallet();cash(board);
+  const c=basket();
+  $('jobLead').textContent=c?c.shop.owner+' 사장님  “'+basketName(c)+', 기억해 둘게요!”':'하고 싶은 일을 골라 부탁을 들어 보세요.';
+  $('workListTitle').textContent=c?'일자리 찾기':'마을 일자리';
   for(const b of $('jobList').children)b.querySelector('small').textContent=catalog[b.dataset.job][1]+(count(b.dataset.job)?' · '+count(b.dataset.job)+'회':'');
-  $('jobRecord').textContent='완료한 알바 '+Object.keys(catalog).reduce((n,k)=>n+count(k),0)+'회 · 재료비 없이 시작해요.';
+  $('jobRecord').textContent='알바 '+Object.keys(catalog).reduce((n,k)=>n+count(k),-ledger.sales)+'회 · 눈인형 판매 '+ledger.sales+'개';
   board.showModal();board.scrollTop=0
  }
  function back(){
   if(board.open)board.close();
   if(panel.open)panel.close();
   drag=moving=null;stop=false;id='';
-  if(state==='paused')resumeGame()
+  if(state==='paused'&&!shopBox.open)resumeGame()
  }
  function start(k){
-  if(!working()||party||meal||panel.open||!(board.open||shopBox.open||state==='play'))return;
-  if(k==='bake'){board.close();shopList();$('bakeJob').click();return}
-  const target=k==='soup'?marketArrival(stalls[7].x,stalls[7].z+2.25):k==='wrap'?giftArrival():
-   k==='lodge'?nearbyPoint(-69.65,1.2):stand.parent&&nearbyPoint(stand.position.x-.65,stand.position.z+4.55);
-  if(!target){
-   if(board.open)$('jobRecord').textContent='주변이 붐벼요. 다른 알바를 골라 주세요.';
-   else if(shopBox.open)$('shopTitle').textContent='가게 앞이 붐벼요.';
-   else showHint('주변이 붐벼요. 눈사람을 조금 옮겨 주세요.');
-   return
-  }
-  if(shopBox.open){shopBox.close();orderAt=null}
-  if(board.open)board.close();
-  pauseWorld();clearBalls();goMarketPoint(target);showHint('');renderWorld();
   id=k;styles(panel,k);$('taskName').textContent=catalog[k][0];
   panel.showModal();panel.scrollTop=0;again()
  }
@@ -8127,6 +8379,7 @@ const jobs=(()=>{
   if(!working()||party||stop||!panel.open||step===99)return;
   loadLedger();
   ledger.jobs[id]=count(id)+1;ledger.coins+=catalog[id][2];
+  if(id==='lodge')placeLogs();
   if(id==='duck'){ledger.ducks=j.row.slice();displayDucks()}
   saveLedger();cash(panel);set(99);sfx.win()
  }
@@ -8150,8 +8403,9 @@ const jobs=(()=>{
   keys.replaceChildren();
   if(stop){hint('하던 일을 그만두고 나갈까요?');key('resume','계속하기');key('leave','그만하기','alt')}
   else if(paid){
-   hint(({soup:'따뜻한 어묵을 건넸어요!',wrap:'선물을 예쁘게 포장했어요!',lodge:'산장에 온기가 돌아왔어요!',duck:'공원에 세 마리를 진열했어요!'})[id]+'\n동전 +'+meta[2]);
-   key('again','한 번 더');key('board','다른 알바','alt');key('leave',id==='duck'?'공원 보기':'돌아가기','alt')
+   hint(({soup:'바다  “국물 양이 딱 맞네요. 고마워요!”',wrap:'소담  “리본이 참 예뻐요. 고마워요!”',lodge:'솔찬  “이제 손님을 맞을 수 있겠어요!”',duck:'나래  “눈오리 옆에서 사진도 찍어 봐요!”'})[id]+'\n동전 +'+meta[2]);
+   if(cart)key('cart',returnLabel(),'returnCart');
+   key('again','한 번 더');key('board','다른 일','alt');key('leave',id==='duck'?'공원 보기':id==='lodge'?'산장 보기':'가게 보기','alt')
   }else modes[id].menu()
  }
  function hint(s){$('taskHint').textContent=tip||s}
@@ -8171,6 +8425,7 @@ const jobs=(()=>{
   if(stop){if(k==='resume')quit();return}
   if(moving)return;
   if(step===99){
+   if(k==='cart')returnShop();
    if(k==='again')again();
    if(k==='board'){panel.close();id='';showList()}
    return
@@ -8556,14 +8811,14 @@ const jobs=(()=>{
   })
  }
  function mount(){
-  let spot;
+  mountCabin();let spot;
   for(const x of [58,54,62,50,66,46,70])for(const z of [55.9,60.5,64,68,71,57.6,53,50,47,44]){
    const bounds={minX:x-1.85,maxX:x+1.85,minZ:z-.46,maxZ:z+.46};
    if(!spot&&!friends.some(f=>distPtAABB(f.pos.x,f.pos.z,bounds)<1.3)&&!obstacles.some(o=>o.minX<bounds.maxX&&o.maxX>bounds.minX&&o.minZ<bounds.maxZ&&o.maxZ>bounds.minZ))spot={x,z,bounds}
   }
   if(!spot)return
   stand.position.set(spot.x,0,spot.z);Object.assign(boundary,spot.bounds);obstacles.push(boundary);
-  scene.add(stand);displayDucks()
+  scene.add(stand);displayDucks();setKeeper('duck',spot.x,spot.z+.04)
  }
  const modes={soup,wrap,lodge,duck};
  function draw(){
@@ -8595,15 +8850,21 @@ const jobs=(()=>{
   if(k==='soup'){skewer(-7,-4,.4,.24);skewer(8,-3,.42,.45);rect(-22,5,44,18,7,'#246192');rect(-23,5,46,5,3,'#ffca5f')}
   if(k==='wrap'){pose(0,1,-.08,.31);paper(-68,-57,136,114,dyes[0]);ribbon(gold,2);end()}
   if(k==='lodge'){house(-3,16,.32,true);log(12,19,-.12,.43)}
+  if(k==='doll'){
+   oval(0,11,17,15,'#d0e7fa');oval(0,10,16,14,snow);oval(0,-11,14,14,'white');
+   rect(-15,0,30,5,3,dyes[1]);rect(6,3,6,11,2,dyes[1]);
+   for(const x of [-5,5]){oval(x,-13,1.7,2.1,ink);oval(0,10+x,1.8,1.8,ink)}
+   oval(0,-8,4,2,'#fd8b24')
+  }
   if(k==='duck')duckling(0,4,.64,1);g=prev
  }
  for(const [k,m] of Object.entries(catalog)){
   const b=document.createElement('button');b.dataset.job=k;styles(b,k);
   b.innerHTML='<canvas width="128" height="118" aria-hidden="true"></canvas><span><b>'+m[0]+'</b><small></small></span><em>동전 '+m[2]+'개  ›</em>';
-  badge(b.firstChild,k);b.onclick=()=>start(k);$('jobList').append(b)
+  badge(b.firstChild,k);b.onclick=()=>ask(k);$('jobList').append(b)
  }
  function reset(){
-  if(board.open)board.close();if(panel.open)panel.close();
+  removeHelpers();resetStory();if(board.open)board.close();if(panel.open)panel.close();
   scene.remove(stand);const pos=obstacles.indexOf(boundary);if(pos>=0)obstacles.splice(pos,1);
   id='';j={};drag=moving=null;stop=false
  }
@@ -8639,16 +8900,17 @@ const jobs=(()=>{
  addEventListener('blur',()=>{release(true);drag=null});
  panel.addEventListener('keydown',e=>{if(e.repeat)e.preventDefault()});
  $('jobs').onclick=$('jobMap').onclick=list;$('jobsExit').onclick=back;
- $('soupJob').onclick=$('soupHere').onclick=()=>start('soup');
+ $('soupJob').onclick=$('soupHere').onclick=()=>ask('soup');
  board.oncancel=e=>{e.preventDefault();back()};
  $('jobQuit').onclick=quit;panel.oncancel=e=>{e.preventDefault();quit()};
  function nearby(){
   if(!working()||meal||nearFriend)return '';
+  greetNearby();
   if(P.pos.z>-3.8&&P.pos.z<2.6&&Math.abs(P.pos.x+69)<3.5)return 'lodge';
-  if(stand.parent&&Math.abs(P.pos.x-stand.position.x)<3&&P.pos.z>stand.position.z&&P.pos.z<stand.position.z+5.8)return 'duck';
+  if(stand.parent&&Math.abs(P.pos.x-stand.position.x)<3.9&&P.pos.z>stand.position.z&&P.pos.z<stand.position.z+5.8)return 'duck';
   return ''
  }
- return {frame,reset,mount,nearby,start}
+ return {frame,reset,mount,nearby,ask,list,dollName,delivered,shortfall,returnLabel,returnShop,clearCart(){cart=null}}
 })();
 function shoppingSpot(){
  if(!marketOpen()||fieldIndex(P.pos)!==5||meal)return null;
@@ -8682,7 +8944,6 @@ function shopOrder(s){
  pauseForShop();orderAt=s;includeFood=true;juice=-1;
  $('shopTitle').textContent=s.owner+'네 '+s.name;
  shopBox.style.setProperty('--shop',s.color);
- $('greet').textContent=s.line;
  $('directory').hidden=true;$('counter').hidden=false;
  $('mainSnack').textContent=s.name+(s.i===7?' + 국물':'')+' · 동전 1개';
  price()
@@ -8694,13 +8955,15 @@ function price(){
  [...$('sips').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(juice===j+8)));
  const wallet=balance(),short=n>wallet;
  $('priceTag').textContent='동전 '+wallet+'개 보유 · '+(short?(working()?'동전 '+(n-wallet)+'개가 부족해요':'쉬면서 동전을 모아요'):n?'합계 '+n+'개':'간식이나 음료를 골라요');
- $('shopInfo').textContent='간식을 한 번 더 누르면 음료만 살 수 있어요. '+(working()?'산장 기념품점에서 눈인형을 하나 팔면 동전 2개를 받아요.':'8초 쉬면 동전이 1개씩 최대 8개까지 채워져요.');
- $('bakeHere').hidden=!working()||orderAt!==stalls[0];
- if(working()&&orderAt===stalls[0])$('shopInfo').textContent='붕어빵 알바는 재료비 없이 바로 시작할 수 있어요.';
- $('soupHere').hidden=!working()||orderAt!==stalls[7];
- if(working()&&orderAt===stalls[7])$('shopInfo').textContent='꼬치 개수와 국물 양을 맞춰 손님에게 건네주세요.';
- $('shopWork').hidden=!working()||!short||orderAt===stalls[0]||orderAt===stalls[7];
- $('paySnack').disabled=!n||short
+ const offer=working()&&short;
+ $('counter').classList.toggle('short',offer);
+ if(offer){jobs.shortfall(orderAt,n-wallet);$('priceTag').textContent='가진 동전 '+wallet+'개 · 합계 '+n+'개'}else $('greet').textContent=orderAt.line;
+ $('shopInfo').textContent=offer?'일을 마치고 돌아오면 고른 메뉴를 다시 보여 드릴게요.':
+  '간식을 다시 누르면 음료만 살 수 있어요.'+(working()?'':' 8초 쉬면 동전이 1개씩 최대 8개까지 채워져요.');
+ $('bakeHere').hidden=!working()||offer||orderAt!==stalls[0];
+ $('soupHere').hidden=!working()||offer||orderAt!==stalls[7];
+ $('shopWork').hidden=!offer;
+ $('paySnack').hidden=offer;$('paySnack').disabled=!n||short
 }
 function freeSpot(x,z){
  return !obstacles.some(o=>distPtAABB(x,z,o)<.46)&&!friends.some(f=>Math.hypot(f.pos.x-x,f.pos.z-z)<1.52)
@@ -8756,7 +9019,7 @@ function sitDown(buy){
  const food=buy&&includeFood?s.i:-1,drink=buy?juice:-1;
  const cups=food===7?[12]:[];if(drink>=8)cups.push(drink);
  if(working()){
-  if(cost){ledger.coins-=cost;saveLedger()}
+  jobs.clearCart();if(cost){ledger.coins-=cost;saveLedger()}
  }else pocketCoins-=cost;
  const x=s.bx+side*.541,z=s.z;
  meal={shop:s,x,z,cost,food,cups,bites:food<0?0:3,sips:cups.length?3:0,extraSips:cups.length>1?3:0,time:0,active:'',progress:0,earn:0,items:[],from:P.pos.clone(),yaw:P.yaw,pitch:P.pitch};
