@@ -318,16 +318,16 @@
       {
         "title": "화학자의 섬 v2 · 마지막 우편선",
         "subject": "chemistry",
-        "desc": "항구의 부표를 수리하고 우편정으로 광산 만과 염전을 탐사합니다. 두 섬에서 찾은 기록과 소인 잉크를 대조해 사라진 우편선의 마지막 기항지를 찾는 픽셀 어드벤처 첫 장입니다.",
-        "tag": "픽셀 어드벤처 · 첫 항해",
+        "desc": "폭풍 뒤 사라진 물새호를 찾아 네 장의 항해를 떠납니다. 부표를 수리하고 소인 잉크를 대조하며 오래된 편지의 행방을 쫓아 보세요. 엔딩에서 항해 업적을 다시 보고 인쇄할 수 있습니다.",
+        "tag": "픽셀 어드벤처 · 전 4장",
         "level": "중·고등학교 과학, 화학",
         "cover": "/games/chemists-island-v2/art/cover.webp",
         "poster": "island",
         "words": "마지막\n우편선",
         "links": [
           {
-            "label": "v2 플레이",
-            "url": "/games/chemists-island-v2/"
+            "label": "완성판 플레이",
+            "url": "/games/last-mail.html"
           }
         ],
         "kind": "game",
