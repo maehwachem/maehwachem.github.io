@@ -395,6 +395,22 @@
     ],
     "play": [
       {
+        "title": "우리들의 겨울방학",
+        "subject": "tools",
+        "date": "2026-12-13",
+        "desc": "눈 덮인 아홉 마을에서 사진을 찍고 눈사람을 만들어요. 알바로 장비를 얻고 미니게임으로 실력을 키워 눈싸움 10단계에 도전해 보세요.",
+        "tag": "골목 눈싸움 2 · 성장과 탐험",
+        "cover": "/games/snowball-holiday.webp",
+        "cover_label": "게임 시작 화면",
+        "links": [
+          {
+            "label": "겨울방학 시작",
+            "url": "/games/snowball-holiday.html"
+          }
+        ],
+        "kind": "play"
+      },
+      {
         "title": "첫눈상회 · 다시, 첫눈",
         "subject": "tools",
         "date": "2026-12-13",
