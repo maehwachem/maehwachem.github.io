@@ -395,6 +395,22 @@
     ],
     "play": [
       {
+        "title": "첫눈상회 · 다시, 첫눈",
+        "subject": "tools",
+        "date": "2026-12-13",
+        "desc": "첫눈 오는 날 작은 가게를 열고, 나만의 과일 우유를 만들어 보세요. 단골과 동료를 만나 사계절을 보내고 첫해의 추억과 업적을 기념장으로 남길 수 있어요.",
+        "tag": "가게 경영 · 사계절 · 공개 베타",
+        "cover": "/games/first-snow-title.webp",
+        "cover_label": "게임 시작 화면",
+        "links": [
+          {
+            "label": "첫눈상회 시작",
+            "url": "/games/first-snow.html"
+          }
+        ],
+        "kind": "play"
+      },
+      {
         "title": "오늘도, 작은 농장",
         "subject": "tools",
         "date": "2026-11-10",
