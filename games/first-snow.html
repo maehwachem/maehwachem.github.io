@@ -3171,29 +3171,116 @@ function printView31(){
  page31('기념장 출력','<div class="half"><a class="down30" download="첫눈상회-기념장.pdf" href="'+pdfURL31+'">PDF 저장</a>'+btn('print31','인쇄','milk')+'</div>'+hintShop('A4 한 장 · 휴대폰에서는 그림을 길게 눌러도 돼요.')+'<img alt="나의 첫눈상회 기념장" id="print31" src="'+c.toDataURL()+'">','list31','목록')
 }
 
+// 기록 불러오기 전용 검증. 화면이나 저장소를 바꾸지 않고 전체 파일을 확인한다.
 function parse31(raw){
- const check=v=>{if(!v)throw Error('기록 형식 오류')},num=(v,max=100000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+ const check=(ok,path='파일')=>{if(!ok)throw Error('기록 형식 오류: '+path)},own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
+ const num=(v,max=100000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+ const text=v=>typeof v==='string',bool=v=>typeof v==='boolean',signed=v=>Number.isSafeInteger(v)&&Math.abs(v)<=100000000;
+ const object=(v,p)=>check(obj(v),p);
+ const list=(v,p,fn,max=Infinity)=>{check(Array.isArray(v)&&v.length<=max,p);v.forEach((item,i)=>fn(item,p+'['+i+']'))};
+ const numbers=(v,p,max=100000000,length)=>{list(v,p,(n,k)=>check(num(n,max),k));if(length!==undefined)check(v.length===length,p)};
+ const ids=(v,p,max,length)=>{numbers(v,p,max);check(v.length<=length&&new Set(v).size===v.length,p)};
+ const optional=(o,k,p,test)=>{if(own(o,k))check(test(o[k]),p+'.'+k)};
+ const fields=(o,keys,p,test)=>keys.forEach(k=>check(test(o[k]),p+'.'+k));
+ const optionalFields=(o,keys,p,test)=>keys.forEach(k=>optional(o,k,p,test));
+ // 이전 형식에 없던 항목만 보완한다. 명시된 null이나 잘못된 타입은 고치지 않는다.
+ const absent=(o,k,value)=>{if(!own(o,k))o[k]=value};
  check(typeof raw==='string'&&raw.length<=2500000);
  const data=JSON.parse(raw,(k,v)=>{
-  check(!['__proto__','constructor','prototype','toString','valueOf'].includes(k)&&/^[a-zA-Z0-9_가-힣]*$/.test(k));
-  if(typeof v==='string')check(v.length<1000&&!/[<>&"'\x00-\x08]/.test(v));
-  if(typeof v==='number')check(Number.isFinite(v)&&Math.abs(v)<1e9);
+  check(!['__proto__','constructor','prototype','toString','valueOf'].includes(k)&&/^[a-zA-Z0-9_가-힣]*$/.test(k),'항목 이름');
+  if(typeof v==='string')check(v.length<1000&&!/[<>&"'\x00-\x08]/.test(v),'문자열');
+  if(typeof v==='number')check(Number.isFinite(v)&&Math.abs(v)<1e9,'숫자');
   return v
  });
- const x=data.state,d=x?.shop,arr=(a,max)=>Array.isArray(a)&&a.every(n=>num(n,max));
- check(data.game==='firstsnow31'&&x&&num(x.coins)&&num(x.stars)&&num(x.days)&&num(x.marks,511)&&num(x.decor,3)&&arr(x.orders,1e8)&&x.orders.length===3);
- if(!d)return x;
- check(d.v===1&&num(d.day,1000000)&&d.day>0&&!d.run&&num(d.total)&&num(d.balance)&&num(d.fruit,2)&&num(d.paint,2)&&num(d.eggs,7)&&num(d.lab,7)&&num(d.cloud,7)&&num(d.gear,31));
- check(Array.isArray(d.stock)&&d.stock.length===2&&d.stock.every(a=>arr(a,1e7)&&a.length<=20)&&arr(d.kinds,2)&&d.kinds.length===d.stock[0].length&&arr(d.offered,2)&&d.offered.length>0&&d.offered.length<=3);
- check(arr(d.cups,20)&&d.cups.length===2&&arr(d.attendance,1e6)&&d.attendance.length===3&&arr(d.booking,2)&&d.booking.length<=2&&(!d.queue||arr(d.queue,23)&&new Set(d.queue).size===24&&d.queue.length===24));
- check(Array.isArray(d.bonds)&&d.bonds.length===24&&d.bonds.every(b=>!b||num(b.visits)&&num(b.trust)&&(!b.drink||num(b.drink.want,2)&&num(b.drink.swirl,1)&&num(b.drink.fruit,2)))&&Array.isArray(d.notes)&&d.notes.length===24&&d.notes.every(n=>!n||typeof n.note==='string'));
- check(Array.isArray(d.past)&&d.past.length<=7&&d.past.every(r=>r&&num(r.no)&&num(r.sold,12)&&Array.isArray(r.log)&&Array.isArray(r.alerts)&&arr(r.stock,20)&&(!r.sales||arr(r.sales,12))&&(!r.crew||arr(r.crew,2))));
- check(Array.isArray(d.letters)&&d.letters.every(l=>l&&typeof l.title==='string'&&typeof l.body==='string')&&d.walks&&Object.values(d.walks).every(v=>num(v,1))&&d.friends);
- check(Array.isArray(d.photos)&&d.photos.every(f=>num(f.day)&&num(f.total)&&arr(f.faces,23)&&f.faces.length<=12&&(!f.team||Array.isArray(f.team)&&f.team.every(t=>num(t[0],2)))&&num(f.season??0,3)&&num(f.fruit??0,2)));
- if(d.finale)check(arr(d.finale.faces,23)&&arr(d.finale.staff,2)&&num(d.finale.count)&&num(d.finale.people,24));
- check(!d.milestones||typeof d.milestones==='object');
+ object(data,'파일');check(data.game==='firstsnow31','game');
+ const x=data.state;object(x,'state');
+ fields(x,['coins','stars','days'],'state',v=>num(v));
+ check(num(x.marks,511)&&num(x.decor,3),'state.marks/decor');numbers(x.orders,'state.orders',1e8,3);
+ optional(x,'quiet','state',bool);
+ if(!own(x,'shop')||x.shop===null)return x;
+ const d=x.shop,p='state.shop';object(d,p);
+ check(d.v===1,p+'.v');check(num(d.day,1000000)&&d.day>0,p+'.day');check(d.run===undefined||d.run===null,p+'.run');
+ check(num(d.balance),p+'.balance');
+ list(d.stock,p+'.stock',(a,k)=>{numbers(a,k,1e7);check(a.length<=20,k)},2);check(d.stock.length===2,p+'.stock');
+
+ function stamp(n,k,log=false){
+  object(n,k);check(text(n.note),k+'.note');
+  optionalFields(n,['mood','outcome'],k,text);
+  optionalFields(n,['day','visits','ml'],k,v=>num(v));
+  if(log){fields(n,['alias','mood','outcome'],k,text);check(num(n.ml),k+'.ml');optional(n,'i',k,v=>num(v,23))}
+ }
+ function drink(v,k){
+  object(v,k);check(num(v.want,2)&&num(v.swirl,1),k+'.want/swirl');
+  optional(v,'fruit',k,n=>num(n,2));optional(v,'foam',k,bool);
+  optional(v,'sugar',k,n=>n===10||n===20);check(num(v.count),k+'.count');
+ }
+ // 장부의 필수 배열은 원소까지 확인한다. 잘못된 행을 지워서 받아들이지 않는다.
+ list(d.past,p+'.past',(r,k)=>{
+  object(r,k);check(num(r.no,1000000)&&r.no>0,k+'.no');check(num(r.sold,12),k+'.sold');
+  fields(r,['used','income','bill','paid','owed','carry','packed','waste','refund','expired','rush','tip','sample','relaxed','cupCost','tissue','straw'],k,v=>num(v));
+  check(signed(r.net),k+'.net');numbers(r.stock,k+'.stock',20,2);numbers(r.usedCups,k+'.usedCups',1e8,2);
+  list(r.log,k+'.log',(n,q)=>stamp(n,q,true),12);
+  list(r.alerts,k+'.alerts',(w,q)=>{object(w,q);fields(w,['kind','how'],q,text);check(num(w.at,12),q+'.at')});
+  optionalFields(r,['fixes','rate','wage','bonus'],k,v=>num(v));
+  optional(r,'fruit',k,v=>num(v,2));optional(r,'cloud',k,v=>num(v,7));optional(r,'profit',k,signed);
+  if(own(r,'sales'))numbers(r.sales,k+'.sales',12,3);
+  if(own(r,'crew'))ids(r.crew,k+'.crew',2,2);
+  if(own(r,'jobs'))numbers(r.jobs,k+'.jobs',1e8,3);
+  if(r.crew?.length)check(own(r,'jobs'),k+'.jobs');
+  optional(r,'promoted',k,v=>num(v,5)&&v>0);
+  if(own(r,'unlocked'))list(r.unlocked,k+'.unlocked',(v,q)=>check(text(v),q),4);
+ },7);
+
+ // shopOpen / bootstrap / initTeam / init30의 기존 이전 기록 기본값을 적용한다.
+ absent(d,'fruit',0);absent(d,'gear',0);absent(d,'total',d.past.reduce((sum,r)=>sum+r.sold,0));
+ absent(d,'cups',[1,1]);absent(d,'notes',Array(24).fill(null));absent(d,'bonds',Array(24).fill(null));
+ absent(d,'attendance',[0,0,0]);absent(d,'booking',[]);absent(d,'extraSeats',true);
+ absent(d,'paint',0);absent(d,'walks',{});absent(d,'eggs',0);absent(d,'lab',0);absent(d,'cloud',0);
+ absent(d,'offered',[d.fruit]);absent(d,'kinds',d.stock[0].map(()=>d.fruit));
+ absent(d,'friends',{});absent(d,'dark',false);absent(d,'letters',[]);
+ check(num(d.total)&&num(d.fruit,2)&&num(d.paint,2)&&num(d.eggs,7)&&num(d.lab,7)&&num(d.cloud,7)&&num(d.gear,31),p+'.설정');
+ optionalFields(d,['rev','clean','heat'],p,v=>num(v));optional(d,'favorite',p,v=>num(v,2));
+ optionalFields(d,['extraSeats','dark','manual','window','cat','unread'],p,bool);optional(d,'sign',p,text);
+ numbers(d.kinds,p+'.kinds',2,d.stock[0].length);ids(d.offered,p+'.offered',2,3);check(d.offered.length>0,p+'.offered');
+ numbers(d.cups,p+'.cups',20,2);numbers(d.attendance,p+'.attendance',1e6,3);ids(d.booking,p+'.booking',2,2);
+ if(d.queue!==undefined&&d.queue!==null){ids(d.queue,p+'.queue',23,24);check(d.queue.length===24,p+'.queue')}
+ list(d.bonds,p+'.bonds',(b,k)=>{
+  if(b===null)return;object(b,k);fields(b,['visits','trust'],k,v=>num(v));
+  optionalFields(b,['day','regularCount','walk'],k,v=>num(v));optionalFields(b,['known','less'],k,bool);optionalFields(b,['line','order'],k,text);
+  if(own(b,'drink')&&b.drink!==null)drink(b.drink,k+'.drink');
+  if(own(b,'byFruit')){
+   object(b.byFruit,k+'.byFruit');
+   for(const [f,v] of Object.entries(b.byFruit)){check(/^[012]$/.test(f),k+'.byFruit');drink(v,k+'.byFruit.'+f);check((v.fruit??0)===+f,k+'.byFruit.'+f+'.fruit')}
+  }
+ },24);check(d.bonds.length===24,p+'.bonds');
+ list(d.notes,p+'.notes',(n,k)=>{if(n!==null)stamp(n,k)},24);check(d.notes.length===24,p+'.notes');
+
+ list(d.letters,p+'.letters',(l,k)=>{
+  object(l,k);fields(l,['key','title','body'],k,text);check(num(l.date,1000000),k+'.date');check(Number.isInteger(l.face)&&l.face>=-1&&l.face<=23,k+'.face');
+ });
+ object(d.walks,p+'.walks');
+ for(const [k,v] of Object.entries(d.walks))check(/^(0|[1-9][0-9]*)$/.test(k)&&num(+k,1000000)&&num(v,1),p+'.walks');
+ object(d.friends,p+'.friends');
+ for(const [k,v] of Object.entries(d.friends))check(/^(0|[1-9][0-9]*)$/.test(k)&&num(+k,23)&&num(v,1),p+'.friends');
+ function photo(f,k){
+  object(f,k);check(num(f.day,1000000)&&f.day>0&&f.day%7===0,k+'.day');check(num(f.total),k+'.total');ids(f.faces,k+'.faces',23,12);
+  optional(f,'season',k,v=>num(v,3));optional(f,'fruit',k,v=>num(v,2));optional(f,'gear',k,v=>num(v,31));optional(f,'sign',k,text);optionalFields(f,['sky','forest'],k,bool);
+  if(own(f,'team')){
+   list(f.team,k+'.team',(t,q)=>{check(Array.isArray(t)&&t.length===2,q);check(num(t[0],2)&&bool(t[1]),q)},2);
+   check(new Set(f.team.map(t=>t[0])).size===f.team.length,k+'.team');
+  }
+ }
+ if(own(d,'festival')&&d.festival!==null)photo(d.festival,p+'.festival');
+ absent(d,'photos',d.festival?[d.festival]:[]);list(d.photos,p+'.photos',photo);
+ if(own(d,'finale')&&d.finale!==null){
+  const f=d.finale,k=p+'.finale';object(f,k);ids(f.faces,k+'.faces',23,3);ids(f.staff,k+'.staff',2,3);
+  check(num(f.count)&&num(f.people,24),k+'.count/people');optional(f,'asOf',k,v=>num(v,1000000)&&v>=28);optional(f,'sign',k,text);
+ }
+ if(own(d,'milestones')){object(d.milestones,p+'.milestones');for(const v of Object.values(d.milestones))check(bool(v),p+'.milestones')}
  d.sign=clean30(d.sign);d.festival=d.photos[0]||null;return x
 }
+
 const packet31=x=>JSON.stringify({game:'firstsnow31',state:x});
 function transfer31(msg=''){
  unurl31();pending31=null;return31='home';read();const d=save.shop;
@@ -3212,8 +3299,12 @@ function transfer31(msg=''){
    if(f.size>2500000)throw Error();
    let x=parse31(await f.text());if(!panel.isConnected)return;
    pending31=x;panel.innerHTML='<div class="memo">새 기록 · '+(x.shop?clean30(x.shop.sign)+' · '+(x.shop.day-1)+'일 마감':'겨울 장터')+' · 동전 '+x.coins+'개<br>현재 브라우저의 게임 기록을 이 파일로 바꿀까요?</div>'+pair(btn('cancel31','취소','sand'),btn('replace31','기록 교체','berry'))
-  }catch{panel.textContent='기록을 확인할 수 없어요. 첫눈상회에서 저장한 파일을 골라 주세요.'}
-  file.value='';file.disabled=false
+  }catch{
+   if(panel.isConnected){
+    pending31=null;
+    panel.textContent='기록을 확인할 수 없어요. 첫눈상회에서 저장한 파일을 골라 주세요. 기존 기록은 그대로예요.';
+   }
+  }finally{file.value='';file.disabled=false}
  }
 }
 function handle31(k){
