@@ -414,7 +414,7 @@
         "title": "작은 안산 · 도시와 바다",
         "subject": "earth",
         "date": "2026-12-14",
-        "desc": "와~스타디움에서 축구 경기를 보고 사동 그랑시티자이 옆 해솔초·중과 하늬울공원을 찾아보세요. 계절과 시간을 바꿔 호수공원과 풍도 앞바다의 풍경을 사진으로 남길 수 있어요.",
+        "desc": "와~스타디움에서 축구 경기를 보고 하늬울공원 산책길을 따라가 보세요. 계절과 시간을 바꿔 호수공원과 풍도 앞바다의 풍경을 사진으로 남길 수 있어요.",
         "tag": "3D 디오라마 · 도시 탐방",
         "cover": "/assets/covers/ansan-miniature-wa-v16.webp",
         "cover_label": "와~스타디움 · 실제 화면",
@@ -426,10 +426,6 @@
           {
             "label": "호수공원",
             "url": "https://ansan-miniature.kjeung.chatgpt.site/#lake/7"
-          },
-          {
-            "label": "사동 그랑시티자이",
-            "url": "https://ansan-miniature.kjeung.chatgpt.site/#all/24"
           }
         ],
         "kind": "play"
