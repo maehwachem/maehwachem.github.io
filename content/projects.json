@@ -356,8 +356,8 @@
       {
         "title": "화학자의 항해",
         "subject": "chemistry",
-        "desc": "화학자의 섬 뒷이야기. 몰 농도와 희석, 어는점 내림, 삼투압으로 선원과 연구 기지를 구하는 세 장의 이야기 게임. 같은 조 최대 5명이 함께하는 모둠판도 있습니다.",
-        "tag": "이야기 게임 · 모둠",
+        "desc": "화학자의 섬 뒷이야기. 몰 농도와 희석, 어는점 내림, 삼투압으로 선원과 연구 기지를 구하는 세 장의 이야기 게임.",
+        "tag": "이야기 게임 · 개인",
         "level": "고등학교 화학, 물질과 에너지",
         "cover": "/assets/uploads/chemists-voyage-gameplay.webp",
         "poster": "island",
@@ -366,10 +366,6 @@
           {
             "label": "게임 열기",
             "url": "https://maehwachem.github.io/science-tools/chem-voyage/"
-          },
-          {
-            "label": "모둠판",
-            "url": "https://maehwachem.github.io/science-tools/chem-voyage/team.html"
           }
         ],
         "kind": "game"
