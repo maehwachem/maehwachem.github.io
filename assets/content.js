@@ -3,6 +3,7 @@
   'use strict';
   const root = document.getElementById('kje-portfolio');
   const formats = {
+    diorama: ['3D 체험', '계절과 시점을 바꾸며 입체 모형 속 도시와 자연을 둘러봅니다.'],
     lab: ['가상실험', '현상과 변화를 화면에서 살펴보는 실험 콘텐츠.'],
     real: ['실제 실험 수업', '실험실에서 직접 측정하고, 기록을 근거로 판단하는 조별 실험 수업.'],
     game: ['학습 게임', '탐험과 미션, 선택을 통해 과학을 만나는 게임.'],
