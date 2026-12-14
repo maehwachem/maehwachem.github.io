@@ -414,6 +414,26 @@
     ],
     "play": [
       {
+        "title": "작은 안산 · 도시와 바다",
+        "subject": "earth",
+        "date": "2026-12-14",
+        "desc": "와~스타디움에서 축구 경기를 보고 화정천을 따라 호수공원까지 둘러보세요. 계절과 시간을 바꾸고 풍도 앞바다로 건너가 나만의 안산 풍경을 사진으로 남길 수 있어요.",
+        "tag": "3D 디오라마 · 도시 탐방",
+        "cover": "https://ansan-miniature.kjeung.chatgpt.site/cover.webp",
+        "cover_label": "와~스타디움 · 실제 화면",
+        "links": [
+          {
+            "label": "안산 둘러보기",
+            "url": "https://ansan-miniature.kjeung.chatgpt.site/"
+          },
+          {
+            "label": "호수공원",
+            "url": "https://ansan-miniature.kjeung.chatgpt.site/#lake/7"
+          }
+        ],
+        "kind": "play"
+      },
+      {
         "title": "우리들의 겨울방학",
         "subject": "tools",
         "date": "2026-12-13",
