@@ -295,19 +295,19 @@
         "kind": "game"
       },
       {
-        "title": "세 빛의 약속 · 제비호의 봄 항로",
+        "title": "화학자의 섬 (v2)",
         "subject": "chemistry",
         "date": "2026-12-13",
-        "desc": "폭풍에 부서진 조사선에서 깨어난 탐험가가 되어 증류 장치를 연결하고 등대에 불을 밝혀 보세요. 체험은 1장 해안에서 끝납니다. 정식 수업은 선생님이 배부한 파일과 개인 코드로 시작합니다.",
-        "tag": "화학자의 섬 · 관찰판",
+        "desc": "폭풍에 부서진 조사선에서 깨어난 탐험가가 되어 등대를 밝히고 제비호의 항해 기록을 복원해 보세요. 학번과 이름을 입력하면 해안부터 공장 섬까지 다섯 장을 플레이할 수 있습니다.",
+        "tag": "제비호의 봄 항로 · 관찰판",
         "level": "고등학교 통합과학, 화학",
         "cover": "https://jebi-shore.kjeung.chatgpt.site/shore.webp",
         "poster": "island",
-        "words": "세 빛의\n약속",
-        "cover_label": "1장 해안 · 체험판",
+        "words": "화학자의 섬\n(v2)",
+        "cover_label": "화학 탐험 · 전 5장",
         "links": [
           {
-            "label": "해안 체험하기",
+            "label": "게임 열기",
             "url": "https://jebi-shore.kjeung.chatgpt.site/"
           }
         ],
