@@ -700,7 +700,8 @@
             "url": "/attend/admin.html"
           }
         ],
-        "kind": "tool"
+        "kind": "tool",
+        "status": ""
       },
       {
         "title": "마이크로비트 센서 기록기",
