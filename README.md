@@ -1,26 +1,24 @@
 # KJE의 작업실
 
 - 홈페이지: https://kjelab.kr/
-- 포트폴리오 편집 — https://kjelab.kr/#edit
 - 작성자 관리실 — https://kjelab.kr/admin/
 - 연락처: kjechem@naver.com
 
 ## 직접 편집하기
 
-1. [포트폴리오 편집](https://kjelab.kr/#edit)에서 소개·홈페이지, 프로젝트, 글·사진, 짧은 주소 중 하나를 선택합니다. 해당 JSON 파일이 GitHub 웹 편집기로 열립니다. 별도 앱 설치는 필요 없습니다.
-2. 저장소에 쓰기 권한이 있는 계정으로 로그인합니다. 바꿀 문구를 찾아 수정하고 큰따옴표, 쉼표, 중괄호와 대괄호를 확인합니다.
-3. **Commit changes…**에서 변경 사항을 확인하고 `main`에 저장합니다. GitHub Pages 배포가 끝나면 홈페이지에서 결과를 확인합니다.
+1. [비공개 작성자 관리실](https://kjelab.kr/admin/)에 로그인하고 소개·홈페이지, 프로젝트, 글·사진, 짧은 주소 중 하나를 선택합니다. 항목을 누르면 한글 편집 양식이 열립니다.
+2. 제목과 설명, 링크 또는 사진을 고치고 **미리보기**로 내용을 확인합니다.
+3. **저장 및 게시**를 누르고 **확인하고 게시**를 선택합니다. GitHub Pages 배포가 끝나면 홈페이지에서 확인합니다.
 
 ## 글·사진과 프로젝트
 
-- 새 글은 `content/posts.json`의 `posts` 배열에 기존 글 한 개를 복사해서 추가합니다. 각 글은 쉼표로 구분하고 `id`는 중복되지 않는 값으로 바꿉니다. 기존 글의 `id`를 유지하면 기존 주소도 유지됩니다.
-- [사진 올리기](https://github.com/maehwachem/maehwachem.github.io/upload/main/assets/uploads)로 저장한 사진은 `cover`에 `/assets/uploads/파일명.jpg` 형식으로 연결합니다. `cover_alt`에는 사진 설명을 적습니다.
-- 프로젝트는 `content/projects.json`에서 해당 분류 안의 항목을 수정합니다. `links`가 비어 있으면 `status` 문구가 표시됩니다.
-- `display_order`는 `manual`이면 배열 순서, `newest`이면 최근 게시일 순입니다. `date`는 연도-월-일 형식을 쓰며 `show_dates`가 `false`이면 날짜가 숨겨집니다.
+- **글·사진**에서 새 글을 추가하고 제목과 본문을 작성합니다. 대표 사진은 파일을 선택해 올립니다.
+- **프로젝트**에서 분류와 제목을 선택한 다음 설명과 연결 버튼을 바꿉니다.
+- **목록 순서**에서 직접 정한 순서와 최신 날짜순을 선택합니다. 날짜 표시 여부도 바꿀 수 있습니다.
 
 ## 접근과 공개 범위
 
-편집 링크는 누구나 볼 수 있습니다. 운영 브랜치에 저장하려면 GitHub 저장소 쓰기 권한이 필요합니다. 홈페이지에는 로그인 정보나 쓰기 토큰을 저장하지 않습니다.
+공개 포트폴리오에는 GitHub 편집 버튼을 표시하지 않습니다. 작성자 관리실은 소유자 전용입니다. 운영 브랜치에 저장하려면 GitHub 저장소 쓰기 권한이 필요합니다. 홈페이지에는 로그인 정보나 쓰기 토큰을 저장하지 않습니다.
 
 파일과 변경 이력은 공개됩니다. 개인 이메일과 학생 정보가 들어가지 않았는지 확인하고 사진의 위치 정보를 제거하세요. GitHub 이메일 설정의 **Keep my email addresses private**를 켜서 웹 커밋의 작성자 이메일을 보호하세요.
 
@@ -42,7 +40,7 @@
 
 `사이트주소/gas`처럼 짧은 주소로 수업 도구를 엽니다. 목록은 `/links/`에서 보고 복사할 수 있습니다.
 
-- 목록 파일: `content/shortlinks.json` ([편집 화면](https://kjelab.kr/#edit)의 **짧은 주소**에서 수정)
+- 목록 파일: `content/shortlinks.json` ([편집 화면](https://kjelab.kr/admin/)의 **짧은 주소**에서 수정)
 - 동작 방식: 없는 경로로 들어오면 GitHub Pages가 `404.html`을 보여 주고, 이 페이지가 목록에서 첫 경로(key)를 찾아 사이트 안 주소(path)로 옮깁니다. 사이트 밖 주소로는 보내지 않습니다.
 - `param`이 있는 항목은 두 번째 경로를 값으로 붙입니다. 예: `/ar/chojigo-nature` → `/science-tools/ar-photo/exhibit.html?ex=chojigo-nature`
 - key에는 실제 폴더 이름(`admin`, `assets`, `content`, `links`)이나 다른 저장소 이름(`science-tools`, `interview-note`)을 쓰지 않습니다. 실제 경로가 먼저 열려 짧은 주소가 동작하지 않습니다.
