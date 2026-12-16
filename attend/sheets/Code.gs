@@ -39,6 +39,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("NFC 출석")
     .addItem("처음 준비 · 연결 설정", "nfcSetup")
+    .addItem("이 계정의 연결 확인", "nfcCheckAccount")
     .addSeparator()
     .addItem("1. 명단 변경 미리보기", "nfcPreview")
     .addItem("2. 미리본 명단 적용", "nfcApply")
@@ -93,8 +94,7 @@ function nfcRun_(fn) {
     lock.releaseLock();
   }
 }
-function nfcRpc_(name, args) {
-  const secret = nfcProps_().getProperty("NFC_SECRET");
+function nfcRpc_(name, args, secret = nfcProps_().getProperty("NFC_SECRET")) {
   if (!secret) throw new Error("처음 준비 · 연결 설정을 먼저 실행하세요.");
   const response = UrlFetchApp.fetch(NFC.url + "/rest/v1/rpc/" + name, {
     method: "post",
@@ -107,6 +107,19 @@ function nfcRpc_(name, args) {
   if (response.getResponseCode() >= 300 || data.ok === false)
     throw new Error(data.message || data.error || "서버에 연결하지 못했습니다");
   return data;
+}
+function nfcCheckCredentials_(secret) {
+  const today = nfcToday_();
+  const snapshot = nfcRpc_("sync_pull", {p_from: today, p_to: today}, secret);
+  if (!snapshot || !Array.isArray(snapshot.students))
+    throw new Error("서버에서 명단을 확인하지 못했습니다. 연결 코드를 다시 확인하세요.");
+  return snapshot.students.length;
+}
+function nfcCheckAccount() {
+  nfcRun_(() => {
+    const n = nfcCheckCredentials_();
+    nfcUi_().alert("현재 Google 계정으로 서버 조회에 성공했습니다. 서버 명단 " + n + "명. 시트의 명단은 변경하지 않았습니다.");
+  });
 }
 function nfcSheet_(name, headers) {
   const ss = SpreadsheetApp.getActive();
@@ -140,7 +153,7 @@ function nfcSetup() {
     );
     if (year === null) return;
     if (!/^20\d\d$/.test(year)) throw new Error("학년도를 확인하세요.");
-    nfcProps_().setProperties({ NFC_SECRET: secret, NFC_YEAR: year });
+    const count = nfcCheckCredentials_(secret);
     const ss = SpreadsheetApp.getActive();
     ss.setSpreadsheetTimeZone("Asia/Seoul");
     const sh = ss.getSheetByName("명단");
@@ -183,9 +196,11 @@ function nfcSetup() {
       .setNote(
         "마지막 출석 대상일(포함). 전출·졸업·비활성으로 바꿀 때 종료일도 지정하세요.",
       );
-    nfcUi_().alert(
-      "준비되었습니다. 기존 출석기록·요약 탭은 보존합니다. 명단의 A/B와 H~K를 편집하고 미리보기 → 적용하세요.",
-    );
+    const props = nfcProps_();
+    props.deleteProperty("NFC_PREVIEW");
+    props.deleteProperty("NFC_HASH");
+    props.setProperties({ NFC_SECRET: secret, NFC_YEAR: year });
+    nfcUi_().alert("서버 연결을 확인했습니다. 서버 명단 " + count + "명. 기존 학생은 ‘서버 명단 확인용 사본 받기’로 식별자와 재적 정보를 먼저 확인하세요.");
   });
 }
 function nfcDateCell_(x) {
@@ -228,6 +243,8 @@ function nfcInput_() {
     });
     positions.push(i + 2);
   });
+  if (!rows.length)
+    throw new Error("명단이 비어 있습니다. 서버 명단 확인용 사본을 먼저 받으세요.");
   return { sh: sh, year: year, rows: rows, positions: positions };
 }
 function nfcHash_(input) {
