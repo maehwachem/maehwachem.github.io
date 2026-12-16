@@ -694,6 +694,10 @@
           {
             "label": "출결용 QR",
             "url": "/attend/qr.html"
+          },
+          {
+            "label": "NFC 출결 관리",
+            "url": "/attend/admin.html"
           }
         ],
         "kind": "tool"
