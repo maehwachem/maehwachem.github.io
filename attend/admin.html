@@ -792,16 +792,17 @@
           <h2>구글 시트 연결</h2>
           <p>
             <a
-              href="https://docs.google.com/spreadsheets/d/1QZ-PLG2YyWPba8yL7zMiEbSt19YHdjgai1LyvhmnUts/edit"
+              href="https://docs.google.com/spreadsheets/d/1bfihnJWUAaBKARqg003tpTo-D8jtHR8ioMbSFTcxcuQ/edit"
               target="_blank"
               rel="noopener"
               >NFC 출석 기록 시트 열기</a
             >
-            · <a href="sheets/Code.gs" download>연결 스크립트 받기</a>
+            · <a href="sheets/Code.gs" download>연결 스크립트 받기</a> · <a href="sheets/appsscript.json" download>매니페스트 받기</a>
           </p>
           <p class="sub">
-            명단은 시트에서 편집 → 미리보기 → 적용합니다. 등교·하교·조퇴·외출·복귀
-            정정은 이 관리 화면에서 합니다.
+            처음 연결할 때는 시트에서 <b>NFC 출석 → 처음 준비 · 연결 설정</b>을 실행하세요.
+            <b>서버 명단 확인용 사본 받기</b>로 기존 명단을 먼저 확인하세요. 연결 코드 발급 이력은 시트의 연결 여부와 다릅니다.
+            명단 변경은 시트에서 미리본 뒤 적용하고, 출석 정정은 이 화면에서 합니다.
             <a href="sheets/README.md">설치 및 열 안내</a>
           </p>
           <div class="sub" id="syncStatus" style="margin-bottom: 8px"></div>
@@ -821,7 +822,7 @@
             </div>
             <p class="sub" style="color: var(--bad)">
               이 코드는 지금 한 번만 보여요. 시트의
-              <b>NFC 출석 → 연결 설정</b>에 붙여넣으세요. 다른 사람에게 보내지
+              <b>NFC 출석 → 처음 준비 · 연결 설정</b>에 붙여넣으세요. 다른 사람에게 보내지
               마세요.
             </p>
           </div>
