@@ -192,17 +192,6 @@ html{color-scheme:only light;scroll-behavior:smooth}body{margin:0;background:lig
 #kje-portfolio{min-height:100vh;overflow:clip;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 #kje-portfolio .kje-brand{padding:0}#kje-portfolio .kje-menu{flex-wrap:wrap}
 #kje-portfolio .kje-menu a[aria-current]{text-decoration:underline;text-underline-offset:8px}
-#kje-portfolio .kje-write-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:42px;padding:10px 17px;border:1px solid var(--kje-button);border-radius:4px;background:var(--kje-button);color:var(--kje-button-text);font-size:12px;font-weight:500;white-space:nowrap}
-#kje-portfolio .kje-menu .kje-write-link{padding:10px 17px}
-#kje-portfolio .kje-write-link:hover,#kje-portfolio .kje-menu .kje-write-link:hover{background:var(--kje-green);border-color:var(--kje-green);color:var(--kje-white);text-decoration:none}
-#kje-portfolio .kje-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:25px 0}
-#kje-portfolio .kje-edit-grid a{display:grid;gap:5px;background:var(--kje-white);border:1px solid var(--kje-line);border-radius:12px;padding:22px;color:var(--kje-muted);font-size:13px}
-#kje-portfolio .kje-edit-grid a:hover,#kje-portfolio .kje-edit-grid a:focus-visible{border-color:var(--kje-green);background:var(--kje-wash)}
-#kje-portfolio .kje-edit-grid strong{display:flex;justify-content:space-between;color:var(--kje-ink);font-size:17px;font-weight:600}
-#kje-portfolio .kje-edit-grid code{font-size:12px;margin-top:8px;color:var(--kje-green)}
-#kje-portfolio .kje-edit-tools{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:16px}
-#kje-portfolio .kje-edit-tools a{font-size:13px;text-decoration:underline;text-underline-offset:5px;padding:10px 0}
-@media(max-width:650px){#kje-portfolio .kje-edit-grid{grid-template-columns:1fr;gap:10px}#kje-portfolio .kje-edit-grid a{padding:16px}#kje-portfolio .kje-menu .kje-write-link{padding:8px 12px}#kje-portfolio .kje-section-heading:has(.kje-write-link){align-items:center;flex-wrap:wrap}}
 #kje-portfolio .kje-profile{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 #kje-portfolio .kje-project{display:flex;flex-direction:column;min-width:0}
 #kje-portfolio .kje-project-title{font-size:17px;margin-top:6px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
@@ -252,30 +241,17 @@ html{color-scheme:only light;scroll-behavior:smooth}body{margin:0;background:lig
   <div class="kje-wrap">
     <header class="kje-nav" id="top">
       <a class="kje-brand" href="/#about" aria-label="KJE의 작업실 홈"><span class="kje-student-image kje-brand-drawing" aria-hidden="true"></span><span class="kje-brand-name">KJE의 작업실</span></a>
-      <nav class="kje-menu" aria-label="주 메뉴"><a href="/#about">소개</a><a href="/#projects">프로젝트</a><a href="/#education-tools">교육도구 모음</a><a href="/#explore">탐구</a><a href="/#hobbies">취미</a><a href="/#journal">글·사진</a><a href="/attend/admin.html" target="_blank" rel="noopener noreferrer" title="교사 로그인 · 새 탭">NFC 출결 관리</a><a class="kje-office-link" href="https://kong-studio.kjeung.chatgpt.site/" aria-label="콩 연구소 · 소장님 로그인">콩 연구소</a><a href="mailto:kjechem@naver.com">연락하기</a><a class="kje-write-link" href="/#edit">포트폴리오 편집</a></nav>
+      <nav class="kje-menu" aria-label="주 메뉴"><a href="/#about">소개</a><a href="/#projects">프로젝트</a><a href="/#education-tools">교육도구 모음</a><a href="/#explore">탐구</a><a href="/#hobbies">취미</a><a href="/#journal">글·사진</a><a href="/attend/admin.html" target="_blank" rel="noopener noreferrer" title="교사 로그인 · 새 탭">NFC 출결 관리</a><a class="kje-office-link" href="https://kong-studio.kjeung.chatgpt.site/" aria-label="콩 연구소 · 소장님 로그인">콩 연구소</a><a href="mailto:kjechem@naver.com">연락하기</a></nav>
     </header>
   </div>
   <main>
     <div class="kje-wrap">
-      <section id="edit" class="kje-section" data-portfolio-view aria-labelledby="edit-title" tabindex="-1">
-        <h2 id="edit-title">포트폴리오 편집</h2>
-        <p class="kje-subtitle">수정할 항목을 고르면 GitHub 편집기가 새 탭에서 열립니다. 저장소에 쓰기 권한이 있는 계정으로 로그인하세요.</p>
-        <div class="kje-edit-grid">
-          <a href="https://github.com/maehwachem/maehwachem.github.io/edit/main/content/site.json" target="_blank" rel="noopener noreferrer"><strong>소개·홈페이지 <span aria-hidden="true">↗</span></strong><span>소개 문구, 탐구 주제, 관심사와 연락처</span><code>site.json</code></a>
-          <a href="https://github.com/maehwachem/maehwachem.github.io/edit/main/content/projects.json" target="_blank" rel="noopener noreferrer"><strong>프로젝트 <span aria-hidden="true">↗</span></strong><span>작품 설명, 표지, 연결 주소와 표시 순서</span><code>projects.json</code></a>
-          <a href="https://github.com/maehwachem/maehwachem.github.io/edit/main/content/posts.json" target="_blank" rel="noopener noreferrer"><strong>글·사진 <span aria-hidden="true">↗</span></strong><span>제목, 게시일, 본문과 대표 사진</span><code>posts.json</code></a>
-          <a href="https://github.com/maehwachem/maehwachem.github.io/edit/main/content/shortlinks.json" target="_blank" rel="noopener noreferrer"><strong>짧은 주소 <span aria-hidden="true">↗</span></strong><span>바로가기 이름과 연결할 페이지</span><code>shortlinks.json</code></a>
-        </div>
-        <p>내용을 수정한 뒤 <b>Commit changes…</b>에서 변경 사항을 확인하고 저장하세요. 배포가 끝나면 홈페이지에 반영됩니다.</p>
-        <p class="kje-subtitle">파일과 변경 이력은 공개됩니다. 개인 이메일과 학생 정보를 넣지 말고, 커밋 작성자 주소는 GitHub의 비공개 주소를 사용하세요.</p>
-        <div class="kje-edit-tools"><a href="/attend/admin.html" target="_blank" rel="noopener noreferrer" title="교사 로그인 · 새 탭">NFC 출결 관리</a><a href="https://github.com/maehwachem/maehwachem.github.io/upload/main/assets/uploads" target="_blank" rel="noopener noreferrer">사진 올리기 ↗</a><a href="/admin/" target="_blank" rel="noopener noreferrer">작성자 관리실 ↗</a></div>
-      </section>
       <section class="kje-profile" id="about" aria-label="소개" data-portfolio-view tabindex="-1">
       <div><p class="kje-eyebrow">About · 소개</p><h1>KJE</h1><p class="kje-profile-lead">과학교육을 바탕으로<br>수업과 탐구, 디지털 제작을 연결합니다.</p><p class="kje-profile-text">과학 수업과 평가 문항을 설계하고, 실험·탐구 활동을 구성해 왔습니다. AI를 활용한 학습 게임과 가상실험실, 교육용 웹 도구로 활동을 넓혀 가고 있습니다.</p><div class="kje-profile-nav"><a class="kje-text-link" href="/#projects">프로젝트 둘러보기 <span aria-hidden="true">→</span></a></div></div>
       <aside class="kje-background" aria-label="소개"><h2>소개</h2><dl><div><dt>전공</dt><dd>화학교육 석사</dd></div><div><dt>활동</dt><dd>고등학교 과학 교사<br>화학 · 통합과학 · 과학탐구실험</dd></div><div><dt>확장하고 있는 관심</dt><dd>AI 융합교육 · 센서 기반 탐구<br>디지털 학습 콘텐츠</dd></div></dl></aside>
     </section>
       <section class="kje-section kje-project-section" id="projects" aria-labelledby="projects-title" data-portfolio-view tabindex="-1">
-        <div class="kje-section-heading"><div><h2 id="projects-title">프로젝트</h2><p class="kje-subtitle">실험하고, 플레이하고, 활용하는 과학 콘텐츠.</p></div><a class="kje-write-link" href="https://github.com/maehwachem/maehwachem.github.io/edit/main/content/projects.json" target="_blank" rel="noopener noreferrer" title="GitHub에서 편집 · 새 탭">프로젝트 관리 <span aria-hidden="true">↗</span></a></div>
+        <div class="kje-section-heading"><div><h2 id="projects-title">프로젝트</h2><p class="kje-subtitle">실험하고, 플레이하고, 활용하는 과학 콘텐츠.</p></div></div>
         <div class="kje-category-picker" role="group" aria-label="프로젝트 분류">
         <button type="button" class="kje-category cursor-interaction" data-category="lab" aria-pressed="true" aria-controls="kje-project-list"><span class="kje-category-name">가상실험</span><span class="kje-category-hint">조건을 바꾸며 관찰하기</span></button>
         <button type="button" class="kje-category cursor-interaction" data-category="real" aria-pressed="false" aria-controls="kje-project-list"><span class="kje-category-name">실제 실험 수업</span><span class="kje-category-hint">실험하고 기록하기</span></button>
@@ -557,7 +533,7 @@ html{color-scheme:only light;scroll-behavior:smooth}body{margin:0;background:lig
 
     <section class="kje-wrap kje-post-section" id="journal" aria-labelledby="posts-title" data-portfolio-view tabindex="-1">
       <div id="kje-post-listing">
-        <div class="kje-section-heading"><div><h2 id="posts-title">글·사진</h2><p class="kje-subtitle">탐구와 제작, 일상에서 남긴 기록.</p></div><a class="kje-write-link" href="https://github.com/maehwachem/maehwachem.github.io/edit/main/content/posts.json" target="_blank" rel="noopener noreferrer" title="GitHub에서 편집 · 새 탭">글쓰기 <span aria-hidden="true">↗</span></a></div>
+        <div class="kje-section-heading"><div><h2 id="posts-title">글·사진</h2><p class="kje-subtitle">탐구와 제작, 일상에서 남긴 기록.</p></div></div>
         <div id="kje-post-filters" class="kje-post-filters" role="group" aria-label="글 분류" hidden></div>
         <div id="kje-post-list" class="kje-post-grid"></div>
         <p id="kje-post-empty" class="kje-post-empty" role="status">글을 불러오는 중입니다.</p>
@@ -568,6 +544,7 @@ html{color-scheme:only light;scroll-behavior:smooth}body{margin:0;background:lig
   </main>
   <footer class="kje-wrap kje-footer" id="contact"><strong>KJE의 작업실</strong><div class="kje-footer-links"><a class="kje-contact-email" href="mailto:kjechem@naver.com">kjechem@naver.com</a><a href="/privacy/">기록 저장·개인정보 안내</a><a href="#top" data-back-to-top>맨 위로 ↑</a></div><span>© KJE</span></footer>
 </div>
+<script>if(location.hash==="#edit")location.replace("/admin/")</script>
 <script src="assets/content.js?v=20261214-diorama" defer></script>
 <script src="assets/office-site-tools.js?v=20261023" defer></script>
 </body>
