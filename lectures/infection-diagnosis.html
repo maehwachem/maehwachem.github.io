@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>감염병 진단 실험실 — 발표 슬라이드</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+
 <style>
 html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -17,105 +17,100 @@ html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font:14px system-ui,sans-serif;color:#cfd8db;opacity:.25;transition:opacity .3s}
 #bar:hover{opacity:1}
 #bar button{font:inherit;background:#1d2a30;color:#e3edf0;border:1px solid #34474f;border-radius:8px;padding:6px 12px;cursor:pointer}
-</style></head><body>
+ #ct h2,#amplify h2{line-height:1.53!important;font-size:58px!important;word-break:keep-all} </style>
+<style>
+/* Independent classroom activities. All dimensions are in the existing 1920 by 1080 stage. */
+.kl-page{--kl-text:#192329;--kl-key:#00635c;--kl-soft:#e6f4ef;--kl-bg:#f6f8f7;--kl-line:#d5e0df;--kl-sub:#465c63;--kl-hot:#a94415;background:var(--kl-bg)!important;color:var(--kl-text)!important;font-family:var(--font,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif);word-break:keep-all;letter-spacing:-.65px;line-height:1.43}
+.kl-page *{box-sizing:border-box}
+.kl-page .kl-head{position:absolute;left:114px;right:114px;top:70px}
+.kl-page .kl-kicker{display:flex;align-items:center;gap:18px;color:var(--kl-key);font-size:29px;font-weight:700;line-height:1.3}
+.kl-page .kl-kicker:before{content:"";background:var(--kl-key);height:23px;width:9px;border-radius:3px}
+.kl-page .kl-kicker span{margin-left:auto;font-size:25px;font-weight:500;color:var(--kl-sub)}
+.kl-page h2{font-weight:700;font-size:60px;letter-spacing:-2.1px;line-height:1.22;margin:19px 0 12px}
+.kl-page .kl-lead{font-size:34px;color:var(--kl-sub);line-height:1.4}
+.kl-page .kl-core{position:absolute;top:305px;left:114px;width:1692px;height:475px;display:flex;align-items:stretch;gap:30px}
+.kl-page .kl-panel{padding:37px 40px 32px;background:white;flex:1;min-width:0;border:2px solid var(--kl-line);border-radius:24px;font-size:34px;line-height:1.48;position:relative}
+.kl-page .kl-panel h3{font-size:39px;margin:0 0 22px;color:var(--kl-key);letter-spacing:-1px;line-height:1.28}
+.kl-page .kl-panel p+p{margin-top:16px}
+.kl-page .kl-panel .sub{font-size:28px;color:var(--kl-sub)}
+.kl-page table.kl-grid{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:2px solid var(--kl-line);border-radius:22px;background:white;table-layout:fixed;font-size:32px;font-variant-numeric:tabular-nums}
+.kl-page .kl-grid td,.kl-page .kl-grid th{border:0;text-align:left;vertical-align:middle;line-height:1.32;padding:10px 24px}
+.kl-page .kl-grid th{background:#13494a;color:white;height:76px;font-weight:700}
+.kl-page .kl-grid td{border-top:1.5px solid var(--kl-line)}
+.kl-page .kl-grid tr:nth-child(odd) td{background:#edf4f2}
+.kl-page .kl-grid td:first-child{font-weight:700;color:var(--kl-key)}
+.kl-page .kl-grid.numtab td:not(:first-child),.kl-page .kl-grid.numtab th:not(:first-child){text-align:center}
+.kl-page .kl-key{color:var(--kl-key);font-weight:700}
+.kl-page .kl-hot{color:var(--kl-hot);font-weight:700}
+.kl-page .kl-bottom{position:absolute;left:114px;right:114px;top:820px;min-height:154px;padding:22px 38px 25px;background:#dfeee8;border-radius:20px;color:#134944;display:flex;align-items:center;gap:34px;font-size:33px;line-height:1.44}
+.kl-page .kl-bottom>strong{color:#006053;font-size:30px;flex:none}
+.kl-page .kl-bottom div{font-weight:500}
+.kl-page .kl-panel.ink{background:#143d42;color:white;border-color:#143d42}
+.kl-page .kl-panel.ink h3{color:#8fe0cc}
+.kl-page .kl-note{position:absolute;bottom:36px;left:114px;font-size:24px;color:var(--kl-sub)}
+.kl-page .kl-rail{display:flex;align-items:center;gap:13px;margin:30px 0 26px;font-size:29px;font-weight:700}
+.kl-page .kl-rail span{background:var(--kl-soft);padding:18px 12px;text-align:center;border-radius:13px;color:var(--kl-key);flex:1}
+.kl-page .kl-panel .kl-number{font-size:64px;letter-spacing:-2px;color:var(--kl-hot);font-weight:700;line-height:1.28}
+.kl-page .kl-small{font-size:29px}
+.kl-page .kl-steps{display:flex;flex-direction:column;justify-content:space-between;width:100%;gap:18px}
+.kl-page .kl-steps>div{border-radius:18px;border:2px solid var(--kl-line);background:white;display:flex;align-items:center;gap:38px;padding:16px 34px;flex:1;font-size:34px}
+.kl-page .kl-steps b{flex:none;min-width:236px;color:var(--kl-key)}
+.kl-page .kl-steps em{font-style:normal;color:var(--kl-sub);font-size:30px}
+.kl-page .kl-panel ol{padding-left:44px;line-height:1.52}
+.kl-page li+li{margin-top:15px}
+</style>
+</head><body>
 <div id="stage"><div id="frame">
-<section class="sl" id="cover" data-transition="fade" style="background:#14232B;color:#E3EDF0;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
-<svg aria-label="12홈판 그림, 오른쪽 세로줄 두 홈이 파랗게 변함" width="520" height="400" viewBox="0 0 520 400" style="position:absolute;left:1200px;top:340px;width:520px;height:400px"><rect x="4" y="4" width="512" height="392" rx="40" fill="#1D2E36" stroke="#34474F" stroke-width="4"/><g fill="#26373F" stroke="#3E535C" stroke-width="4"><circle cx="85" cy="85" r="46"/><circle cx="200" cy="85" r="46"/><circle cx="315" cy="85" r="46"/><circle cx="85" cy="200" r="46"/><circle cx="200" cy="200" r="46"/><circle cx="315" cy="200" r="46"/><circle cx="85" cy="315" r="46"/><circle cx="200" cy="315" r="46"/><circle cx="315" cy="315" r="46"/><circle cx="430" cy="315" r="46"/></g><g fill="#3F7BE0" stroke="#6F9FFF" stroke-width="4"><circle cx="430" cy="85" r="46"/><circle cx="430" cy="200" r="46"/></g></svg>
+<section class="sl" id="cover" data-transition="fade" style="background:#14232B;color:#E3EDF0;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
+<svg viewBox="0 0 560 500" style="position:absolute;left:1215px;top:273px;width:565px;height:505px" role="img" aria-label="서로 다른 위치에 선이 하나씩 보이는 두 모의 결과"><defs><linearGradient id="box" x2="0" y2="1"><stop stop-color="#f7ffff"/><stop offset="1" stop-color="#a5c6ca"/></linearGradient><g id="paper"><rect width="164" height="379" rx="39" fill="url(#box)"/><rect x="40" y="56" width="84" height="192" rx="12" fill="#16383f"/><rect x="45" y="61" width="74" height="182" fill="white" rx="8"/><circle cx="82" cy="307" r="30" fill="#779da1"/><circle cx="82" cy="310" r="26" fill="#dfedec"/><g fill="#294c52" font-size="23" font-weight="bold"><text x="131" y="129">C</text><text x="131" y="200">T</text></g></g></defs><circle cx="280" cy="248" r="247" fill="#1d3c43"/><g transform="rotate(-8 152 234) translate(67 58)"><use href="#paper"/><rect x="45" y="113" width="74" height="14" fill="#c73760"/></g><g transform="rotate(8 392 248) translate(303 64)"><use href="#paper"/><rect x="45" y="184" width="74" height="14" fill="#c73760"/></g></svg>
 <p style="font-size:28px;font-weight:700;color:#41B6C0;letter-spacing:2px;width:980px">통합과학2 · Ⅲ. 과학과 미래 사회</p>
-<h1 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:132px;font-weight:400;line-height:1.1;width:1000px">감염병 진단 실험실</h1>
-<p style="font-size:36px;line-height:1.5;color:#BFD3D8;width:980px">신속 항원 검사 모의실험부터 PCR 증폭, 감염 경로 추적까지<br>과학이 미래 사회의 문제를 어떻게 푸는지 살펴봐요.</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#94A8AF">천재교과서 통합과학2 132~136쪽 · 1. 과학과 미래 사회</p>
+<h1 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:104px;font-weight:700;line-height:1.12;width:1090px;letter-spacing:-4px;white-space:nowrap">감염병 진단 실험실</h1>
+<p style="font-size:36px;line-height:1.5;color:#BFD3D8;width:980px">모의 검사 결과 해석부터 PCR 증폭, 감염 경로 추적까지<br>자료를 근거로 판단하는 법을 배워요.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#94A8AF">두 그림 모두 한 줄이다. 선의 위치가 달라도 같은 결과일까?</p>
 
 </section>
 
-<section class="sl" id="role" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<section class="sl" id="role" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">도입 · 과학의 역할</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">과학은 인류에게 어떤 역할을 해 왔을까?</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">과학은 인류에게 어떤 역할을 해 왔을까?</h2>
 </div>
 <div style="display:flex;gap:32px">
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:44px;display:flex;flex-direction:column;gap:18px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:96px;line-height:1;color:#0D7480">1970</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400">노벨 평화상을 받은 과학자, 볼로그</h3>
+<p style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:96px;line-height:1;color:#0D7480">1970</p>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:40px;font-weight:400">노벨 평화상을 받은 과학자, 볼로그</h3>
 <p style="font-size:30px;line-height:1.5;color:#3E525A">수확량이 많고 병충해에 강한 밀 종자를 개발했어요. 이 밀로 세계의 식량 생산량이 크게 늘어 많은 사람이 굶주림에서 벗어났어요.</p>
 </div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:44px;display:flex;flex-direction:column;gap:18px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:96px;line-height:1;color:#2C63C9">2020</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400">코로나19를 극복한 진단 기술</h3>
-<p style="font-size:30px;line-height:1.5;color:#3E525A">신속 항원 검사와 PCR 검사로 감염 여부를 빠르게 진단하고 신속히 대응했어요. 오늘은 이 진단 기술을 직접 체험해 봐요.</p>
+<p style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:96px;line-height:1;color:#2C63C9">2020</p>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:40px;font-weight:400">코로나19에 대응한 진단 기술</h3>
+<p style="font-size:30px;line-height:1.5;color:#3E525A">신속 항원 검사와 PCR 검사로 감염 여부를 빠르게 진단하고 신속히 대응했어요. 오늘은 모의 결과를 직접 해석해 봐요.</p>
 </div>
 </div>
 <div style="display:flex;gap:24px;align-items:center">
 <p style="font-size:24px;font-weight:700;color:#FBFDFD;background:#0D7480;padding:8px 20px;border-radius:999px;white-space:nowrap">학습 목표</p>
 <p style="font-size:28px;line-height:1.45;color:#14232B">감염병 진단과 추적 사례로 과학의 유용성을 설명하고, 미래 사회 문제 해결에 과학이 필요함을 논증할 수 있다.</p>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 132쪽</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">오늘의 과제　검사 결과로 알 수 있는 것과 알 수 없는 것을 구분해 보자.</p>
 
 </section>
 
-<section class="sl" id="spread" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">감염병과 과학</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">감염병 확산을 막는 데 과학은 어떤 역할을 할까?</h2>
-</div>
-<div style="display:flex;gap:40px">
-<div style="flex:3;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:8px">
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400;color:#0D7480">감염병이란</h3>
-<p style="font-size:30px;line-height:1.5;color:#3E525A">세균이나 바이러스 같은 병원체가 몸에 침입해 생기는 질병으로, 빠르게 퍼지는 특성이 있어요.</p>
-</div>
-<div style="display:flex;flex-direction:column;gap:8px">
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400;color:#0D7480">더 빨라진 전파</h3>
-<p style="font-size:30px;line-height:1.5;color:#3E525A">교통수단이 발달해 사람들의 이동량과 이동 속도가 늘면서, 감염병은 과거보다 급속히 퍼져요.</p>
-</div>
-<div style="display:flex;flex-direction:column;gap:8px">
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400;color:#0D7480">그래서 필요한 것</h3>
-<p style="font-size:30px;line-height:1.5;color:#3E525A">치료 약이 나오기 전까지는 감염병을 <b>빠르게 진단</b>하고 <b>추적</b>해 감염 경로를 끊는 것이 중요해요.</p>
-</div>
-</div>
-<div style="flex:2;background:#14232B;border-radius:20px;padding:48px;display:flex;flex-direction:column;justify-content:center;gap:20px">
-<p style="font-size:24px;font-weight:700;color:#F0A070;letter-spacing:2px">역사 속 감염병</p>
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:160px;line-height:1;color:#F0A070">3/4</p>
-<p style="font-size:30px;line-height:1.5;color:#E3EDF0">1519년 스페인인이 옮긴 천연두로 아스테카 제국 전체 인구의 약 3/4이 사망했어요.</p>
-</div>
-</div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 134쪽</p>
+<section class="sl kl-page" id="spread" data-tile="parchment" data-title="결석한 사람이 늘면 감염병이 유행한 걸까?">
+ <div class="kl-head"><div class="kl-kicker">도입　/　자료로 설명하기<span>화면 자료로 탐구하기</span></div><h2>결석한 사람이 늘면 감염병이 유행한 걸까?</h2><div class="kl-lead">같은 학교에서 이틀 동안 집계한 가상 기록이다. 기록에서 읽을 수 있는 사실과 추측을 나누어 보자.</div></div>
+ <div class="kl-core"><table class="kl-grid numtab"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup><thead><tr><th>항목</th><th>월요일</th><th>화요일</th></tr></thead><tbody><tr><td>재학생 수</td><td>300명</td><td>300명</td></tr><tr><td>결석한 학생 수</td><td>6명</td><td>15명</td></tr><tr><td>결석 사유</td><td>확인 전</td><td>확인 전</td></tr></tbody></table></div>
+ <div class="kl-bottom"><strong>사실과 추측</strong><div>결석자는 9명 늘었다. 결석 사유가 없으므로 그 원인이 감염병이라고 단정할 수 없다. 검사 자료를 더 얻는다면 어떤 점을 알 수 있을까?</div></div>
+ <div class="kl-note">감염병은 병원체에 의해 생기는 질환이다. 질병마다 전파 방식과 전파 정도가 다르다.</div></section>
 
-</section>
+<section class="sl kl-page" id="methods" data-tile="parchment" data-title="몸의 반응을 볼까, 병원체의 일부를 찾을까?">
+ <div class="kl-head"><div class="kl-kicker">개념　/　검사에서 찾는 단서<span>화면 자료로 탐구하기</span></div><h2>몸의 반응을 볼까, 병원체의 일부를 찾을까?</h2><div class="kl-lead">표적은 검사에서 찾으려는 물질이다. 호흡기 바이러스 검사의 예로 세 표적을 구분해 보자.</div></div>
+ <div class="kl-core"><div class="kl-panel " ><h3>항체 검사</h3><p>병원체 등에 반응해 <b>우리 몸이 만든 항체</b>를 찾는다.</p><p class="sub">항체가 생기기까지 시간이 필요하다. 백신에 의해서도 항체가 생길 수 있다.</p></div><div class="kl-panel " ><h3>항원 검사</h3><p>항체와 결합할 수 있는 물질을 항원이라고 한다. 이 예에서는 <b>바이러스의 특정 단백질</b>을 찾는다.</p></div><div class="kl-panel " ><h3>PCR 검사</h3><p><b>표적 유전 물질</b>을 구별한다. 해당 부분의 사본을 늘려 작은 신호도 관찰할 수 있다.</p></div></div>
+ <div class="kl-bottom"><strong>구별 기준</strong><div>항원 검사에도 항체가 쓰인다. 검사 이름을 구분할 때는 도구로 쓴 물질보다 무엇을 찾으려는지 살펴보자.</div></div>
+ <div class="kl-note"></div></section>
 
-<section class="sl" id="methods" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">Ⅲ-1 감염병의 진단 방법</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">무엇을 찾느냐에 따라 세 가지 검사가 있어요</h2>
-</div>
-<div style="display:flex;gap:28px">
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:16px">
-<p style="font-size:24px;font-weight:700;color:#566A72">우리 몸이 만든 것을 찾음</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:52px;font-weight:400">항체 검사</h3>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">병원체에 감염되면 몸에서 그 병원체에 대응하는 항체가 생겨요. 혈액을 채취해 항체가 있는지 확인해요.</p>
-<p style="font-size:26px;line-height:1.45;color:#A8501C;background:#FBEEE4;padding:14px 18px;border-radius:12px">항체가 생기기까지 시간이 걸려서 급성 감염의 초기 진단에는 한계가 있어요.</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:16px">
-<p style="font-size:24px;font-weight:700;color:#566A72">병원체의 유전 물질을 찾음</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:52px;font-weight:400;color:#2C63C9">PCR 검사</h3>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">병원체 내부의 핵산을 증폭해 병원체가 있는지 확인해요.</p>
-<p style="font-size:26px;line-height:1.45;color:#2B7A4B;background:#E3F3E9;padding:14px 18px;border-radius:12px">적은 양의 표적 유전 물질도 증폭해 검출할 수 있어요.</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:16px">
-<p style="font-size:24px;font-weight:700;color:#566A72">병원체의 단백질을 찾음</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:52px;font-weight:400;color:#0D7480">항원 검사</h3>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">몸에 들어온 병원체(항원)의 단백질을 검출해요. 일반적으로 15~30분 안에 결과를 확인해요. 제품별로 차이가 있어요.</p>
-<p style="font-size:26px;line-height:1.45;color:#2B7A4B;background:#E3F3E9;padding:14px 18px;border-radius:12px">PCR보다 정확도는 낮지만 비교적 정확하고, 빠르게 확인할 수 있어요.</p>
-</div>
-</div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 134쪽</p>
-
-</section>
-
-<section class="sl" id="compare" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<section class="sl" id="compare" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">한눈에 비교</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">세 검사는 어떻게 다를까?</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">세 검사는 어떻게 다를까?</h2>
 </div>
 <table style="font-size:28px;color:#14232B;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:16px">
 <tr style="background:#DCEFF1"><th style="width:19%">구분</th><th style="width:27%">항체 검사</th><th style="width:27%">항원 검사</th><th style="width:27%">PCR 검사</th></tr>
@@ -123,61 +118,27 @@ html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 <tr><td>검체</td><td>혈액</td><td>콧속 검체</td><td>콧속 검체</td></tr>
 <tr><td>검사 소요 시간</td><td>검사법·제품에 따라 다름</td><td>보통 15~30분</td><td>일반적으로 수 시간<br>장비·검사법에 따라 다름</td></tr>
 <tr><td>검출 특성</td><td>항체 형성까지 시간이 필요</td><td>항원량이 적으면 놓칠 수 있음</td><td>적은 양의 표적도 증폭해 검출</td></tr>
-<tr><td>잘 맞는 상황</td><td>과거 감염 여부 확인</td><td>많은 사람을 빨리 선별</td><td>확진</td></tr>
+<tr><td>잘 맞는 상황</td><td>면역 반응의 흔적 확인</td><td>많은 사람을 빨리 선별</td><td>표적 핵산 검출</td></tr>
 </table>
 <p style="font-size:28px;line-height:1.5;color:#3E525A">빠른 검사와 정확한 검사를 상황에 맞게 함께 쓰면, 감염병을 신속하게 진단하면서도 놓치는 사람을 줄일 수 있어요.</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 134쪽 내용을 표로 정리</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">호흡기 감염병을 예로 든 비교표입니다. 검사 목적과 제품에 따라 결과의 의미가 달라집니다.</p>
 
 </section>
 
-<section class="sl" id="kit" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">신속 항원 검사 원리</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">키트 속 항체가 바이러스 단백질을 붙잡아요</h2>
-</div>
-<div style="display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;height:120px;background:#C9D5D9;border-radius:16px;overflow:hidden">
-<div style="flex:3;background:#AEBDC2;display:flex;align-items:center;justify-content:center"><p style="font-size:26px;font-weight:700;color:#14232B">검체 넣는 곳</p></div>
-<div style="flex:2;background:#F2B658;display:flex;align-items:center;justify-content:center"><p style="font-size:26px;font-weight:700;color:#14232B">항체</p></div>
-<div style="flex:2;background:#F4F7F8"></div>
-<div style="width:28px;background:#D9534F"></div>
-<div style="flex:2;background:#F4F7F8"></div>
-<div style="width:28px;background:#D9534F"></div>
-<div style="flex:2;background:#F4F7F8"></div>
-<div style="flex:2;background:#AEBDC2"></div>
-</div>
-<div style="display:flex">
-<p style="flex:7;font-size:26px;font-weight:700;color:#0D7480">진행 방향 →</p>
-<p style="flex:2;font-size:26px;font-weight:700;color:#14232B">실험선(T)</p>
-<p style="flex:4;font-size:26px;font-weight:700;color:#14232B">대조선(C)</p>
-</div>
-</div>
-<div style="display:flex;gap:24px">
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:12px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;color:#0D7480;line-height:1">1</p>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">콧속에서 검체를 채취해 용액 통에 넣으면, 바이러스가 분리되고 바이러스를 이루는 단백질이 용액으로 나와요.</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:12px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;color:#0D7480;line-height:1">2</p>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">용액을 키트에 떨어뜨리면 액체가 띠를 따라 이동해요. 바이러스 단백질이 있으면 키트 속 항체와 결합해요.</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:12px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;color:#0D7480;line-height:1">3</p>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">표지된 항체와 항원이 실험선에 모이면서 색이 보여요. 표적을 선택적으로 인식하지만 교차 반응 가능성도 있어요.</p>
-</div>
-</div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 133쪽 「신속 항원 검사 원리」</p>
+<section class="sl kl-page" id="kit" data-tile="parchment" data-title="두 선은 서로 다른 질문에 답한다">
+ <div class="kl-head"><div class="kl-kicker">자료 읽기　/　신속 항원 검사<span>화면 자료로 탐구하기</span></div><h2>두 선은 서로 다른 질문에 답한다</h2><div class="kl-lead">이 모형에서는 위쪽을 대조선(C), 아래쪽을 검사선(T)이라고 부른다.</div></div>
+ <div class="kl-core"><div class="kl-panel " style="flex:.68"><h3>모식도</h3><svg viewBox="0 0 340 182" width="100%" height="170" role="img" aria-label="C선 있음, T선 있음"><rect x="70" y="6" width="176" height="170" rx="23" fill="#edf1f4" stroke="#bacbd1" stroke-width="3"/><rect x="98" y="27" width="120" height="129" rx="11" fill="white"/><rect x="102" y="58" rx="4" width="112" height="12" fill="#b83d65"/><rect x="102" y="118" rx="4" width="112" height="12" fill="#b83d65"/><g fill="#244750" font-size="29" font-weight="700"><text x="260" y="74">C</text><text x="260" y="134">T</text></g></svg><p class="sub">C선과 T선이 함께 보이는 예</p></div><div class="kl-panel " ><h3>C선　결과를 읽어도 될까?</h3><p>검사 장치에서 확인하도록 설계된 과정이 정상적으로 이루어지면 나타난다.</p><p class="sub">C선이 보이지 않으면 T선이 보여도 결과를 해석하지 않는다.</p></div><div class="kl-panel " ><h3>T선　표적이 검출됐을까?</h3><p>이 모형에서 표적 항원이 있으면 항체와 결합한 색 표지가 좁은 띠에 모여 선이 보인다.</p></div></div>
+ <div class="kl-bottom"><strong>읽는 순서</strong><div>두 선의 개수만 세면 한 줄짜리 두 결과를 혼동할 수 있다. 먼저 C선의 위치를 찾고, 다음으로 T선을 보자.</div></div>
+ <div class="kl-note">이 자료의 그림은 수업용 모형이며 실제 제품 사용 안내가 아니다.</div></section>
 
-</section>
-
-<section class="sl" id="control-line" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR',Arial,sans-serif;padding:104px 128px 144px;display:flex;flex-direction:column;gap:32px"><div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:24px;font-weight:700;color:#0D7480">키트 검사 원리 · 대조선(C)</p><h2 style="font-family:'Do Hyeon',Arial,sans-serif;font-size:64px;font-weight:400;line-height:1.15">항원이 없어도 대조선에는 왜 색이 나타날까?</h2></div><div style="display:flex;gap:24px">
+<section class="sl" id="control-line" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:104px 128px 144px;display:flex;flex-direction:column;gap:32px"><div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:24px;font-weight:700;color:#0D7480">키트 검사 원리 · 대조선(C)</p><h2 style="font-family:'Do Hyeon',Arial,sans-serif;font-size:64px;font-weight:400;line-height:1.15">항원이 없어도 대조선에는 왜 색이 나타날까?</h2></div><div style="display:flex;gap:24px">
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:20px"><h3 style="font-size:36px;color:#0D7480">① 색 표지도 함께 이동</h3><svg viewBox="0 0 400 130" style="height:130px" aria-label="색 입자가 붙은 항체가 액체와 함께 이동"><g fill="#D9534F"><circle cx="70" cy="45" r="12"/><circle cx="145" cy="85" r="12"/></g><g stroke="#2C63C9" stroke-width="7" fill="none"><path d="M70 45V70M70 70L54 87M70 70L86 87M145 85V60M145 60L129 43M145 60L161 43"/></g><path d="M210 65H340L315 45M340 65L315 85" stroke="#0D7480" stroke-width="7" fill="none"/></svg><p style="font-size:29px;line-height:1.55">금 나노입자처럼 <b>색을 띠는 표지가 붙은 항체 등의 물질</b>이 액체를 따라 이동해요.</p></div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:20px"><h3 style="font-size:36px;color:#0D7480">② C선이 물질을 붙잡음</h3><svg viewBox="0 0 400 130" style="height:130px" aria-label="대조선에 고정된 성분이 표지 물질을 붙잡음"><rect x="190" y="10" width="25" height="110" rx="5" fill="#DCEFF1"/><path d="M198 45H169L155 30M169 45L155 60M198 85H169L155 70M169 85L155 100" stroke="#0D7480" stroke-width="7" fill="none"/><circle cx="145" cy="45" r="12" fill="#D9534F"/><circle cx="145" cy="85" r="12" fill="#D9534F"/><text x="245" y="80" font-size="44" fill="#14232B">C</text></svg><p style="font-size:29px;line-height:1.55">C선에는 표지 물질을 붙잡는 성분이 고정되어 있어요. 이 결합에는 <b>바이러스 항원이 필요하지 않아요.</b></p></div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:20px"><h3 style="font-size:36px;color:#0D7480">③ 입자가 모여 색 띠 형성</h3><svg viewBox="0 0 400 130" style="height:130px" aria-label="축적된 색 입자로 대조선에 색 띠가 나타남"><rect x="90" y="20" width="220" height="90" rx="15" fill="#F4F7F8" stroke="#AEBDC2" stroke-width="3"/><rect x="190" y="30" width="20" height="70" rx="4" fill="#D9534F"/><text x="240" y="82" font-size="42" fill="#14232B">C</text></svg><p style="font-size:29px;line-height:1.55">붙잡힌 <b>색 입자가 한곳에 축적</b>되면서 눈에 보이는 선이 돼요. 따라서 음성 검체에서도 C선은 나타나요.</p></div></div><p style="font-size:30px;line-height:1.5;background:#DCEFF1;padding:20px 28px;border-radius:14px"><b>T선</b>은 표적 항원을 매개로 색 입자가 모이고, <b>C선</b>은 항원 유무와 관계없이 대조용 물질을 붙잡아요.</p><p style="font-size:23px;line-height:1.5;color:#566A72">대표적인 방식에서는 C선의 항체가 표지된 검출 항체 자체를 인식합니다. 제품에 따라 별도의 대조용 표지 물질을 사용하기도 합니다. 항체가 새 색을 만드는 것이 아니라, 원래 색을 띠는 표지가 모여 보이는 것입니다.</p><p style="position:absolute;left:128px;bottom:48px;width:1664px;font-size:20px;color:#566A72">원리 확인: FDA Healgen Rapid COVID-19 Antigen Test 심사 자료(K232377) · 그림은 결합과 축적 과정을 단순화한 모형</p></section>
-<section class="sl" id="readkit" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<section class="sl" id="readkit" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">결과 읽기</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">대조선은 키트가 제대로 작동했다는 표시예요</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">대조선이 있어야 결과를 읽을 수 있어요</h2>
 </div>
 <div style="display:flex;gap:32px">
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:20px;align-items:center">
@@ -186,7 +147,7 @@ html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 <div style="height:16px;border:2px dashed #C3D1D5;border-radius:4px"></div>
 </div>
 <p style="font-size:24px;color:#566A72">위: 대조선(C) · 아래: 실험선(T)</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:48px;font-weight:400;color:#0D7480">음성</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:48px;font-weight:400;color:#0D7480">음성</h3>
 <p style="font-size:28px;line-height:1.45;color:#3E525A;text-align:center">대조선만 나타남</p>
 </div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:20px;align-items:center">
@@ -195,7 +156,7 @@ html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 <div style="height:16px;background:#D9534F;border-radius:4px"></div>
 </div>
 <p style="font-size:24px;color:#566A72">위: 대조선(C) · 아래: 실험선(T)</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:48px;font-weight:400;color:#2C63C9">양성</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:48px;font-weight:400;color:#2C63C9">양성</h3>
 <p style="font-size:28px;line-height:1.45;color:#3E525A;text-align:center">두 선이 모두 나타남</p>
 </div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:20px;align-items:center">
@@ -204,7 +165,7 @@ html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 <div style="height:16px;background:#D9534F;border-radius:4px"></div>
 </div>
 <p style="font-size:24px;color:#566A72">위: 대조선(C) · 아래: 실험선(T)</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:48px;font-weight:400;color:#A8501C">무효</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:48px;font-weight:400;color:#A8501C">무효</h3>
 <p style="font-size:28px;line-height:1.45;color:#3E525A;text-align:center">대조선이 없으면 다시 검사</p>
 </div>
 </div>
@@ -212,181 +173,40 @@ html,body{margin:0;height:100%;background:#0b1114;overflow:hidden}
 
 </section>
 
-<section class="sl" id="inquiry" data-transition="fade" style="background:#0D5E68;color:#E8F4F5;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
-<p style="font-size:28px;font-weight:700;color:#BFE6EA;letter-spacing:2px">탐구 · 정보 조사 | 결론 도출</p>
-<h1 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:120px;font-weight:400;line-height:1.1">감염병 진단 기술 체험하기</h1>
-<div style="display:flex;gap:28px;align-items:flex-start">
-<p style="font-size:24px;font-weight:700;color:#0D5E68;background:#E8F4F5;padding:8px 20px;border-radius:999px;white-space:nowrap">생각해 보기</p>
-<p style="font-size:40px;line-height:1.45;color:#E8F4F5;width:1300px">코로나19를 진단하기 위해 했던 PCR 검사와 신속 항원 검사의 차이점은 무엇일까?</p>
-</div>
-<div style="display:flex;gap:28px;align-items:flex-start">
-<p style="font-size:24px;font-weight:700;color:#0D5E68;background:#E8F4F5;padding:8px 20px;border-radius:999px;white-space:nowrap">목표</p>
-<p style="font-size:32px;line-height:1.5;color:#CFE8EB;width:1300px">모의실험을 하여 감염병 진단 기술을 체험하고 과학의 유용성을 설명할 수 있다.</p>
-</div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#BFE6EA">교과서 132~133쪽 · 실험 동영상 dtqr.kr/S1aX1Fi</p>
+<section class="sl kl-page" id="inquiry" data-tile="parchment" data-title="가와 나는 모두 한 줄인데 결과도 같을까?">
+ <div class="kl-head"><div class="kl-kicker">탐구　/　개인 예측 1분<span>화면 자료로 탐구하기</span></div><h2>가와 나는 모두 한 줄인데 결과도 같을까?</h2><div class="kl-lead">세 그림에서 먼저 각각의 C선을 찾아보자. 다음 화면으로 넘기기 전에 가, 나, 다의 결과와 그 까닭을 말해 보자.</div></div>
+ <div class="kl-core"><div class="kl-panel " ><h3>가</h3><svg viewBox="0 0 340 182" width="100%" height="170" role="img" aria-label="C선 있음, T선 없음"><rect x="70" y="6" width="176" height="170" rx="23" fill="#edf1f4" stroke="#bacbd1" stroke-width="3"/><rect x="98" y="27" width="120" height="129" rx="11" fill="white"/><rect x="102" y="58" rx="4" width="112" height="12" fill="#b83d65"/><g fill="#244750" font-size="29" font-weight="700"><text x="260" y="74">C</text><text x="260" y="134">T</text></g></svg><p class="sub">위쪽에만 선이 보인다.</p></div><div class="kl-panel " ><h3>나</h3><svg viewBox="0 0 340 182" width="100%" height="170" role="img" aria-label="C선 없음, T선 있음"><rect x="70" y="6" width="176" height="170" rx="23" fill="#edf1f4" stroke="#bacbd1" stroke-width="3"/><rect x="98" y="27" width="120" height="129" rx="11" fill="white"/><rect x="102" y="118" rx="4" width="112" height="12" fill="#b83d65"/><g fill="#244750" font-size="29" font-weight="700"><text x="260" y="74">C</text><text x="260" y="134">T</text></g></svg><p class="sub">아래쪽에만 선이 보인다.</p></div><div class="kl-panel " ><h3>다</h3><svg viewBox="0 0 340 182" width="100%" height="170" role="img" aria-label="C선 있음, T선 있음"><rect x="70" y="6" width="176" height="170" rx="23" fill="#edf1f4" stroke="#bacbd1" stroke-width="3"/><rect x="98" y="27" width="120" height="129" rx="11" fill="white"/><rect x="102" y="58" rx="4" width="112" height="12" fill="#b83d65"/><rect x="102" y="118" rx="4" width="112" height="12" fill="#b83d65"/><g fill="#244750" font-size="29" font-weight="700"><text x="260" y="74">C</text><text x="260" y="134">T</text></g></svg><p class="sub">위아래에 모두 선이 보인다.</p></div></div>
+ <div class="kl-bottom"><strong>말하기 틀</strong><div>“나는 ___부터 확인했다. ___에서는 결과를 읽을 수 없는데, 그 이유는 ___ 때문이다.”</div></div>
+ <div class="kl-note">모두 수업용 그림이다. 화면에 제시된 자료만 사용한다.</div></section>
 
-</section>
+<section class="sl kl-page" id="setup" data-tile="parchment" data-title="가와 나는 선의 개수가 같아도 의미가 다르다">
+ <div class="kl-head"><div class="kl-kicker">탐구　/　첫 판단 확인<span>화면 자료로 탐구하기</span></div><h2>가와 나는 선의 개수가 같아도 의미가 다르다</h2><div class="kl-lead">자신의 판단과 표를 비교하자. 결과를 바꿨다면 판단을 바꾼 단서를 짚어 보자.</div></div>
+ <div class="kl-core"><table class="kl-grid"><colgroup><col style="width:13%"><col style="width:15%"><col style="width:15%"><col style="width:57%"></colgroup><thead><tr><th>모형</th><th>C선</th><th>T선</th><th>이 모형에서의 해석</th></tr></thead><tbody><tr><td>가</td><td>있음</td><td>없음</td><td>음성. 표적이 검출되지 않았다.</td></tr><tr><td>나</td><td>없음</td><td>있음</td><td>무효. 결과를 판단할 수 없다.</td></tr><tr><td>다</td><td>있음</td><td>있음</td><td>양성. 표적이 검출되었다.</td></tr></tbody></table></div>
+ <div class="kl-bottom"><strong>판단의 한계</strong><div>두 선이 모두 보이지 않는 경우도 무효다. 음성은 이 검사에서 표적을 검출하지 못했다는 뜻이다. 감염 가능성을 완전히 배제할 수는 없다.</div></div>
+ <div class="kl-note">자료 근거　미국 FDA의 항원 검사 결과 해석 안내 및 제품 심사 자료 K232377</div></section>
 
-<section class="sl" id="setup" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">탐구 준비</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">대조군과 실험군을 나눠서 비교해요</h2>
-</div>
-<div style="display:flex;gap:32px">
-<div style="flex:1;display:flex;flex-direction:column;gap:24px">
-<div style="background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:12px">
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400;color:#0D7480">준비물</h3>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">스포이트, 12홈판, 모의 항체, 모의 대조군(양성, 음성) 검체, 모의 환자 검체 두 개, 검출 시약, 실험복, 실험용 장갑, 보안경</p>
-</div>
-<div style="background:#FBEEE4;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:12px">
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400;color:#A8501C">안전</h3>
-<p style="font-size:28px;line-height:1.5;color:#5A3216">시약이 몸에 묻지 않도록 실험용 장갑과 보안경, 실험복을 착용해요. 사용한 약품은 선생님 안내에 따라 정해진 곳에 버려요.</p>
-</div>
-</div>
-<div style="flex:1;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;gap:16px">
-<div style="flex:2;background:#FBEEE4;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px">
-<p style="font-size:26px;font-weight:700;color:#A8501C;text-align:center">대조군</p>
-<div style="display:flex;gap:12px">
-<p style="flex:1;font-size:26px;line-height:1.35;background:#FBFDFD;padding:16px;border-radius:12px;text-align:center"><b>ⓐ</b><br>양성<br>대조군</p>
-<p style="flex:1;font-size:26px;line-height:1.35;background:#FBFDFD;padding:16px;border-radius:12px;text-align:center"><b>ⓑ</b><br>음성<br>대조군</p>
-</div>
-</div>
-<div style="flex:2;background:#E3F3E9;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px">
-<p style="font-size:26px;font-weight:700;color:#2B7A4B;text-align:center">실험군</p>
-<div style="display:flex;gap:12px">
-<p style="flex:1;font-size:26px;line-height:1.35;background:#FBFDFD;padding:16px;border-radius:12px;text-align:center"><b>ⓒ</b><br>모의<br>환자1</p>
-<p style="flex:1;font-size:26px;line-height:1.35;background:#FBFDFD;padding:16px;border-radius:12px;text-align:center"><b>ⓓ</b><br>모의<br>환자2</p>
-</div>
-</div>
-</div>
-<div style="background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:12px">
-<p style="font-size:28px;line-height:1.5;color:#3E525A"><b>양성 대조군</b>은 반드시 색이 나야 하는 기준, <b>음성 대조군</b>은 색이 나면 안 되는 기준이에요. 두 기준이 기대대로 나와야 환자 검체의 결과를 믿을 수 있어요.</p>
-</div>
-</div>
-</div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 132~133쪽</p>
+<section class="sl kl-page" id="process" data-tile="parchment" data-title="기준 결과가 예상과 다르다면?">
+ <div class="kl-head"><div class="kl-kicker">탐구　/　비교 자료 2분<span>화면 자료로 탐구하기</span></div><h2>기준 결과가 예상과 다르다면?</h2><div class="kl-lead">이번에는 선을 읽는 키트와 다른 가상 모형이다. 표적이 있는 기준은 ●, 없는 기준은 ○가 나와야 한다.</div></div>
+ <div class="kl-core"><table class="kl-grid numtab"><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>자료 묶음</th><th>양성 대조군</th><th>음성 대조군</th><th>미지 자료 1</th><th>미지 자료 2</th></tr></thead><tbody><tr><td>가</td><td>● 색 있음</td><td>○ 색 없음</td><td>○ 색 없음</td><td>● 색 있음</td></tr><tr><td>나</td><td>● 색 있음</td><td>● 색 있음</td><td>○ 색 없음</td><td>● 색 있음</td></tr></tbody></table></div>
+ <div class="kl-bottom"><strong>짝과 토의</strong><div>어느 묶음에서 두 기준이 모두 기대와 일치하는가? 그 묶음에서 미지 자료 1과 2는 각각 어느 대조군과 닮았는가?</div></div>
+ <div class="kl-note">대조군은 결과를 비교하기 위해 표적 유무를 미리 아는 기준 자료다. 색과 기호는 가상 관찰값이다.</div></section>
 
-</section>
+<section class="sl kl-page" id="result" data-tile="parchment" data-title="미지 자료가 같아도 결론을 보류할 수 있다">
+ <div class="kl-head"><div class="kl-kicker">탐구　/　근거로 설명하기<span>화면 자료로 탐구하기</span></div><h2>미지 자료가 같아도 결론을 보류할 수 있다</h2><div class="kl-lead">두 묶음의 미지 자료 1과 2는 각각 같은 모습이었다. 그런데 기준 자료에서 차이가 났다.</div></div>
+ <div class="kl-core"><div class="kl-panel " ><h3>가　해석 가능</h3><p>양성 대조군 ●, 음성 대조군 ○가 모두 예상과 맞는다.</p><p><b>1은 음성, 2는 양성</b>으로 해석한다. 각 결과가 해당 대조군과 같기 때문이다.</p></div><div class="kl-panel " ><h3>나　판단 보류</h3><p>색이 없어야 할 <b class="kl-hot">음성 대조군에도 ●</b>가 나타났다.</p><p>표적이 없어도 색이 나타날 수 있으므로 이 묶음만으로는 두 자료의 표적 유무를 확정할 수 없다.</p></div></div>
+ <div class="kl-bottom"><strong>한 줄 정리</strong><div>키트 한 개의 C선과 별도의 대조군 자료는 검사 결과를 점검한다는 공통점이 있다. 둘이 확인하는 범위는 서로 다르다.</div></div>
+ <div class="kl-note"></div></section>
 
-<section class="sl" id="process" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
-<div style="display:flex;flex-direction:column;gap:12px;width:900px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">탐구하기</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">홈판에 세 가지를 차례로 넣어요</h2>
-</div>
-<div style="display:flex;flex-direction:column;gap:20px;width:900px">
-<div style="display:flex;gap:24px;align-items:flex-start;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:16px;padding:28px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;color:#0D7480;line-height:1">1</p>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">홈판의 8개 구멍에 <b>모의 항체</b>를 각각 10방울씩 넣는다.</p>
-</div>
-<div style="display:flex;gap:24px;align-items:flex-start;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:16px;padding:28px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;color:#0D7480;line-height:1">2</p>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">ⓐ 양성 대조군, ⓑ 음성 대조군, ⓒ ⓓ 모의 환자 검체를 각각 2개 구멍에 5방울씩 떨어뜨린다.</p>
-</div>
-<div style="display:flex;gap:24px;align-items:flex-start;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:16px;padding:28px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;color:#0D7480;line-height:1">3</p>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">8개의 구멍에 <b>검출 시약</b>을 각각 2방울씩 넣고 색 변화를 관찰한다.</p>
-</div>
+<section class="sl kl-page" id="pcr" data-tile="parchment" data-title="작은 신호를 어떻게 알아볼 수 있을까?">
+ <div class="kl-head"><div class="kl-kicker">개념　/　신호의 크기<span>화면 자료로 탐구하기</span></div><h2>작은 신호를 어떻게 알아볼 수 있을까?</h2><div class="kl-lead">항원 검사는 단백질을 찾는다. PCR 검사는 표적 유전 물질의 특정 부분을 복사해 신호를 관찰한다.</div></div>
+ <div class="kl-core"><div class="kl-panel " ><h3>찾는 대상</h3><p>긴 문장에서 특정 낱말을 찾듯, 유전 정보에서 구별하려는 부분이 있다.</p><p class="sub">낱말은 표적의 의미를 설명하기 위한 비유다.</p></div><div class="kl-panel " ><h3>증폭</h3><p>표적 부분의 사본이 늘어나는 현상이다. 처음에 적었던 양도 늘어나면 신호를 관찰하기 쉬워진다.</p></div><div class="kl-panel " ><h3>가상 수 모형</h3><p>매번 두 배가 된다고 가정하자.</p><div class="kl-number">1 → 2 → 4</div><p>여기에서 두 번 더 늘리면 얼마가 될까?</p></div></div>
+ <div class="kl-bottom"><strong>모형 해석</strong><div>4에서 한 번 더 늘리면 8, 두 번 더 늘리면 16이다. 표적 부분의 사본 수가 늘어난 것이며, 병원체 자체가 늘었다는 뜻은 아니다.</div></div>
+ <div class="kl-note"></div></section>
 
-</div>
-<iframe class="emb" style="position:absolute;left:1092px;top:150px;width:700px;height:790px;border:0" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
-body{margin:0;font-family:system-ui,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,sans-serif;color:#14232B;background:transparent}
-.p{background:#DDE7EA;border:3px solid #C3D1D5;border-radius:32px;padding:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px}
-.h{text-align:center;font-size:24px;line-height:1.25;font-weight:700}
-.h small{display:block;font-size:24px;font-weight:400;color:#566A72}
-.w{aspect-ratio:1;border-radius:50%;background:#FBFDFD;border:4px solid #C3D1D5;position:relative;overflow:hidden}
-.w i{position:absolute;inset:0;border-radius:50%;transform:scale(0);background:#CFE6EA;transition:transform .7s,background 2s}
-.w.off{opacity:.35}
-.s{margin-top:22px;font-size:30px;font-weight:700;text-align:center;min-height:84px;line-height:1.4}
-.s span{display:block;font-size:24px;font-weight:400;color:#566A72}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;div class=&quot;p&quot; id=&quot;p&quot;&gt;
-&lt;div class=&quot;h&quot;&gt;ⓐ&lt;small&gt;양성 대조군&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;h&quot;&gt;ⓑ&lt;small&gt;음성 대조군&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;h&quot;&gt;ⓒ&lt;small&gt;모의 환자1&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;h&quot;&gt;ⓓ&lt;small&gt;모의 환자2&lt;/small&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class=&quot;s&quot; id=&quot;s&quot;&gt;&lt;/div&gt;
-&lt;script&gt;
-var p=document.getElementById(&#x27;p&#x27;),s=document.getElementById(&#x27;s&#x27;),W=[];
-for(var r=0;r&lt;3;r++)for(var c=0;c&lt;4;c++){var d=document.createElement(&#x27;div&#x27;);d.className=&#x27;w&#x27;+(r==2?&#x27; off&#x27;:&#x27;&#x27;);d.innerHTML=&#x27;&lt;i&gt;&lt;/i&gt;&#x27;;p.appendChild(d);if(r&lt;2)W.push({e:d.firstChild,c:c});}
-var pos=[0,3];
-var steps=[
-[&#x27;준비&#x27;,&#x27;12홈판의 위쪽 두 줄, 8개 구멍을 써요&#x27;,function(){W.forEach(function(w){w.e.style.transform=&#x27;scale(0)&#x27;;w.e.style.background=&#x27;#CFE6EA&#x27;;});}],
-[&#x27;1. 모의 항체 10방울&#x27;,&#x27;8개 구멍 모두&#x27;,function(){W.forEach(function(w){w.e.style.transform=&#x27;scale(.55)&#x27;;});}],
-[&#x27;2. 검체 5방울씩&#x27;,&#x27;각 검체를 같은 줄의 두 구멍에&#x27;,function(){W.forEach(function(w){w.e.style.transform=&#x27;scale(.75)&#x27;;w.e.style.background=&#x27;#BCDCE1&#x27;;});}],
-[&#x27;3. 검출 시약 2방울&#x27;,&#x27;8개 구멍 모두, 그리고 기다리기&#x27;,function(){W.forEach(function(w){w.e.style.transform=&#x27;scale(.9)&#x27;;});}],
-[&#x27;색 변화 관찰&#x27;,&#x27;어느 줄에서 색이 변했나요?&#x27;,function(){W.forEach(function(w){if(pos.indexOf(w.c)&gt;=0)w.e.style.background=&#x27;#2C63C9&#x27;;});}]];
-var i=0;function go(){var t=steps[i];s.innerHTML=t[0]+&#x27;&lt;span&gt;&#x27;+t[1]+&#x27;&lt;/span&gt;&#x27;;t[2]();var d=i==4?5000:2200;i=(i+1)%steps.length;setTimeout(go,d);}
-go();
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 133쪽 「탐구하기」 · 오른쪽 그림은 교과서 결과 예시를 따라 자동으로 재생돼요</p>
-
-</section>
-
-<section class="sl" id="result" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">결과 해석</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">모의 환자 1, 2 중 양성으로 판정되는 모의 검체는?</h2>
-</div>
-<div style="display:flex;gap:24px">
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:16px;align-items:center">
-<p style="font-size:28px;font-weight:700;color:#A8501C">ⓐ 양성 대조군</p>
-<div style="width:150px;height:150px;border-radius:50%;background:#2C63C9;border:4px solid #C3D1D5"></div>
-<p style="font-size:26px;line-height:1.45;color:#3E525A;text-align:center">색이 변함<br>항원이 있으면 이렇게 돼요</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:16px;align-items:center">
-<p style="font-size:28px;font-weight:700;color:#A8501C">ⓑ 음성 대조군</p>
-<div style="width:150px;height:150px;border-radius:50%;background:#DCEBEE;border:4px solid #C3D1D5"></div>
-<p style="font-size:26px;line-height:1.45;color:#3E525A;text-align:center">변화 없음<br>이 모형에서 항원이 없을 때</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:16px;align-items:center">
-<p style="font-size:28px;font-weight:700;color:#2B7A4B">ⓒ 모의 환자1</p>
-<div style="width:150px;height:150px;border-radius:50%;background:#DCEBEE;border:4px solid #C3D1D5"></div>
-<p style="font-size:26px;line-height:1.45;color:#3E525A;text-align:center">변화 없음<br>어느 대조군과 같나요?</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:16px;align-items:center">
-<p style="font-size:28px;font-weight:700;color:#2B7A4B">ⓓ 모의 환자2</p>
-<div style="width:150px;height:150px;border-radius:50%;background:#2C63C9;border:4px solid #C3D1D5"></div>
-<p style="font-size:26px;line-height:1.45;color:#3E525A;text-align:center">색이 변함<br>어느 대조군과 같나요?</p>
-</div>
-</div>
-<p style="font-size:30px;line-height:1.5;color:#14232B;background:#DCEFF1;padding:24px 32px;border-radius:16px">환자2의 검체는 양성 대조군처럼 색이 변했으므로, <b>환자2 검체에서 표적 항원이 검출되었다</b>고 판단할 수 있어요.</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 133쪽 결과 그림 기준 · 모의 키트에 따라 색은 다를 수 있음</p>
-
-</section>
-
-<section class="sl" id="pcr" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#2C63C9;letter-spacing:2px">PCR 검사 원리</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">온도를 바꿔 가며 유전자 조각을 복제해요</h2>
-</div>
-<div style="display:flex;gap:28px">
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:72px;line-height:1;color:#A8501C">95°C</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;font-weight:400">① 변성</h3>
-<svg aria-label="두 가닥 DNA가 떨어진 모습" width="420" height="110" viewBox="0 0 420 110" style="width:420px;height:110px"><rect x="10" y="20" width="400" height="10" rx="5" fill="#2C63C9"/><rect x="10" y="80" width="400" height="10" rx="5" fill="#0D7480"/></svg>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">높은 온도에서 두 가닥 DNA가 한 가닥씩 떨어져요.</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:72px;line-height:1;color:#0D7480">55~60°C</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;font-weight:400">② 결합</h3>
-<svg aria-label="각 가닥에 짧은 프라이머가 붙은 모습" width="420" height="110" viewBox="0 0 420 110" style="width:420px;height:110px"><rect x="10" y="20" width="400" height="10" rx="5" fill="#2C63C9"/><rect x="10" y="80" width="400" height="10" rx="5" fill="#0D7480"/><rect x="330" y="38" width="80" height="10" rx="5" fill="#F2A33A"/><rect x="10" y="62" width="80" height="10" rx="5" fill="#F2A33A"/></svg>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">온도를 낮추면 찾으려는 부분에 프라이머가 붙어요.</p>
-</div>
-<div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:72px;line-height:1;color:#2B7A4B">72°C</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;font-weight:400">③ 신장</h3>
-<svg aria-label="프라이머에서 새 가닥이 길어져 두 쌍의 DNA가 된 모습" width="420" height="110" viewBox="0 0 420 110" style="width:420px;height:110px"><rect x="10" y="20" width="400" height="10" rx="5" fill="#2C63C9"/><rect x="10" y="38" width="400" height="10" rx="5" fill="#F2A33A"/><rect x="10" y="62" width="400" height="10" rx="5" fill="#F2A33A"/><rect x="10" y="80" width="400" height="10" rx="5" fill="#0D7480"/></svg>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">효소가 프라이머에 이어 새 가닥을 만들어 DNA가 2배가 돼요.</p>
-</div>
-</div>
-<p style="font-size:28px;line-height:1.5;color:#3E525A">①~③이 한 주기예요. 코로나19 바이러스처럼 유전 물질이 RNA인 경우에는 먼저 RNA를 DNA로 바꾸는 역전사 과정을 거쳐요(RT-PCR).</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 134쪽 「PCR 검사」 보충 · 결합 온도는 프라이머에 따라 달라짐</p>
-
-</section>
-
-<section class="sl" id="amplify" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<section class="sl" id="amplify" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
 <div style="display:flex;flex-direction:column;gap:12px;width:820px">
 <p style="font-size:24px;font-weight:700;color:#2C63C9;letter-spacing:2px">증폭</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">한 주기마다 2배, 30주기면 약 10억 배</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">매번 두 배가 된다면<br>30번 뒤에는 약 10억 배</h2>
 </div>
 <div style="display:flex;flex-direction:column;gap:28px;width:820px">
 <p style="font-size:30px;line-height:1.5;color:#3E525A">검체 속 바이러스 유전자는 아주 적어서 그대로는 찾기 어려워요. PCR은 이 조각을 계속 복제해서 장비가 알아챌 만큼 양을 늘려요.</p>
@@ -428,10 +248,10 @@ show();setTimeout(step,1200);
 
 </section>
 
-<section class="sl" id="ct" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<section class="sl" id="ct" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:12px;width:620px">
 <p style="font-size:24px;font-weight:700;color:#2C63C9;letter-spacing:2px">판정</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">바이러스가 많을수록 빨리 문턱을 넘어요</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">표적이 많으면<br>문턱을 먼저 넘어요</h2>
 </div>
 <div style="display:flex;flex-direction:column;gap:24px;width:620px">
 <p style="font-size:28px;line-height:1.5;color:#3E525A">실시간 PCR 장비는 증폭된 DNA에 붙는 형광 신호를 주기마다 측정해요.</p>
@@ -470,28 +290,28 @@ frame();
 
 </section>
 
-<section class="sl" id="tracking" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<section class="sl" id="tracking" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">Ⅲ-2 감염 경로 조사 방식과 분석</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">진단 다음은 추적, 감염 경로를 끊어요</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">진단 다음은 추적, 감염 경로를 끊어요</h2>
 </div>
 <p style="font-size:30px;line-height:1.5;color:#3E525A">환자의 이동 경로와 접촉자를 확인하고 어디에서 감염되었는지 분석하는 것을 <b>역학 조사</b>라고 해요. 과거에는 대부분 역학 조사관의 직접 조사에 의존했어요.</p>
 <div style="display:flex;gap:16px;align-items:center">
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
 <p style="font-size:24px;font-weight:700;color:#0D7480">수집</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400">스마트 기기</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:40px;font-weight:400">스마트 기기</h3>
 <p style="font-size:26px;line-height:1.45;color:#3E525A">감염자 이동 경로, 인구수, 체온 등 다양한 정보를 빠르게 모아요.</p>
 </div>
 <span style="width:56px;height:32px;background:#94A8AF;flex:none;display:block;clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)"></span>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
 <p style="font-size:24px;font-weight:700;color:#0D7480">전달</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400">정보 통신 기술</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:40px;font-weight:400">정보 통신 기술</h3>
 <p style="font-size:26px;line-height:1.45;color:#3E525A">수집한 정보를 실시간으로 전달해요.</p>
 </div>
 <span style="width:56px;height:32px;background:#94A8AF;flex:none;display:block;clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)"></span>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
 <p style="font-size:24px;font-weight:700;color:#0D7480">분석</p>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400">인공지능</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:40px;font-weight:400">인공지능</h3>
 <p style="font-size:26px;line-height:1.45;color:#3E525A">방대한 정보를 빠르게 처리하고 분석해요.</p>
 </div>
 </div>
@@ -499,71 +319,44 @@ frame();
 <p style="flex:1;font-size:26px;line-height:1.45;color:#14232B;background:#DCEFF1;padding:20px 28px;border-radius:14px"><b>전국 상황판</b> · 감염자 수와 분포를 빠르게 모아 시민에게 알려요.</p>
 <p style="flex:1;font-size:26px;line-height:1.45;color:#14232B;background:#DCEFF1;padding:20px 28px;border-radius:14px"><b>해외 유입 예측</b> · 항공편, 감염자 수, 입국자 수를 인공지능으로 분석해요.</p>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 135쪽</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">이동 기록과 실제 전파 경로가 반드시 같을까? 자료만으로 판단할 수 없는 점을 하나 말해 보자.</p>
 
 </section>
 
-<section class="sl" id="future" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<section class="sl" id="future" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">Ⅲ-3 예상되는 미래 사회의 변화</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">과학은 미래 사회의 문제를 해결할 수 있을까?</h2>
+<h2 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:64px;font-weight:400;line-height:1.15">과학은 미래 사회의 문제를 해결할 수 있을까?</h2>
 </div>
 <div style="display:flex;gap:28px">
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:14px">
 <span class="xi" style="color:#0D7480;width:56px;height:56px;display:inline-block;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;font-weight:400">새로운 기술 개발</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:44px;font-weight:400">새로운 기술 개발</h3>
 <p style="font-size:28px;line-height:1.5;color:#3E525A">인터넷과 스마트폰처럼, 인공지능 같은 새로운 기술이 미래 사회에 큰 영향을 줄 수 있어요.</p>
 </div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:14px">
 <span class="xi" style="color:#A8501C;width:56px;height:56px;display:inline-block;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;font-weight:400">기후 변화</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:44px;font-weight:400">기후 변화</h3>
 <p style="font-size:28px;line-height:1.5;color:#3E525A">기온 상승으로 자연재해와 환경 변화가 빨라지면 인류의 생존과 건강이 위협받을 수 있어요.</p>
 </div>
 <div style="flex:1;background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:14px">
 <span class="xi" style="color:#2C63C9;width:56px;height:56px;display:inline-block;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:44px;font-weight:400">인구 증가</h3>
+<h3 style="font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;font-size:44px;font-weight:400">인구 증가</h3>
 <p style="font-size:28px;line-height:1.5;color:#3E525A">빠르게 늘어나는 세계 인구는 식량 부족, 자원 고갈, 거주 공간 부족을 일으킬 수 있어요.</p>
 </div>
 </div>
 <div style="background:#14232B;border-radius:20px;padding:36px 44px;display:flex;flex-direction:column;gap:10px">
 <p style="font-size:30px;line-height:1.5;color:#E3EDF0">과학기술의 필요성은 더 커지겠지만, 문제를 해결하는 과정에서 생길지 모르는 <span style="color:#F0A070">부작용과 위험성을 점검</span>하고 <span style="color:#41B6C0">사회적 합의</span>를 거치는 자세가 필요해요.</p>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 136쪽</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">미래 사회의 문제를 하나 고르고, 필요한 과학적 근거와 사회적 결정을 구분해 보자.</p>
 
 </section>
 
-<section class="sl" id="wrapup" data-transition="fade" style="background:#EEF3F4;color:#14232B;font-family:'IBM Plex Sans KR', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
-<div style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:24px;font-weight:700;color:#0D7480;letter-spacing:2px">정리하기</p>
-<h2 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:64px;font-weight:400;line-height:1.15">오늘 배운 진단 기술을 정리해 봐요</h2>
-</div>
-<div style="display:flex;gap:32px">
-<div style="flex:3;display:flex;flex-direction:column;gap:20px">
-<div style="background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;gap:24px;align-items:flex-start">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:56px;color:#0D7480;line-height:1">1</p>
-<div style="display:flex;flex-direction:column;gap:8px">
-<p style="font-size:30px;font-weight:700;line-height:1.4">신속 항원 검사와 PCR 검사의 원리를 조사해 보자.</p>
-<p style="font-size:26px;line-height:1.5;color:#566A72">무엇을 찾는지, 왜 시간과 정확도가 다른지 한 문장씩 써 보기</p>
-</div>
-</div>
-<div style="background:#FBFDFD;border:1px solid #D3DFE2;border-radius:20px;padding:36px;display:flex;gap:24px;align-items:flex-start">
-<p style="font-family:'Do Hyeon', Arial, sans-serif;font-size:56px;color:#0D7480;line-height:1">2</p>
-<div style="display:flex;flex-direction:column;gap:8px">
-<p style="font-size:30px;font-weight:700;line-height:1.4">감염병 문제를 해결하는 데 진단 기술이 어떤 역할을 하는지 토의해 보자.</p>
-<p style="font-size:26px;line-height:1.5;color:#566A72">감염 초기 환자, 많은 사람을 빨리 검사해야 하는 공항이나 학교를 예로 들어 보기</p>
-</div>
-</div>
-</div>
-<div style="flex:2;background:#14232B;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:22px">
-<h3 style="font-family:'Do Hyeon', Arial, sans-serif;font-size:40px;font-weight:400;color:#41B6C0">평가하고 성찰하기</h3>
-<div style="display:flex;gap:16px;align-items:flex-start"><span class="xi" style="color:#41B6C0;width:36px;height:36px;display:inline-block;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg></span><p style="font-size:26px;line-height:1.5;color:#E3EDF0">실험 결과로 어떤 검체가 감염병 환자의 것인지 설명할 수 있는가?</p></div>
-<div style="display:flex;gap:16px;align-items:flex-start"><span class="xi" style="color:#41B6C0;width:36px;height:36px;display:inline-block;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg></span><p style="font-size:26px;line-height:1.5;color:#E3EDF0">대조군과 실험군을 나누고 변인을 잘 통제하여 실험하였는가?</p></div>
-<div style="display:flex;gap:16px;align-items:flex-start"><span class="xi" style="color:#41B6C0;width:36px;height:36px;display:inline-block;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg></span><p style="font-size:26px;line-height:1.5;color:#E3EDF0">안전 수칙을 지키며 탐구에 적극적으로 참여하였는가?</p></div>
-</div>
-</div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566A72">교과서 133쪽 「정리하기」 · 「평가하고 성찰하기」</p>
-
-</section>
+<section class="sl kl-page" id="wrapup" data-tile="parchment" data-title="검사 결과와 판단 근거를 함께 말해 보자">
+ <div class="kl-head"><div class="kl-kicker">마무리　/　출구 질문<span>화면 자료로 탐구하기</span></div><h2>검사 결과와 판단 근거를 함께 말해 보자</h2><div class="kl-lead">짝에게 질문 세 개를 설명해 보자. 막히면 표적과 대조선의 역할을 떠올린다.</div></div>
+ <div class="kl-core"><div class="kl-steps"><div><b>질문 1</b><span>항원 검사와 PCR 검사가 각각 찾는 것은 무엇인가?</span></div><div><b>질문 2</b><span>T선만 있는 그림을 보고 양성이라고 말할 수 없는 이유는 무엇인가?</span></div><div><b>질문 3</b><span>결석자 수가 늘었다. 감염병 때문이라고 판단하기 전에 어떤 자료가 더 필요할까?</span></div></div></div>
+ <div class="kl-bottom" id="exit-reveal"><button aria-expanded="false" style="padding:12px 20px;border:2px solid #116659;background:white;color:#116659;white-space:nowrap;border-radius:14px;font:inherit;cursor:pointer" onclick="var on=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',!on);this.textContent=on?'답안 보기':'답안 닫기';this.nextElementSibling.hidden=on">답안 보기</button><div hidden>항원 검사는 특정 단백질, PCR은 표적 유전 물질을 찾는다. C선이 없으면 무효다. 결석 사유나 검사 결과를 개인이 드러나지 않게 집계한 자료가 더 필요하다.</div></div>
+ <div class="kl-note"></div></section>
 
 </div></div>
 
@@ -571,13 +364,16 @@ frame();
 <script>
 var S=[].slice.call(document.querySelectorAll('.sl')),i=0;
 var srcs=S.map(function(s){return [].slice.call(s.querySelectorAll('iframe')).map(function(f){return f.getAttribute('srcdoc')})});
-function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('frame').style.transform='scale('+k+')';}
-function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i);
+function fit(){var band=innerHeight<800?46:56;
+document.getElementById('stage').style.bottom=band+'px';
+var k=Math.min(innerWidth/1920,Math.max(1,innerHeight-band)/1080);document.getElementById('frame').style.transform='scale('+k+')';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i);s.inert=(j!==i);
+ if(s.id==='wrapup' && j!==i){var btn=s.querySelector('#exit-reveal button');btn.textContent='답안 보기';btn.setAttribute('aria-expanded','false');btn.nextElementSibling.hidden=true;}
  s.querySelectorAll('iframe').forEach(function(f,k){if(j===i){if(!f.getAttribute('srcdoc'))f.setAttribute('srcdoc',srcs[j][k]);}else f.removeAttribute('srcdoc');});});
  document.getElementById('num').textContent=(i+1)+' / '+S.length;
  try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 addEventListener('resize',fit);fit();
-addEventListener('keydown',function(e){if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();show(i+1)}if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();show(i-1)}if(e.key==='Home')show(0);if(e.key==='End')show(S.length-1);if(e.key==='f'||e.key==='F')fs();});
+addEventListener('keydown',function(e){if(e.target.closest('button')&&[' ','Enter'].includes(e.key))return;if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();show(i+1)}if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();show(i-1)}if(e.key==='Home')show(0);if(e.key==='End')show(S.length-1);if(e.key==='f'||e.key==='F')fs();});
 document.getElementById('prev').onclick=function(){show(i-1)};document.getElementById('next').onclick=function(){show(i+1)};
 
 function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen()}document.getElementById('fs').onclick=fs;
