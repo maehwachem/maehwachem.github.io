@@ -1,10 +1,9 @@
-/** NFC 출석 v2 — 이 파일을 기존 출석 시트의 Apps Script에 설치하세요.
+/** NFC 출석 v3 — 이 파일을 기존 출석 시트의 Apps Script에 설치하세요.
  * 명단 원본: 명단 탭. 출석/이동 원본: 서버. 유료 API/자동 예약을 만들지 않습니다.
  * 연결 코드는 사용자 속성에 저장합니다. 시트를 학생에게 공유하지 마세요.
  */
 const NFC = {
-  url: "https://mesbyexzkbtsqqlopqxv.supabase.co",
-  key: "sb_publishable_eVB_tqHU85HKVJxBdPNe7A_dZRkEq8k", // 공개 publishable key
+  originDigest: "/WdEgCkPVWMcQmcJl7/rkIahYLIBiLrhoHophaHZPfQ=",
   roster: [
     "학번",
     "이름",
@@ -94,170 +93,217 @@ function nfcRun_(fn) {
     lock.releaseLock();
   }
 }
-function nfcRpc_(name, args, secret = nfcProps_().getProperty("NFC_SECRET")) {
-  if (!secret) throw new Error("처음 준비 · 연결 설정을 먼저 실행하세요.");
-  const response = UrlFetchApp.fetch(NFC.url + "/rest/v1/rpc/" + name, {
-    method: "post",
-    contentType: "application/json",
-    headers: { apikey: NFC.key },
-    payload: JSON.stringify(Object.assign({}, args, { p_secret: secret })),
-    muteHttpExceptions: true,
-  });
-  const data = JSON.parse(response.getContentText());
-  if (response.getResponseCode() >= 300 || data.ok === false)
-    throw new Error(data.message || data.error || "서버에 연결하지 못했습니다");
+function nfcClearPreview_() {
+  const props = nfcProps_();
+  ["NFC_PREVIEW", "NFC_HASH", "NFC_PLAN", "NFC_DISPLAY", "NFC_SUMMARY"]
+    .forEach(k => props.deleteProperty(k));
+}
+function nfcDigest_(value) {
+  return Utilities.base64Encode(Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, JSON.stringify(value), Utilities.Charset.UTF_8,
+  ));
+}
+function nfcEndpoint_(cfg) {
+  // Pin the public project's origin, never a credential. Reject redirects and
+  // untrusted setup URLs before sending the ticket or any spreadsheet data.
+  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.url) ||
+      nfcDigest_(cfg.url) !== NFC.originDigest ||
+      !/^sb_publishable_[a-zA-Z0-9_-]{12,}$/.test(cfg.key))
+    throw new Error("공식 교사 화면에서 발급한 연결 코드를 사용하세요.");
+}
+function nfcSend_(cfg, name, args) {
+  nfcEndpoint_(cfg);
+  let response, data;
+  try {
+    response = UrlFetchApp.fetch(cfg.url + "/rest/v1/rpc/" + name, {
+      method: "post", contentType: "application/json", headers: { apikey: cfg.key },
+      payload: JSON.stringify(args), muteHttpExceptions: true, followRedirects: false,
+    });
+    data = JSON.parse(response.getContentText());
+  } catch (_) {
+    throw new Error("서버 응답을 확인할 수 없습니다. 적용 요청을 보냈다면 먼저 서버 명단 사본과 대조하세요.");
+  }
+  if (!data || response.getResponseCode() >= 300 || data.ok === false) {
+    // Do not relay a raw database error, HTML or request payload.
+    const message = String((data && data.message) || "");
+    if (data && ["P0001", "42501"].includes(data.code) && /^[가-힣]/.test(message))
+      throw new Error(message.slice(0, 260));
+    throw new Error("서버에서 요청을 처리하지 못했습니다. 연결, 학년도와 서버 버전을 확인하세요.");
+  }
   return data;
 }
-function nfcCheckCredentials_(secret) {
-  const today = nfcToday_();
-  const snapshot = nfcRpc_("sync_pull", {p_from: today, p_to: today}, secret);
-  if (!snapshot || !Array.isArray(snapshot.students))
-    throw new Error("서버에서 명단을 확인하지 못했습니다. 연결 코드를 다시 확인하세요.");
-  return snapshot.students.length;
+function nfcRpc_(name, args) {
+  const p = nfcProps_();
+  const secret = p.getProperty("NFC_V3_TOKEN");
+  if (!secret) throw new Error("이 계정에서 처음 준비 · 연결 설정을 먼저 실행하세요.");
+  const cfg = { url: p.getProperty("NFC_URL"), key: p.getProperty("NFC_PUBLIC") };
+  return nfcSend_(cfg, name, Object.assign({}, args, { p_secret: secret }));
 }
 function nfcCheckAccount() {
   nfcRun_(() => {
-    const n = nfcCheckCredentials_();
-    nfcUi_().alert("현재 Google 계정으로 서버 조회에 성공했습니다. 서버 명단 " + n + "명. 시트의 명단은 변경하지 않았습니다.");
+    const p = nfcProps_(), year = Number(p.getProperty("NFC_YEAR"));
+    const d = nfcRpc_("nfc_sheet_check", {p_year: year});
+    if (d.link !== p.getProperty("NFC_LINK") || d.school_year !== year ||
+        !Number.isInteger(d.count) || d.count < 0) throw new Error("연결 정보를 다시 확인하세요.");
+    nfcUi_().alert(year + "학년도 · 연결 " + d.link.slice(0, 8) +
+      " · 명단 " + d.count + "명\n이 계정에 저장된 연결의 권한을 확인했습니다.");
   });
 }
 function nfcSheet_(name, headers) {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(name);
+  const keepHelpers = name === "명단" && sh && sh.getLastRow() > 0;
   if (!sh) sh = ss.insertSheet(name);
   if (sh.getMaxColumns() < headers.length)
     sh.insertColumnsAfter(
       sh.getMaxColumns(),
       headers.length - sh.getMaxColumns(),
     );
-  sh.getRange(1, 1, 1, headers.length)
-    .setValues([headers])
-    .setBackground("#edf1ff")
-    .setFontColor("#000000")
-    .setFontWeight("bold");
+  const heading = (col, cells) => sh.getRange(1, col, 1, cells.length)
+    .setValues([cells]).setBackground("#edf1ff").setFontColor("#000000").setFontWeight("bold");
+  if (keepHelpers) {
+    heading(1, headers.slice(0,2));
+    heading(7, headers.slice(6));
+  } else heading(1, headers);
   sh.setFrozenRows(1);
   return sh;
 }
 function nfcSetup() {
-  nfcRun_(() => {
-    const secret = nfcPrompt_(
-      "연결 코드",
-      "교사 관리 화면 → 설정에서 발급한 연결 코드를 입력하세요. 이 코드는 현재 Google 사용자에게만 저장됩니다.",
-    );
-    if (secret === null) return;
-    if (secret.length < 32) throw new Error("연결 코드를 확인하세요.");
-    const year = nfcPrompt_(
-      "학년도",
-      "관리할 학년도를 입력하세요.",
-      String(nfcYear_(nfcToday_())),
-    );
-    if (year === null) return;
-    if (!/^20\d\d$/.test(year)) throw new Error("학년도를 확인하세요.");
-    const count = nfcCheckCredentials_(secret);
+  const html = HtmlService.createHtmlOutput(`<!doctype html><html lang="ko">
+    <meta charset="utf-8"><style>
+    body{font:15px/1.6 sans-serif;color:#21324a}input,button{font:inherit;padding:8px}
+    input{width:97%;box-sizing:border-box}button{background:#164888;color:white;border:0;border-radius:5px}
+    </style><form id="form">
+    <label for="code">교사 화면에서 발급한 일회용 연결 코드를 붙여넣으세요.</label>
+    <input id="code" type="password" autocomplete="off" required>
+    <p>학년도는 발급 시 선택합니다. 기존 연결은 교사 화면에서 별도로 해제할 수 있습니다.</p>
+    <button id="send">이 계정에 연결</button> <span id="result" role="status"></span>
+    </form><script>
+    const box=document.getElementById("code"), msg=document.getElementById("result"),
+      btn=document.getElementById("send");
+    document.getElementById("form").onsubmit=function(e){
+      e.preventDefault(); const code=box.value; box.value=""; btn.disabled=true; msg.textContent="확인 중…";
+      google.script.run.withSuccessHandler(function(text){
+        msg.textContent=text; box.disabled=true; btn.hidden=true;
+      }).withFailureHandler(function(e){
+        msg.textContent=e.message || "연결을 확인하세요."; btn.disabled=false;
+      }).nfcPair(code);
+    };
+    </script></html>`).setWidth(470).setHeight(265);
+  nfcUi_().showModalDialog(html, "NFC 출석 · 학년도별 연결");
+}
+function nfcPair(text) {
+  const lock = LockService.getDocumentLock();
+  if (!lock.tryLock(1000)) throw new Error("다른 동기화가 진행 중입니다.");
+  try {
+    let cfg;
+    try { cfg = JSON.parse(String(text).trim()); } catch (_) {}
+    if (!cfg || cfg.version !== 3 || !/^[a-f0-9]{64}$/.test(cfg.ticket) ||
+        !Number.isInteger(cfg.year) || cfg.year < 2020 || cfg.year > 2100)
+      throw new Error("교사 설정에서 새 일회용 코드를 복사하세요.");
+    nfcEndpoint_(cfg);
     const ss = SpreadsheetApp.getActive();
-    ss.setSpreadsheetTimeZone("Asia/Seoul");
     const sh = ss.getSheetByName("명단");
-    if (sh) {
-      const headers = sh
-        .getRange(1, 1, 1, Math.min(12, sh.getMaxColumns()))
-        .getDisplayValues()[0];
-      if (
-        (headers[0] && headers[0] !== "학번") ||
-        (headers[1] && headers[1] !== "이름")
-      )
-        throw new Error("명단의 A/B 열이 학번/이름인지 확인하세요.");
-      for (let i = 6; i < headers.length; i++)
-        if (headers[i] && headers[i] !== NFC.roster[i])
-          throw new Error(
-            "G~L열에 다른 내용이 있습니다. 먼저 별도 열로 옮겨 보존하세요.",
-          );
-    }
+    if (sh) nfcHeaders_(sh, true);
+    const data = nfcSend_(cfg, "nfc_sheet_claim", {p_ticket: cfg.ticket});
+    if (!data.ok || data.school_year !== cfg.year || !nfcUuid_(data.link) ||
+        !/^[a-f0-9]{64}$/.test(data.credential))
+      throw new Error("발급 정보가 일치하지 않습니다. 교사 화면에서 해당 연결을 해제하세요.");
+    const props = nfcProps_();
+    nfcClearPreview_();
+    props.setProperties({NFC_URL:cfg.url, NFC_PUBLIC:cfg.key, NFC_V3_TOKEN:data.credential,
+      NFC_LINK:data.link, NFC_YEAR:String(data.school_year)});
+    props.deleteProperty("NFC_SECRET");
+    ss.setSpreadsheetTimeZone("Asia/Seoul");
     const roster = nfcSheet_("명단", NFC.roster);
     roster.getRange("A:A").setNumberFormat("@");
     roster.getRange("G:G").setNumberFormat("@");
     roster.getRange("J:K").setNumberFormat("yyyy-mm-dd");
-    roster
-      .getRange(2, 9, roster.getMaxRows() - 1, 1)
-      .setDataValidation(
-        SpreadsheetApp.newDataValidation()
-          .requireValueInList(Object.values(NFC.states), true)
-          .setAllowInvalid(false)
-          .build(),
-      );
-    roster.setColumnWidths(1, 12, 125);
-    roster.setColumnWidth(7, 285);
-    roster
-      .getRange("G1")
-      .setNote(
-        "학생 고정 식별자. 자동 입력되며 진급 때도 유지하세요. 새 학생에게 복사하지 마세요.",
-      );
-    roster
-      .getRange("K1")
-      .setNote(
-        "마지막 출석 대상일(포함). 전출·졸업·비활성으로 바꿀 때 종료일도 지정하세요.",
-      );
-    const props = nfcProps_();
-    props.deleteProperty("NFC_PREVIEW");
-    props.deleteProperty("NFC_HASH");
-    props.setProperties({ NFC_SECRET: secret, NFC_YEAR: year });
-    nfcUi_().alert("서버 연결을 확인했습니다. 서버 명단 " + count + "명. 기존 학생은 ‘서버 명단 확인용 사본 받기’로 식별자와 재적 정보를 먼저 확인하세요.");
-  });
+    roster.getRange(2,9,roster.getMaxRows()-1,1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(Object.values(NFC.states), true)
+        .setAllowInvalid(false).build());
+    roster.setColumnWidths(1,12,125);
+    roster.getRange("G1").setNote("진급생은 전년도 식별자를 유지합니다. 신규 학생은 비우세요.");
+    roster.getRange("H1").setNote("모든 학생 행에 연결과 동일한 학년도를 입력하세요.");
+    roster.getRange("K1").setNote("마지막 출석 대상일을 포함합니다. 전출·졸업 날짜를 확인하세요.");
+    return data.school_year + "학년도 · 연결 " + data.link.slice(0,8) + " 완료. 창을 닫고 H열을 확인하세요.";
+  } finally {
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+  }
+}
+function nfcHeaders_(sh, setup) {
+  const h = sh.getRange(1,1,1,Math.min(12,sh.getMaxColumns())).getDisplayValues()[0];
+  for (const i of [0,1,6,7,8,9,10,11]) {
+    if (h[i] !== NFC.roster[i] && (!setup || h[i]))
+      throw new Error("명단 A/B, G~L열의 머리글과 순서를 확인하세요.");
+  }
+}
+function nfcUuid_(v) {
+  return typeof v === "string" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(v);
 }
 function nfcDateCell_(x) {
-  if (x instanceof Date)
-    return Utilities.formatDate(x, "Asia/Seoul", "yyyy-MM-dd");
+  if (x instanceof Date) return Utilities.formatDate(x,"Asia/Seoul","yyyy-MM-dd");
   return String(x || "").trim();
+}
+function nfcValidDate_(d) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(d)) return false;
+  const value = new Date(d+"T00:00:00Z");
+  return Number.isFinite(value.getTime()) && value.toISOString().slice(0,10) === d;
 }
 function nfcInput_() {
   const sh = SpreadsheetApp.getActive().getSheetByName("명단");
   if (!sh) throw new Error("명단 탭이 없습니다. 연결 설정을 먼저 실행하세요.");
-  const n = Math.max(0, sh.getLastRow() - 1);
-  if (n > 5000) throw new Error("명단은 5000명 이하로 관리하세요.");
-  const values = n ? sh.getRange(2, 1, n, 12).getValues() : [];
-  const year = Number(nfcProps_().getProperty("NFC_YEAR"));
-  if (!year) throw new Error("연결 설정에서 학년도를 지정하세요.");
-  const rows = [],
-    positions = [];
-  values.forEach((r, i) => {
-    if (!r[0] && !r[1]) return;
-    const y = r[7] ? Number(r[7]) : year;
-    if (y !== year)
-      throw new Error(
-        i +
-          2 +
-          "행의 학년도가 연결 설정(" +
-          year +
-          ")과 다릅니다. 한 번에 한 학년도만 적용하세요.",
-      );
-    const state =
-      Object.keys(NFC.states).find((k) => NFC.states[k] === r[8]) ||
-      String(r[8] || "");
-    rows.push({
-      student_id: String(r[0]).trim(),
-      name: String(r[1]).trim().normalize("NFC"),
-      student_uid: String(r[6] || "").trim(),
-      state: state,
-      starts_on: nfcDateCell_(r[9]),
-      ends_on: nfcDateCell_(r[10]),
-      revision: r[11] ? Number(r[11]) : null,
-    });
-    positions.push(i + 2);
+  nfcHeaders_(sh, false);
+  const n = Math.max(0,sh.getLastRow()-1);
+  if (n>5000) throw new Error("명단은 5,000행 이하로 관리하세요.");
+  const props = nfcProps_(), year = Number(props.getProperty("NFC_YEAR"));
+  const link = props.getProperty("NFC_LINK");
+  if (!nfcUuid_(link) || !Number.isInteger(year) || year<2020 || year>2100)
+    throw new Error("이 계정에서 연결 설정을 먼저 실행하세요.");
+  const values = n ? sh.getRange(2,1,n,12).getValues() : [];
+  const rows=[], positions=[], errors=[], numbers=new Map(), ids=new Map();
+  const from=year+"-03-01", until=(year+1)+"-03-01", today=nfcToday_();
+  values.forEach((r,i)=>{
+    const line=i+2;
+    const id=String(r[0] ?? "").trim(), name=String(r[1] ?? "").trim().normalize("NFC");
+    const uid=String(r[6] || "").trim().toLowerCase();
+    if (!id && !name && !uid && !r[11]) return;
+    const fail=message=>errors.push(line+"행 "+message);
+    function unique(map,value,label) {
+      if (!value) return;
+      if (map.has(value)) fail(label+" 중복 ("+map.get(value)+"행과 동일)");
+      else map.set(value,line);
+    }
+    if (!/^\d{3,10}$/.test(id)) fail("A열 학번은 숫자 3~10자리");
+    if (Array.from(name).length<2 || Array.from(name).length>40) fail("B열 이름은 2~40자");
+    if (uid && !nfcUuid_(uid)) fail("G열 식별자 형식 오류");
+    unique(numbers,id,"학번"); unique(ids,uid,"식별자");
+    if (String(r[7]).trim()!==String(year)) fail("H열에 연결 학년도 "+year+" 입력 필요");
+    const stateText=String(r[8]||"").trim();
+    const state=Object.keys(NFC.states).find(k=>NFC.states[k]===stateText || k===stateText)||"";
+    if (stateText && !state) fail("I열 재적 상태 확인");
+    const start=nfcDateCell_(r[9]), end=nfcDateCell_(r[10]);
+    for (const [d,col] of [[start,"J"],[end,"K"]])
+      if (d && (!nfcValidDate_(d)||d<from||d>=until)) fail(col+"열 날짜와 학년도 확인");
+    if (start && end && start>end) fail("시작일이 종료일보다 늦음");
+    if (!start && !uid && today>from) fail("학기 중 신규 등록은 J열 시작일 필수");
+    if (["inactive","transferred","graduated"].includes(state) && !end)
+      fail("K열 마지막 출석일 필수");
+    const rev=String(r[11]??"").trim();
+    if (rev && (!uid || !/^[1-9]\d{0,9}$/.test(rev) || Number(rev)>2147483647))
+      fail("G열 식별자와 L열 버전 확인");
+    rows.push({student_id:id,name,student_uid:uid,school_year:year,state,
+      starts_on:start,ends_on:end,revision:rev?Number(rev):null});
+    positions.push(line);
   });
-  if (!rows.length)
-    throw new Error("명단이 비어 있습니다. 서버 명단 확인용 사본을 먼저 받으세요.");
-  return { sh: sh, year: year, rows: rows, positions: positions };
+  if (errors.length) throw new Error("입력 오류 "+errors.length+"건\n"+errors.slice(0,20).join("\n")+
+    (errors.length>20?"\n나머지 "+(errors.length-20)+"건은 수정 후 다시 확인하세요.":""));
+  if (!rows.length) throw new Error("명단이 비어 있습니다. 서버 명단 사본을 확인하세요.");
+  return {sh,year,link,rows,positions};
 }
 function nfcHash_(input) {
-  return Utilities.base64Encode(
-    Utilities.computeDigest(
-      Utilities.DigestAlgorithm.SHA_256,
-      JSON.stringify({
-        year: input.year,
-        rows: input.rows,
-        positions: input.positions,
-      }),
-    ),
-  );
+  return nfcDigest_([input.link,input.year,input.sh.getSheetId(),input.positions,input.rows]);
 }
 function nfcSafe_(v) {
   const s = String(v === null || v === undefined ? "" : v);
@@ -289,138 +335,152 @@ function nfcWrite_(name, headers, rows) {
   sh.setColumnWidths(1, headers.length, 115);
   return sh;
 }
+// Store a digest of the exact response approved for each row, in input order.
+function nfcPlan_(input, rows) {
+  if (!Array.isArray(rows) || rows.length!==input.rows.length)
+    throw new Error("서버 응답 인원이 일치하지 않습니다.");
+  const seen=new Set();
+  const pairs=rows.map((r,i)=>{
+    const s=input.rows[i];
+    if (!r || r.student_id!==s.student_id || r.name!==s.name || r.school_year!==input.year ||
+        !nfcUuid_(r.student_uid) || seen.has(r.student_uid) ||
+        (s.student_uid && s.student_uid!==r.student_uid) ||
+        !Object.prototype.hasOwnProperty.call(NFC.states,r.state) || (s.state && s.state!==r.state) ||
+        !nfcValidDate_(r.starts_on) || !nfcValidDate_(r.ends_on) ||
+        (s.starts_on && s.starts_on!==r.starts_on) || (s.ends_on && s.ends_on!==r.ends_on) ||
+        r.starts_on<input.year+"-03-01" || r.ends_on>=(input.year+1)+"-03-01" ||
+        r.ends_on<r.starts_on || !Number.isInteger(r.revision) || r.revision<1)
+      throw new Error(input.positions[i]+"행의 학번·식별자·기간과 응답을 확인하세요.");
+    seen.add(r.student_uid);
+    return [r.student_id,r.name,r.student_uid,r.school_year,r.state,r.starts_on,r.ends_on,r.revision];
+  });
+  return nfcDigest_(pairs);
+}
+function nfcDisplayHash_() {
+  const sh=SpreadsheetApp.getActive().getSheetByName("동기화 미리보기");
+  const last = sh && sh.getLastRow();
+  if (!sh || last<2 || last>25002)
+    throw new Error("미리보기 표를 다시 만드세요.");
+  const range=sh.getRange(1,1,last,11);
+  if (range.getFormulas().some(row=>row.some(Boolean)))
+    throw new Error("미리보기 표에서 수식을 발견했습니다. 다시 미리보기하세요.");
+  return nfcDigest_([sh.getSheetId(),range.getDisplayValues()]);
+}
 function nfcPreview() {
-  nfcRun_(() => {
-    const input = nfcInput_();
-    const data = nfcRpc_("nfc_roster_preview", {
-      p_year: input.year,
-      p_rows: input.rows,
+  nfcRun_(()=>{
+    nfcClearPreview_();
+    const input=nfcInput_(), hash=nfcHash_(input);
+    const data=nfcRpc_("nfc_roster_preview",{p_year:input.year,p_rows:input.rows});
+    if (!nfcUuid_(data.preview_id) || data.school_year!==input.year || !Array.isArray(data.changes))
+      throw new Error("미리보기 응답과 서버 버전을 확인하세요.");
+    const plan=nfcPlan_(input,data.rows);
+    const labels={new:"신규 발급",promote:"진급",change:"변경",missing:"누락 · 유지"};
+    const counts={new:0,promote:0,change:0,missing:0};
+    let renumber=0;
+    const list=data.changes.map(c=>{
+      if (!Object.prototype.hasOwnProperty.call(labels,c.type)) throw new Error("변경 유형을 확인하세요.");
+      counts[c.type]++;
+      const a=c.after||{}, b=c.before||{};
+      if (c.type==="change" && a.student_id!==b.student_id) renumber++;
+      return [labels[c.type],b.student_id||c.previous_number||"",b.name||"",
+        a.student_id||"",a.name||"",NFC.states[b.state]||"",NFC.states[a.state]||"",
+        b.starts_on||"",b.ends_on||"",a.starts_on||"",a.ends_on||""];
     });
-    const rows = data.changes.map((c) => {
-      const a = c.after || {},
-        b = c.before || {};
-      return [
-        c.type === "new"
-          ? "신규"
-          : c.type === "change"
-            ? "변경"
-            : "누락 · 유지",
-        b.student_id || "",
-        b.name || "",
-        a.student_id || "",
-        a.name || "",
-        b.state ? NFC.states[b.state] : "",
-        a.state ? NFC.states[a.state] : "",
-        b.starts_on || "",
-        b.ends_on || "",
-        a.starts_on || "",
-        a.ends_on || "",
-      ];
-    });
-    (data.warnings || []).forEach(w => rows.push(["확인 필요", "", "", "", w, "", "", "", "", "", ""]));
-    const sh = nfcWrite_(
-      "동기화 미리보기",
-      [
-        "처리",
-        "기존 학번",
-        "기존 이름",
-        "새 학번",
-        "새 이름",
-        "기존 상태",
-        "새 상태",
-        "기존 시작",
-        "기존 종료",
-        "새 시작",
-        "새 종료",
-      ],
-      rows,
-    );
-    nfcProps_().setProperties({
-      NFC_PREVIEW: data.preview_id,
-      NFC_HASH: nfcHash_(input),
-    });
+    const warnings=data.warnings||[];
+    warnings.forEach(w=>list.push(["확인 필요","","","",w,"","","","","",""]));
+    const summary=input.year+"학년도 · 연결 "+input.link.slice(0,8)+" · 입력 "+input.rows.length+"명\n"+
+      "신규 발급 "+counts.new+"명 · 진급 "+counts.promote+"명 · 변경 "+counts.change+
+      "명 (학번 변경 "+renumber+"명) · 누락 유지 "+counts.missing+"명\n확인 필요 "+warnings.length+"건";
+    const tag=nfcDigest_(data.preview_id).replace(/[^a-zA-Z0-9]/g,"").slice(0,12);
+    list.unshift(["대상",String(input.year)+"학년도","연결",input.link.slice(0,8),"검토 번호",tag,
+      "신규 "+counts.new,"진급 "+counts.promote,"변경 "+counts.change,"누락 "+counts.missing,"확인 "+warnings.length]);
+    const headers=["처리","기존 학번","기존 이름","새 학번","새 이름","기존 상태","새 상태","기존 시작","기존 종료","새 시작","새 종료"];
+    const sh=nfcWrite_("동기화 미리보기",headers,list);
+    SpreadsheetApp.flush();
+    const display=nfcDisplayHash_();
+    const expected=[headers,...list].map(row=>row.map(String));
+    if (display!==nfcDigest_([sh.getSheetId(),expected]) || nfcHash_(nfcInput_())!==hash)
+      throw new Error("명단 또는 미리보기 표가 바뀌었습니다. 다시 미리보기하세요.");
+    nfcProps_().setProperties({NFC_PREVIEW:data.preview_id,NFC_HASH:hash,NFC_PLAN:plan,NFC_DISPLAY:display,
+      NFC_SUMMARY:JSON.stringify({summary,renumber,tag})});
     SpreadsheetApp.getActive().setActiveSheet(sh);
-    nfcUi_().alert(
-      "변경 " +
-        rows.filter((r) => r[0] === "신규" || r[0] === "변경").length +
-        "건, 누락 " +
-        rows.filter((r) => r[0] === "누락 · 유지").length +
-        "건입니다.\n" + (data.warnings || []).join("\n") + "\n누락된 학생은 유지됩니다. 내용을 확인한 뒤 30분 안에 “미리본 명단 적용”을 실행하세요.",
-    );
+    nfcUi_().alert(summary+"\n검토 번호 "+tag+"\n"+warnings.slice(0,3).join("\n")+
+      "\n표의 변경·경고를 확인하고 30분 안에 적용하세요. 누락은 삭제되지 않습니다.");
   });
 }
+function nfcCheckPreview_(id, hash, display) {
+  const props=nfcProps_(), input=nfcInput_();
+  if (props.getProperty("NFC_PREVIEW")!==id || nfcHash_(input)!==hash || nfcDisplayHash_()!==display)
+    throw new Error("명단·연결·미리보기 표가 달라졌습니다. 다시 미리보기하세요.");
+  return input;
+}
+function nfcWriteMetadata_(input,rows) {
+  // Leave skipped rows, formulas and all A:F cells alone.
+  const values=rows.map(r=>[r.student_uid,r.school_year,NFC.states[r.state],r.starts_on,r.ends_on,r.revision]);
+  for (let i=0;i<rows.length;) {
+    let j=i+1;
+    while (j<rows.length && input.positions[j]===input.positions[j-1]+1) j++;
+    input.sh.getRange(input.positions[i],7,j-i,6).setValues(values.slice(i,j));
+    i=j;
+  }
+  SpreadsheetApp.flush();
+  const after=nfcInput_();
+  if (after.sh.getSheetId()!==input.sh.getSheetId() ||
+      JSON.stringify(after.positions)!==JSON.stringify(input.positions) ||
+      after.rows.some((s,i)=>{
+        const r=rows[i];
+        return !r || s.student_uid!==r.student_uid || s.student_id!==r.student_id || s.name!==r.name ||
+          s.school_year!==r.school_year || s.state!==r.state || s.starts_on!==r.starts_on ||
+          s.ends_on!==r.ends_on || s.revision!==r.revision;
+      })) throw new Error("행 이동 또는 학생별 기록 불일치가 감지됐습니다.");
+}
 function nfcApply() {
-  nfcRun_(() => {
-    const props = nfcProps_(),
-      id = props.getProperty("NFC_PREVIEW"),
-      hash = props.getProperty("NFC_HASH");
-    if (!id) throw new Error("명단 변경 미리보기를 먼저 실행하세요.");
-    const input = nfcInput_();
-    if (nfcHash_(input) !== hash)
-      throw new Error("미리보기 후 시트가 바뀌었습니다. 다시 미리보기하세요.");
-    if (
-      nfcUi_().alert(
-        "미리본 명단을 서버에 적용할까요? 누락된 학생은 삭제되지 않습니다.",
-        nfcUi_().ButtonSet.YES_NO,
-      ) !== nfcUi_().Button.YES
-    )
-      return;
-    nfcReacquire_();
-    if (nfcHash_(nfcInput_()) !== hash)
-      throw new Error("확인 중 시트가 바뀌었습니다. 다시 미리보기하세요.");
-    const data = nfcRpc_("nfc_roster_apply", { p_preview: id });
-    if (nfcHash_(nfcInput_()) !== hash)
-      throw new Error(
-        "서버 적용은 완료됐으나 시트가 변경되어 학생 식별자를 쓰지 않았습니다. 서버 명단 사본을 받아 대조하세요.",
-      );
-    data.rows.forEach((r, i) => {
-      input.sh
-        .getRange(input.positions[i], 7, 1, 6)
-        .setValues([
-          [
-            r.student_uid,
-            r.school_year,
-            NFC.states[r.state],
-            r.starts_on,
-            r.ends_on,
-            r.revision,
-          ],
-        ]);
-    });
-    props.deleteProperty("NFC_PREVIEW");
-    props.deleteProperty("NFC_HASH");
-    nfcUi_().alert(
-      data.count +
-        "명의 명단을 적용했습니다. 출석·이동은 교사 화면에서 처리하세요.",
-    );
+  nfcRun_(()=>{
+    const props=nfcProps_(), id=props.getProperty("NFC_PREVIEW");
+    const hash=props.getProperty("NFC_HASH"), display=props.getProperty("NFC_DISPLAY");
+    const plan=props.getProperty("NFC_PLAN"), saved=props.getProperty("NFC_SUMMARY");
+    if (!id || !plan || !hash || !display || !saved) throw new Error("이 계정에서 먼저 미리보기하세요.");
+    const input=nfcCheckPreview_(id,hash,display);
+    const {summary,renumber,tag}=JSON.parse(saved);
+    const prompt=summary+"\n검토 번호 "+tag+"\n누락 학생은 유지합니다. 표의 내용대로 적용할까요?";
+    if (renumber) {
+      const typed=nfcPrompt_("기존 학번 변경",prompt+"\n진급이라면 취소하세요. 같은 학년도 정정이면 학년도 네 자리를 입력하세요.");
+      if (typed===null) return;
+      if (typed!==String(input.year)) throw new Error("학년도가 일치하지 않아 취소했습니다.");
+    } else {
+      const ui=nfcUi_();
+      if (ui.alert(prompt,ui.ButtonSet.YES_NO)!==ui.Button.YES) return;
+      nfcReacquire_();
+    }
+    nfcCheckPreview_(id,hash,display);
+    const data=nfcRpc_("nfc_roster_apply",{p_preview:id});
+    try {
+      const latest=nfcCheckPreview_(id,hash,display);
+      if (data.count!==input.rows.length || nfcPlan_(input,data.rows)!==plan)
+        throw new Error("미리보기와 응답이 일치하지 않습니다.");
+      nfcWriteMetadata_(latest,data.rows);
+    } catch (err) {
+      throw new Error("서버 적용 후 시트 대조에 실패했습니다. 진급·재적용을 중단하고 "+
+        input.year+"학년도 서버 명단 사본에서 학생별 학번·식별자를 대조하세요.\n"+err.message);
+    } finally {
+      nfcClearPreview_();
+    }
+    nfcUi_().alert(input.year+"학년도 "+data.count+"명의 학생별 기록 대조를 마쳤습니다.");
   });
 }
 function nfcServerRoster() {
-  nfcRun_(() => {
-    const today = nfcToday_();
-    const data = nfcRpc_("sync_pull", { p_from: today, p_to: today });
-    const sh = nfcWrite_(
-      "서버 명단",
-      NFC.roster,
-      data.students.map((r) => [
-        r.student_id,
-        r.name,
-        r.reg_code,
-        r.device_bound_at ? "등록" : "미등록",
-        NFC.states[r.state],
-        "",
-        r.student_uid,
-        r.school_year,
-        NFC.states[r.state],
-        r.starts_on,
-        r.ends_on,
-        r.revision,
-      ]),
-    );
+  nfcRun_(()=>{
+    const year=Number(nfcProps_().getProperty("NFC_YEAR"));
+    const data=nfcRpc_("nfc_sheet_roster",{p_year:year});
+    if (data.school_year!==year || !Array.isArray(data.students) ||
+        data.students.some(r=>r.school_year!==year || !nfcUuid_(r.student_uid)))
+      throw new Error("서버 사본의 학년도가 일치하지 않습니다.");
+    const sh=nfcWrite_("서버 명단",NFC.roster,data.students.map(r=>[
+      r.student_id,r.name,"","","","",r.student_uid,year,NFC.states[r.state],
+      r.starts_on,r.ends_on,r.revision,
+    ]));
     SpreadsheetApp.getActive().setActiveSheet(sh);
-    nfcUi_().alert(
-      "서버 명단 사본을 받았습니다. 명단 원본은 바꾸지 않았습니다. 진급 학생은 학생 식별자를 유지해 명단에 옮기세요.",
-    );
+    nfcUi_().alert(year+"학년도 서버 사본 "+data.students.length+"명입니다. 등록 코드는 제외했습니다. 명단 원본은 그대로입니다.");
   });
 }
 function nfcTime_(s) {
@@ -468,8 +528,9 @@ function nfcPull() {
       throw new Error(
         "yyyy-mm-dd,yyyy-mm-dd 형식과 62일 이하 기간을 확인하세요.",
       );
+    nfcPeriod_(from,to);
     const data = nfcRpc_("sync_pull", { p_from: from, p_to: to });
-    if (data.version !== 2) throw new Error("서버 버전을 확인하세요.");
+    if (data.version !== 3) throw new Error("서버 버전을 확인하세요.");
     const headers = [
       "날짜",
       "학생 식별자",
@@ -605,10 +666,17 @@ function nfcPullSessions() {
     if (text === null) return;
     const parts = text.split(",").map(s => s.trim()), from=parts[0], to=parts[1];
     if (parts.length !== 2 || !/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || !Number.isFinite(Date.parse(from)) || !Number.isFinite(Date.parse(to)) || to < from || new Date(to)-new Date(from)>61*86400000) throw new Error("yyyy-mm-dd,yyyy-mm-dd 형식과 62일 이하 기간을 확인하세요.");
+    nfcPeriod_(from,to);
     const data=nfcRpc_("sync_pull_sessions",{p_from:from,p_to:to});
     const headers=["날짜","회차 식별자","수업","교시","회차 상태","학번","이름","학생 식별자","대상 여부","수업 출석","첫 태그","교사 확인","처리 방식","사유"];
     const states={open:"출석 접수",closed:"마감",cancelled:"휴강"};
     nfcMergePeriod_("수업 출석",headers,from,to,data.rows.map(r=>[r.att_date,r.session_id,r.title,r.period_label,states[r.session_state],r.student_id,r.name,r.student_uid,r.enrolled?"대상":"제외",NFC.status[r.status],nfcTime_(r.first_tag_at),nfcTime_(r.corrected_at),r.source||"",r.note||""]));
     nfcUi_().alert("수업 출석 "+data.rows.length+"건을 가져왔습니다. 등교·이동과 별도 기록입니다.");
   });
+}
+
+function nfcPeriod_(from,to) {
+  const year=Number(nfcProps_().getProperty("NFC_YEAR"));
+  if (!nfcValidDate_(from) || !nfcValidDate_(to) || nfcYear_(from)!==year || nfcYear_(to)!==year)
+    throw new Error("연결한 "+year+"학년도 범위 안에서 날짜를 선택하세요.");
 }
