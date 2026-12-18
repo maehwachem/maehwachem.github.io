@@ -146,6 +146,7 @@ $("lPw").onkeydown = (e) => {
   if (e.key === "Enter") $("btnLogin").click();
 };
 bind("btnLogout", async () => {
+  clearActivation();
   await sb.auth.signOut();
   location.reload();
 });
@@ -155,6 +156,7 @@ sb.auth.getSession().then(({ data }) => {
 async function activateTab(tab) {
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   ["today","sessions","roster","calendar","settings"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==tab));
+  if(tab!=="settings") clearActivation();
   if(tab==="today") await loadToday();
   if(tab==="sessions") await window.loadClassDashboard();
   if(tab==="settings") await loadSettings();
@@ -893,35 +895,72 @@ const fmtDT = (v) =>
         timeStyle: "short",
       }).format(new Date(v))
     : "없음";
-async function loadSyncStatus() {
-  const { data } = await sb.rpc("sync_status");
-  $("syncStatus").innerHTML = !data
-    ? ""
-    : data.connected
-      ? `연결 코드 있음 (${fmtDT(data.created_at)} 발급) · 마지막 가져오기 ${fmtDT(data.last_pull_at)} · 마지막 명단 보내기 ${fmtDT(data.last_push_at)}`
-      : "아직 연결 코드가 없어요.";
+// Never put the activation payload in the DOM, URLs or local storage.
+let activation = null, clearActivationTimer, linkRequest = 0;
+function clearActivation() {
+  activation = null;
+  clearTimeout(clearActivationTimer);
+  $("syncSecretBox").classList.add("hidden");
+  $("syncInstructions").textContent = "";
 }
-$("btnSyncSecret").onclick = async () => {
-  const { data: st } = await sb.rpc("sync_status");
-  if (
-    st?.connected &&
-    !confirm(
-      "새 코드를 만들면 지금 시트에 넣어 둔 코드는 더 이상 동작하지 않아요. 계속할까요?",
-    )
-  )
-    return;
-  const { data, error } = await sb.rpc("create_sync_secret");
-  if (error || !data?.ok) {
-    toast("코드를 만들지 못했어요");
-    return;
+async function loadSyncStatus() {
+  const request = ++linkRequest;
+  const box = $("syncStatus");
+  try {
+    const list = await rpc("nfc_sheet_links_list");
+    if (request !== linkRequest) return;
+    box.replaceChildren();
+    if (!list.length) box.textContent = "활성 연결이 없습니다.";
+    for (const item of list) {
+      const row = document.createElement("div"), button = document.createElement("button");
+      const label = item.school_year + "학년도 · " + item.id.slice(0, 8);
+      row.className = "row";
+      row.textContent = label + " · " + (item.claimed_at ? "연결 완료 " : "사용 대기 ") +
+        fmtDT(item.claimed_at || item.issued_at);
+      button.className = "btn";
+      button.textContent = "해제";
+      button.setAttribute("aria-label", label + " 연결 해제");
+      button.onclick = () => run(button, async () => {
+        if (!confirm(label + " 연결만 해제할까요? 해당 연결의 미리보기는 더 이상 적용할 수 없습니다.")) return;
+        await rpc("nfc_sheet_revoke", {p_link:item.id});
+        if (activation?.id === item.id) clearActivation();
+        await loadSyncStatus();
+      });
+      row.append(button);
+      box.append(row);
+    }
+  } catch (_) {
+    if (request === linkRequest) box.textContent = "연결 목록을 불러오지 못했습니다. 서버 버전과 관리자 권한을 확인하세요.";
   }
-  $("syncSecret").value = data.secret;
+}
+$("syncYear").value = String(yearOf(seoulDate()));
+$("syncYear").oninput = clearActivation;
+bind("btnRefreshLinks", loadSyncStatus);
+bind("btnSyncSecret", async () => {
+  const year = Number($("syncYear").value);
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) throw new Error("학년도를 확인하세요.");
+  if (!confirm(year + "학년도 전교 명단 편집과 출석 조회용 연결을 발급할까요?")) return;
+  clearActivation();
+  const item = await rpc("nfc_sheet_issue", {p_year:year});
+  if (item.school_year !== year || !item.ticket || !item.id) throw new Error("연결 발급 정보를 확인하세요.");
+  activation = {id:item.id, payload:JSON.stringify({
+    version:3, year, ticket:item.ticket, url:CFG.SUPABASE_URL.replace(/\/$/,""), key:CFG.SUPABASE_KEY,
+  })};
+  $("syncInstructions").textContent = year + "학년도 · 연결 " + item.id.slice(0,8);
   $("syncSecretBox").classList.remove("hidden");
-  loadSyncStatus();
-};
-$("btnCopySecret").onclick = () => {
-  navigator.clipboard
-    .writeText($("syncSecret").value)
-    .then(() => toast("복사했어요"));
-};
+  clearActivationTimer = setTimeout(clearActivation, 600000);
+  await loadSyncStatus();
+});
+bind("btnCopySecret", async () => {
+  if (!activation) throw new Error("코드를 다시 발급하세요.");
+  try {
+    await navigator.clipboard.writeText(activation.payload);
+  } catch (_) {
+    throw new Error("복사 권한과 보안 연결을 확인한 후 다시 시도하세요.");
+  }
+  clearActivation();
+  toast("복사했습니다. 지정한 계정의 시트에 붙여넣으세요.");
+});
+$("btnClearSecret").onclick = clearActivation;
+window.addEventListener("pagehide", clearActivation);
 $("btnAddTeacher").onclick = () => run($("btnAddTeacher"), NFCClassAccess.assign);

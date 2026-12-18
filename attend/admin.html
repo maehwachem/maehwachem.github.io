@@ -791,46 +791,31 @@
         <div class="card">
           <h2>구글 시트 연결</h2>
           <p>
-            <a
-              href="https://docs.google.com/spreadsheets/d/1bfihnJWUAaBKARqg003tpTo-D8jtHR8ioMbSFTcxcuQ/edit"
-              target="_blank"
-              rel="noopener"
-              >NFC 출석 기록 시트 열기</a
-            >
-            · <a href="sheets/Code.gs" download>연결 스크립트 받기</a> · <a href="sheets/appsscript.json" download>매니페스트 받기</a>
+            <a href="sheets/Code.gs" download>연결 스크립트 받기</a> ·
+            <a href="sheets/appsscript.json" download>매니페스트 받기</a> ·
+            <a href="sheets/README.md">설치 및 명단 작성 안내</a>
           </p>
           <p class="sub">
-            처음 연결할 때는 시트에서 <b>NFC 출석 → 처음 준비 · 연결 설정</b>을 실행하세요.
-            <b>서버 명단 확인용 사본 받기</b>로 기존 명단을 먼저 확인하세요. 연결 코드 발급 이력은 시트의 연결 여부와 다릅니다.
-            명단 변경은 시트에서 미리본 뒤 적용하고, 출석 정정은 이 화면에서 합니다.
-            <a href="sheets/README.md">설치 및 열 안내</a>
+            학교 관리자용입니다. 이 연결은 선택한 학년도 전교 명단을 수정하고 출석·이동 기록을 조회할 수 있습니다.
+            시트를 학생 또는 담당 학급만 보는 교사와 공유하지 마세요.
           </p>
-          <div class="sub" id="syncStatus" style="margin-bottom: 8px"></div>
           <div class="row">
-            <button class="btn p" id="btnSyncSecret">
-              연결 코드 새로 만들기
-            </button>
+            <label for="syncYear">연결 학년도</label>
+            <input id="syncYear" type="number" min="2020" max="2100" step="1" style="max-width: 7em">
+            <button class="btn p" id="btnSyncSecret">일회용 코드 발급</button>
           </div>
-          <div id="syncSecretBox" class="hidden" style="margin-top: 10px">
-            <div class="row">
-              <input
-                id="syncSecret"
-                readonly
-                class="mono"
-                style="flex: 1; min-width: 240px"
-              /><button class="btn" id="btnCopySecret">복사</button>
-            </div>
-            <p class="sub" style="color: var(--bad)">
-              이 코드는 지금 한 번만 보여요. 시트의
-              <b>NFC 출석 → 처음 준비 · 연결 설정</b>에 붙여넣으세요. 다른 사람에게 보내지
-              마세요.
-            </p>
+          <div id="syncSecretBox" class="hidden" style="margin-top:10px">
+            <p id="syncInstructions"></p>
+            <button class="btn" id="btnCopySecret">일회용 코드 복사</button>
+            <button class="btn" id="btnClearSecret">화면에서 지우기</button>
+            <p class="sub">복사 후 시트에서 <b>NFC 출석 → 처음 준비 · 연결 설정</b>을 열고 붙여넣으세요.
+            10분 안에 한 계정에서 한 번만 쓸 수 있습니다. 클립보드 내용을 다른 텍스트로 교체하세요.</p>
           </div>
-          <p class="sub">
-            시트에서 명단을 보내고, 출석 기록을 시트로 가져올 때 쓰는 코드예요.
-            새로 만들면 이전 코드는 바로 못 쓰게 되니, 코드가 새어 나갔다고
-            생각되면 새로 만들어 시트에 다시 넣으세요.
-          </p>
+          <h3>학년도별 연결</h3>
+          <p class="sub">시트의 ‘이 계정의 연결 확인’에서 번호를 대조하세요.
+          새 연결을 발급해도 기존 연결은 유지됩니다. 쓰지 않는 연결은 해제하세요.</p>
+          <button class="btn" id="btnRefreshLinks">연결 목록 새로고침</button>
+          <div id="syncStatus" aria-live="polite" style="margin:8px 0"></div>
         </div>
 
         <div class="card">
@@ -866,7 +851,7 @@
     <script src="registration.js?v=20261028-qr"></script>
     <script src="vendor/qrcode-2.0.4.js"></script>
     <script src="class-access.js?v=20261206"></script>
-    <script src="admin.js?v=20261206-class-access"></script>
+    <script src="admin.js?v=20261218-sheet-links"></script>
     <script src="sessions.js?v=20261103-movements"></script>
   </body>
 </html>
