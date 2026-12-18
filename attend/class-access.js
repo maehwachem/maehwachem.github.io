@@ -45,7 +45,7 @@ const NFCClassAccess = (() => {
     }
   }
   function showClassLabels(classes) {
-    $("assignedClasses").textContent = classes.map(t=>label(t)+" ("+t.starts_on+"부터)").join(" · ") || "현재 배정된 학급이 없습니다.";
+    $("assignedClasses").textContent = classes.map(t=>label(t)+" · 배정 "+String(t.assignment_ref||"").slice(0,8)+" ("+t.starts_on+"부터)").join(" · ") || "현재 배정된 학급이 없습니다.";
   }
   async function open() {
     const classes = await rpc("nfc_teacher_class_list");
@@ -78,14 +78,14 @@ const NFCClassAccess = (() => {
     if (!classes.length) {list.textContent = "배정된 담당 교사가 없습니다.";return;}
     for (const item of classes) {
       const row = document.createElement("p");
-      const caption = item.email+" · "+label(item);
+      const caption = label(item)+" · 배정 "+String(item.assignment_ref||"").slice(0,8);
       row.append(document.createTextNode(caption+" "));
       const remove = document.createElement("button");
       remove.className = "btn"; remove.textContent = "배정 해제"; remove.type = "button";
       remove.setAttribute("aria-label",caption+" 배정 해제");
       remove.onclick = () => run(remove,async () => {
         if (!confirm(caption+" 배정을 해제할까요?")) return;
-        await rpc("nfc_assign_teacher_class",{p_email:item.email,p_year:item.school_year,p_grade:item.grade,p_class:item.class_no,p_grant:false});
+        await rpc("nfc_remove_assignment",{p_ref:item.assignment_ref,p_year:item.school_year,p_grade:item.grade,p_class:item.class_no});
         await loadAssignments();
       });
       row.append(remove);list.append(row);
@@ -95,7 +95,7 @@ const NFCClassAccess = (() => {
     const email = $("tEmail").value.trim();
     if (!email || !$("tEmail").checkValidity()) throw new Error("교사 이메일을 확인하세요.");
     await rpc("nfc_assign_teacher_class",{p_email:email,p_year:Number($("tYear").value),p_grade:Number($("tGrade").value),p_class:Number($("tClass").value),p_grant:true});
-    await loadAssignments();toast("담당 반을 배정했습니다.");
+    $("tEmail").value="";await loadAssignments();toast("담당 반을 배정했습니다.");
   }
   return {open,loadAssignments,assign};
 })();

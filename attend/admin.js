@@ -55,6 +55,12 @@ let students = [],
 const classKey = (s) =>
   s.grade && s.class_no ? `${s.grade}-${s.class_no}` : "기타";
 const seat = (s) => (s.class_no ? `${s.class_no}-${s.number ?? ""}` : "");
+function displayError(message) {
+  const text = String(message || "");
+  if (!text || /@|https?:\/\/|sb_(?:publishable|secret)_|eyJ[\w-]+\.|bearer\s|[A-Za-z0-9_-]{32,}/i.test(text))
+    return "요청을 처리하지 못했습니다. 연결과 입력을 확인하세요.";
+  return text.slice(0,360);
+}
 function toast(m) {
   $("toast").textContent = m;
   $("toast").classList.add("on");
@@ -68,8 +74,8 @@ function newCode() {
 }
 async function rpc(name, args) {
   const { data, error } = await sb.rpc(name, args);
-  if (error) throw new Error(error.message);
-  if (data?.ok === false) throw new Error(data.message || data.error);
+  if (error) throw new Error(displayError(error.message));
+  if (data?.ok === false) throw new Error(displayError(data.message || data.error));
   return data;
 }
 async function run(button, fn) {
@@ -77,7 +83,7 @@ async function run(button, fn) {
   try {
     return await fn();
   } catch (e) {
-    toast(e.message || "처리에 실패했습니다");
+    toast(displayError(e.message));
   } finally {
     if (button) button.disabled = false;
   }
@@ -125,6 +131,7 @@ async function enterApp() {
   $("eFrom").value = today.slice(0, 8) + "01";
   $("eTo").value = today;
   $("rYear").value = yearOf(today);
+  showRosterMode();
   $("cFrom").value = today;
   $("cTo").value = today;
   $("sDate").value = today;
@@ -139,8 +146,9 @@ bind("btnLogin", async () => {
     password: $("lPw").value,
   });
   if (error) throw new Error("이메일 또는 비밀번호를 확인하세요");
-  await enterApp();
   $("lPw").value = "";
+  $("lEmail").value = "";
+  await enterApp();
 });
 $("lPw").onkeydown = (e) => {
   if (e.key === "Enter") $("btnLogin").click();
@@ -156,7 +164,8 @@ sb.auth.getSession().then(({ data }) => {
 async function activateTab(tab) {
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   ["today","sessions","roster","calendar","settings"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==tab));
-  if(tab!=="settings") clearActivation();
+  if(tab!=="settings") {clearActivation();$("tEmail").value="";}
+  if(tab!=="roster")invalidatePreview();
   if(tab==="today") await loadToday();
   if(tab==="sessions") await window.loadClassDashboard();
   if(tab==="settings") await loadSettings();
@@ -177,7 +186,10 @@ async function loadDashboardTiming() {
   } catch(error) {$("dashboardTimeValues").textContent="기준시간을 불러오지 못했습니다. 현황 새로고침 또는 설정에서 확인하세요.";}
 }
 async function loadStudents() {
-  students = await rpc("nfc_roster", { p_year: Number($("rYear").value) });
+  const epoch=++rosterEpoch, year=rosterYear();
+  const rows=await rpc("nfc_roster", {p_year:year});
+  if(epoch!==rosterEpoch||year!==rosterYear())return;
+  students=rows;
   fillClasses("rClass", students);
   renderRoster();
 }
@@ -336,7 +348,7 @@ $("editForm").onsubmit = async (e) => {
     await editSubmit();
     $("editor").close();
   } catch (e) {
-    $("editError").textContent = e.message;
+    $("editError").textContent = displayError(e.message);
   } finally {
     $("editSave").disabled = false;
   }
@@ -544,61 +556,196 @@ function renderRoster() {
 }
 ["rClass", "rSelfOnly"].forEach((id) => ($(id).onchange = renderRoster));
 $("rSearch").oninput = renderRoster;
-bind("btnRosterRefresh", loadStudents);
+bind("btnRosterRefresh", async()=>{clearCohort();await loadStudents();});
 function previewText(c) {
   const a = c.after,
     b = c.before;
+  if (c.type === "promote") return c.previous_number+" → "+a.student_id+" · "+a.name+" · 진급";
   if (c.type === "missing")
     return `${b.student_id} ${b.name}: 이번 입력에 없음 · 기존 명단 유지`;
   if (c.type === "new")
     return `${a.student_id} ${a.name}: 신규 · ${STATE[a.state]} (${a.starts_on} ~ ${a.ends_on})`;
   return `${b.student_id} ${b.name} → ${a.student_id} ${a.name} · ${STATE[b.state]} → ${STATE[a.state]} · 기간 ${b.starts_on}~${b.ends_on} → ${a.starts_on}~${a.ends_on}`;
 }
-async function makePreview(rows, single = false) {
-  preview = await rpc("nfc_roster_preview", {
-    p_year: Number($("rYear").value),
-    p_rows: rows,
-  });
-  $("previewBox").classList.remove("hidden");
-  $("previewBox").innerHTML =
-    '<h3>명단 변경 미리보기</h3><p class="sub">30분 동안 유효합니다. 누락은 유지되며 삭제되지 않습니다.</p>' +
-    (preview.warnings || []).map((v) => `<p class="notice">${esc(v)}</p>`).join("") +
-    preview.changes.filter(c => !single || c.type !== "missing").map((c) => `<p>${esc(previewText(c))}</p>`).join("");
-  $("btnApplyRoster").classList.remove("hidden");
-}
-function invalidatePreview() {
-  preview = null;
+let planEpoch=0, cohortEpoch=0, rosterEpoch=0, historyEpoch=0, cohort=null, committing=false;
+const rosterYear=()=>Number($("rYear").value);
+const rosterScope=()=>$("priorScope").value.trim();
+const rosterMode=()=>$("rMode").value;
+const roleLabel={register:"신규 · 전입",promote:"재학생 진급",edit:"기존 명단 정정"};
+function invalidatePreview(){
+  ++planEpoch;
+  preview=null;
+  $("previewBox").replaceChildren();
   $("previewBox").classList.add("hidden");
   $("btnApplyRoster").classList.add("hidden");
+  $("importMsg").textContent="";
 }
-$("rPaste").oninput = invalidatePreview;
-$("rYear").oninput = invalidatePreview;
-bind("btnImport", async () => {
-  const lines = $("rPaste").value.trim().split(/\r?\n/).filter(Boolean);
-  if (!lines.length) throw new Error("명단을 입력하세요");
-  const rows = lines.map((l, i) => {
-    const p = l.trim().split(/[\t,]+|\s+/);
-    if (p.length < 2 || !/^\d{3,10}$/.test(p[0]))
-      throw new Error(`${i + 1}번째 줄의 학번과 이름을 확인하세요`);
-    return { student_id: p[0], name: p.slice(1).join(" ").normalize("NFC") };
-  });
-  await makePreview(rows);
+function clearCohort(){
+  ++cohortEpoch;
+  cohort=null;
+  $("cohortRows").replaceChildren();
+  $("cohortSummary").replaceChildren();
+  invalidatePreview();
+}
+function showRosterMode(){
+  const mode=rosterMode(),year=rosterYear();
+  clearCohort();
+  $("promotionPanel").classList.toggle("hidden",mode!=="promote");
+  $("intakePanel").classList.toggle("hidden",mode!=="register");
+  $("editPanel").classList.toggle("hidden",mode!=="edit");
+  $("btnImport").classList.toggle("hidden",mode==="edit");
+  $("promotionTitle").textContent=year>=2021?(year-1)+" → "+year+"학년도 진급 준비":"전년도 명단에서 진급 준비";
+}
+function invalidateRosterYear(){
+  ++rosterEpoch;++historyEpoch;
+  students=[];renderRoster();
+  $("rNewConfirm").value="";$("rPaste").value="";$("rStart").value="";
+  showRosterMode();
+}
+$("rYear").oninput=invalidateRosterYear;
+$("rYear").onchange=()=>run($("btnRosterRefresh"),loadStudents);
+$("rMode").onchange=()=>{ $("rNewConfirm").value="";showRosterMode(); };
+$("priorScope").oninput=clearCohort;
+$("rStart").oninput=invalidatePreview;
+$("rNewConfirm").oninput=invalidatePreview;
+$("rPaste").oninput=()=>{ $("rNewConfirm").value="";invalidatePreview(); };
+$("cohortRows").oninput=invalidatePreview;
+function rosterSignature(){
+  const fields=[...$("cohortRows").querySelectorAll("input")].map(t=>t.value);
+  return JSON.stringify([rosterYear(),rosterMode(),rosterScope(),cohortEpoch,
+    $("rPaste").value,$("rStart").value,$("rNewConfirm").value,fields]);
+}
+function rosterStats(items){
+  return '<div class="roster-stats">'+items.map(([label,n,warn])=>
+    '<span class="'+(warn&&n?'pending':'')+'">'+esc(label)+' <b>'+Number(n)+'명</b></span>').join("")+'</div>';
+}
+bind("loadCohort",async()=>{
+  clearCohort();
+  const epoch=cohortEpoch,year=rosterYear(),scope=rosterScope();
+  if (!/^([1-9]([0-9]{2})?|[*])$/.test(scope)) throw new Error("전년도 학급, 학년 또는 *를 입력하세요.");
+  const result=await rpc("nfc_promotion_candidates",{p_year:year,p_scope:scope});
+  if (epoch!==cohortEpoch||rosterMode()!=="promote"||year!==rosterYear()||scope!==rosterScope()) return;
+  if(result.school_year!==year||result.scope!==scope||!Array.isArray(result.rows))throw new Error("다시 불러오세요.");
+  const active=result.rows.filter(x=>x.old_state==="active");
+  const todo=active.filter(x=>!x.target_id);
+  cohort={rows:todo,scope,year};
+  $("cohortSummary").innerHTML=rosterStats([["전년도 재적",active.length],["연결됨",active.length-todo.length],
+    ["진급 미처리",todo.length,true],["전출·졸업 등 별도 확인",result.rows.length-active.length,true]])+
+    '<p class="sub">'+(result.rows.length===0?"해당 범위에 전년도 학생이 없습니다.":todo.length?
+    "새 학번은 빠짐없이 입력하세요. 동명이인은 별도 대조표에서 이전 학번을 확인해 직접 입력하세요.":"미처리 재학생이 없습니다. 다른 범위와 별도 확인 학생도 살펴보세요.")+'</p>'+
+    (result.rows.length===active.length?"":'<details><summary>별도 확인 명단</summary>'+
+      result.rows.filter(x=>x.old_state!=="active").map(x=>'<p>'+esc(x.old_id+" · "+x.full_name+" · "+STATE[x.old_state])+'</p>').join("")+'</details>');
+  $("cohortRows").innerHTML=todo.map((r,i)=>
+    '<div class="promote-line"><b>'+esc(r.old_id+" · "+r.full_name)+'</b>'+
+    '<label>새 학번<input inputmode="numeric" autocomplete="off" maxlength="5" aria-label="'+esc(r.old_id)+' 새 학번" id="promote'+i+'"></label>'+
+    (r.duplicate_name?'<label class="verify">동명이인 · 이전 학번 확인<input inputmode="numeric" autocomplete="off" maxlength="5" id="verify'+i+'"></label>':"")+'</div>').join("");
 });
-bind("btnApplyRoster", async () => {
-  if (!preview) return;
-  await rpc("nfc_roster_apply", { p_preview: preview.preview_id });
-  preview = null;
-  $("previewBox").classList.add("hidden");
-  $("btnApplyRoster").classList.add("hidden");
-  $("rPaste").value = "";
-  await Promise.all([loadStudents(), loadToday()]);
-  toast("미리본 명단을 적용했습니다");
+function promotionInput(){
+  if(!cohort||cohort.year!==rosterYear()||cohort.scope!==rosterScope()||!cohort.rows.length)
+    throw new Error("전년도 범위와 진급할 학생을 확인하고 명단을 먼저 불러오세요.");
+  const rows=[],missing=[],ids=new Set();
+  cohort.rows.forEach((r,i)=>{
+    const id=$("promote"+i).value.trim(), verify=$("verify"+i)?.value.trim()||"";
+    if(!/^[1-9][0-9]{4}$/.test(id)||Number(id[0])!==Number(r.old_id[0])+1||
+       ids.has(id)||(r.duplicate_name&&verify!==r.old_id))missing.push(i+1);
+    ids.add(id);
+    rows.push({student_id:id,name:r.full_name,student_uid:r.uid,previous_id:r.old_id,
+      confirmed_previous_id:verify,starts_on:cohort.year+"-03-01",state:"active"});
+  });
+  if(missing.length)throw new Error("미확정 "+missing.length+"명 · "+missing.slice(0,10).join(", ")+"번째 입력의 새 학번·중복·동명이인을 확인하세요.");
+  return rows;
+}
+async function makePreview(rows,single=false){
+  invalidatePreview();
+  const epoch=planEpoch, year=rosterYear(),mode=single?"edit":rosterMode();
+  const scope=mode==="promote"?rosterScope():"";
+  const signature=rosterSignature();
+  if(!Number.isInteger(year)||year<2020||year>2100)throw new Error("대상 학년도를 확인하세요.");
+  const options={mode,scope};
+  if(mode==="register")options.new_confirmation=$("rNewConfirm").value.trim();
+  const result=await rpc("nfc_roster_preview",{
+    p_year:year,p_rows:rows.map(r=>({...r,school_year:year})),p_options:options
+  });
+  if(epoch!==planEpoch||signature!==rosterSignature())return false;
+  const expected=result.contract;
+  if(!result.preview_id||result.school_year!==year||!expected||expected.year!==year||expected.mode!==mode||
+     expected.scope!==scope||expected.count!==rows.length||!expected.digest)throw new Error("작업 범위와 서버 버전을 확인하세요.");
+  const count=type=>result.changes.filter(c=>c.type===type).length;
+  const stats=[["신규",count("new")],["진급",count("promote")],["변경",count("change")],
+    ["입력 밖 유지",count("missing")]];
+  if(mode==="promote")stats.push(["적용 후 전교 미처리 예상",result.remaining_after,true]);
+  const title=year+"학년도 · "+roleLabel[mode]+(scope?" · 전년도 범위 "+scope:"")+" · "+rows.length+"명";
+  $("previewBox").innerHTML="<h3>"+esc(title)+"</h3>"+rosterStats(stats)+
+    '<p class="sub">30분 내에 적용하세요. 입력 밖 유지는 대상 학년도 기존 학생만 셉니다.</p>'+
+    (result.warnings||[]).map(w=>'<p class="notice">'+esc(w)+'</p>').join("")+
+    '<details open><summary>변경 내역</summary>'+
+    result.changes.filter(c=>c.type!=="missing").map(c=>'<p>'+esc(previewText(c))+'</p>').join("")+'</details>';
+  preview={id:result.preview_id,expected,epoch,signature,title};
+  $("previewBox").classList.remove("hidden");
+  $("btnApplyRoster").classList.remove("hidden");
+  return true;
+}
+bind("btnImport",async()=>{
+  invalidatePreview();
+  try{
+    if(rosterMode()==="promote")return await makePreview(promotionInput());
+    if(rosterMode()!=="register")throw new Error("작업을 선택하세요.");
+    const start=$("rStart").value;
+    if(!start)throw new Error("첫 출석 대상일을 입력하세요.");
+    const lines=$("rPaste").value.trim().split(/\r?\n/).filter(l=>l.trim());
+    if(!lines.length)throw new Error("명단을 입력하세요.");
+    const rows=lines.map((line,i)=>{
+      const values=line.trim().split(/[\t,]+|\s+/);
+      if(values.length<2||!/^\d{3,10}$/.test(values[0]))throw new Error((i+1)+"행 학번과 이름을 확인하세요.");
+      return {student_id:values[0],name:values.slice(1).join(" ").normalize("NFC"),starts_on:start};
+    });
+    await makePreview(rows);
+  }catch(e){$("importMsg").textContent=displayError(e.message);throw e;}
+});
+bind("btnApplyRoster",async()=>{
+  const current=preview;
+  if(committing||!current)return;
+  const fresh=()=>current===preview&&current.epoch===planEpoch&&current.signature===rosterSignature();
+  if(!fresh()){invalidatePreview();throw new Error("입력이 바뀌었습니다. 다시 미리보기하세요.");}
+  if(!confirm(current.title+"\n위 명단을 적용할까요?")||!fresh())return;
+  committing=true;
+  const controls=[...$("tab-roster").querySelectorAll("input,select,textarea,button")].filter(x=>!x.disabled);
+  controls.forEach(x=>x.disabled=true);
+  try{
+    const saved=await rpc("nfc_roster_apply",{p_preview:current.id,p_expected:current.expected});
+    if(saved.count!==current.expected.count||!fresh())throw new Error("저장 후 대조가 필요합니다.");
+    if(current.expected.mode==="register"){$("rPaste").value="";$("rNewConfirm").value="";}
+    clearCohort();
+    await loadStudents();
+    $("importMsg").textContent=current.title+" 적용 완료 · 변경 이력과 출석 대상 인원을 대조하세요."+
+      (current.expected.mode==="promote"?" 전년도 범위 *로 미처리 학생을 다시 확인하세요.":"");
+    await loadToday();
+  }catch(e){
+    invalidatePreview();
+    $("importMsg").textContent="저장 상태를 확인하세요. 반복 적용 전에 명단과 변경 이력을 먼저 대조하세요.";
+    throw e;
+  }finally{committing=false;controls.forEach(x=>x.disabled=false);}
+});
+bind("btnRosterHistory",async()=>{
+  const year=rosterYear(),epoch=++historyEpoch;
+  const number=prompt("변경 이력에서 찾을 학번을 입력하세요. 비우면 최근 100건을 표시합니다.","");
+  if(number===null)return;
+  const rows=await rpc("nfc_roster_history",{p_year:year,p_number:number.trim()});
+  if(year!==rosterYear()||epoch!==historyEpoch)return;
+  openEditor(year+"학년도 변경 이력",rows.map(x=>{
+    const old=x.old_id?[x.old_id,STATE[x.old_state],x.old_start+" ~ "+x.old_end].join(" · "):"해당 학년도 첫 등록";
+    const next=[x.new_id,STATE[x.new_state],x.new_start+" ~ "+x.new_end].join(" · ");
+    return '<div class="history"><b>'+esc(fmtDT(x.created_at)+" · "+(x.source==="web"?"교사 웹":"시트")+" · "+(x.batch||"이전 작업"))+
+      '</b><p>'+esc(old+" → "+next+" · 버전 "+x.revision)+'</p></div>';
+  }).join("")||"<p>최근 변경 내역이 없습니다.</p>",null);
 });
 $("rosterBody").onclick = (e) => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;
   const s = students.find((x) => x.student_uid === b.dataset.uid);
   if (!s) return;
+  if (s.school_year!==rosterYear()){invalidateRosterYear();return toast("해당 학년도 명단을 다시 불러오세요.");}
+  invalidatePreview();
   if (b.dataset.act === "qr") {
     run(b, async () => openEditor("학생 기기 등록 QR", registrationSlip(s), null));
   } else if (b.dataset.act === "edit") {
@@ -631,7 +778,8 @@ $("rosterBody").onclick = (e) => {
         ) +
         '<p class="sub">시트에도 같은 내용을 반영하세요. 전출·졸업은 종료일까지 출석 대상입니다. 마지막 대상일을 꼭 확인하세요. 학번이 5자리면 학년·반·번호를 다시 계산합니다.</p>',
       async () => {
-        await makePreview([
+        if (s.school_year!==rosterYear()) throw new Error("학년도가 바뀌었습니다.");
+        const ready=await makePreview([
           {
             student_uid: s.student_uid,
             revision: s.revision,
@@ -642,7 +790,7 @@ $("rosterBody").onclick = (e) => {
             ends_on: $("xEnd").value,
           },
         ], true);
-        toast("미리보기를 확인한 뒤 적용하세요");
+        if(ready)toast("미리보기를 확인한 뒤 적용하세요");
       },
     );
   } else if (b.dataset.act === "confirm" || b.dataset.act === "reject") {
@@ -702,7 +850,7 @@ bind("btnRosterExport", async () => {
     ...students.map((s) => [
       s.student_id,
       s.name,
-      s.reg_code,
+      "", // Leave column C empty for sheet compatibility.
       s.device_bound_at ? "등록" : "미등록",
       STATE[s.state],
       "",
@@ -798,9 +946,7 @@ async function loadSettings() {
   $("sLng").value = data.school_lng ?? "";
   $("sRadius").value = data.radius_m;
   loadSyncStatus();
-  const { data: t } = await sb.from("teachers").select("email");
-  $("teacherList").textContent =
-    "학교 관리자: " + (t || []).map((x) => x.email).join(", ");
+  $("teacherList").textContent = "학교 관리자 전용 · 이메일은 목록에 표시하지 않습니다.";
   await NFCClassAccess.loadAssignments();
 }
 $("btnSaveSettings").onclick = async () => {
@@ -842,7 +988,7 @@ $("btnSaveSettings").onclick = async () => {
     })
     .eq("id", 1);
   if (!error) {schoolName = $("sSchool").value.trim();await loadDashboardTiming();}
-  toast(error ? "저장 실패: " + error.message : "설정을 저장했어요");
+  toast(error ? "저장 실패: " + displayError(error.message) : "설정을 저장했어요");
 };
 $("btnGenSignup").onclick = () => {
   $("sSignupCode").value = newCode();
@@ -884,7 +1030,7 @@ $("btnWriteNfc").onclick = async () => {
     });
     toast("스티커에 기록했어요! 다음 스티커는 버튼을 다시 누르세요");
   } catch (e) {
-    toast("기록 실패: " + e.message);
+    toast("기록 실패: " + displayError(e.message));
   }
 };
 const fmtDT = (v) =>
