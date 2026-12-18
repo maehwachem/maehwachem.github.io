@@ -16,7 +16,8 @@ await q("insert into teachers(user_id,email) values($1,'admin@example.invalid')"
 const commands={
   nfc_sheet_issue:['integer'],nfc_sheet_revoke:['uuid'],nfc_sheet_links_list:[],
   nfc_sheet_claim:['text'],nfc_sheet_check:['integer','text'],nfc_sheet_roster:['integer','text'],
-  nfc_roster_preview:['integer','jsonb','text'],nfc_roster_apply:['uuid','text'],
+  nfc_roster_preview:['integer','jsonb','jsonb','text'],nfc_roster_apply:['uuid','jsonb','text'],
+  nfc_promotion_candidates:['integer','text'],nfc_roster_history:['integer','text'],
   sync_pull:['text','date','date'],sync_pull_sessions:['text','date','date'],
 };
 async function handle({name,args,role}){
