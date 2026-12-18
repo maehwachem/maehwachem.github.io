@@ -26,10 +26,15 @@ try {
   const yesterday=await scalar('select ($1::date-1)::text',[today]);
   const assign=(person,room,enable=true) => call('nfc_assign_teacher_class',[person+'@example.invalid',year,3,room,enable]);
   await assign('one',1); await assign('two',2); await assign('one',1);
-  assert.equal((await call('nfc_teacher_class_list')).length,2);
+  const assignments=await call('nfc_teacher_class_list');
+  assert.equal(assignments.length,2);
+  assert(assignments.every(t=>t.email===null&&t.assignment_ref));
+  assert(!JSON.stringify(assignments).includes('@'));
+  const ref=assignments.find(t=>t.class_no===1).assignment_ref;
+  await assert.rejects(()=>call('nfc_remove_assignment',[ref,year,3,2]),/배정/);
   await call('nfc_calendar',[today,today,0,true,'검증']);
-  const plan=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'가학생'},{student_id:'30201',name:'나학생'}]]);
-  await call('nfc_roster_apply',[plan.preview_id]);
+  const plan=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'가학생'},{student_id:'30201',name:'나학생'}].map(row=>({...row,school_year:year})),{mode:'register'}]);
+  await call('nfc_roster_apply',[plan.preview_id,plan.contract]);
   const both=await call('nfc_roster',[year]);
   const ticket=await call('nfc_sheet_issue',[year]);
   const sheetKey=(await call('nfc_sheet_claim',[ticket.ticket])).credential;
@@ -67,7 +72,11 @@ try {
     await assert.rejects(()=>query('select * from nfc_teacher_classes'),/permission denied/);
   }
   await signIn(other); await assert.rejects(()=>records('attendance'),/배정/);
-  await signIn(owner); await assign('one',1,false);
+  await assert.rejects(()=>call('nfc_remove_assignment',[ref,year,3,1]),/교사 권한/);
+  await assert.rejects(()=>call('nfc_promotion_candidates',[year+1,'*']),/교사 권한/);
+  await assert.rejects(()=>call('nfc_roster_history',[year,'']),/교사 권한/);
+  await signIn(owner); await call('nfc_remove_assignment',[ref,year,3,1]);
+  await assert.rejects(()=>call('nfc_remove_assignment',[ref,year,3,1]),/배정/);
   await signIn(teacherA); await assert.rejects(()=>records('roster'),/배정/);
   await query('reset role');
   await query('update enrollments set class_no=2 where student_id=$1',['30101']);

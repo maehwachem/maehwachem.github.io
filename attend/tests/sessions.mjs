@@ -16,8 +16,8 @@ try {
  const day=await one("select extract(isodow from now() at time zone 'Asia/Seoul')::int");
  const end=`${year+1}-02-28`;
  await call('nfc_calendar',[today,today,0,true,'가상 검증']);
- const p=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'수업학생'},{student_id:'30102',name:'다른학생'},{student_id:'30201',name:'이동학생'}]]);await call('nfc_roster_apply',[p.preview_id]);
- const [a,b,c]=p.rows.map(x=>x.student_uid);
+ const p=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'수업학생'},{student_id:'30102',name:'다른학생'},{student_id:'30201',name:'이동학생'}].map(row=>({...row,school_year:year})),{mode:'register'}]);await call('nfc_roster_apply',[p.preview_id,p.contract]);
+ const [a,b,c]=p.changes.map(x=>x.after.student_uid);
  await q("update students set device_hash=encode(extensions.digest($1,'sha256'),'hex'),device_bound_at=now() where student_uid=$2",['a'.repeat(64),a]);
  const template={id:crypto.randomUUID(),school_year:year,title:'화학',period_label:'1교시',weekdays:[day],opens:'00:00',late:'23:59',closes:'23:59:59',valid_from:today,valid_to:end,enabled:true,members:[a,b].map(student_uid=>({student_uid,valid_from:today,valid_to:end}))};
  let session,second;

@@ -13,8 +13,8 @@ try {
  await q('insert into auth.users values($1,$2)',[teacher,'teacher@example.invalid']);await q('insert into teachers(user_id,email) values($1,$2)',[teacher,'teacher@example.invalid']);await q("select set_config('request.jwt.claim.sub',$1,false)",[teacher]);
  const today=await one("select (now() at time zone 'Asia/Seoul')::date::text"),year=await call('nfc_year',[today]);
  await call('nfc_calendar',[today,today,0,true,'검증']);
- const p=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'이동학생'},{student_id:'30102',name:'다른학생'}]]);await call('nfc_roster_apply',[p.preview_id]);
- const uid=p.rows[0].student_uid;
+ const p=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'이동학생'},{student_id:'30102',name:'다른학생'}].map(row=>({...row,school_year:year})),{mode:'register'}]);await call('nfc_roster_apply',[p.preview_id,p.contract]);
+ const uid=p.changes[0].after.student_uid;
  await q("update students set device_hash=encode(extensions.digest($1,'sha256'),'hex') where student_uid=$2",[token,uid]);
  const move=(kind,previous=null,expected=null,id=crypto.randomUUID(),reason='교사 허가 후 태그')=>call('nfc_student_move',[token,kind,expected,reason,previous,id,null,null,null]);
  assert.equal((await move('out')).error,'arrival_required','movement must not create arrival');
