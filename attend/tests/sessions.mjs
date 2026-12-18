@@ -135,7 +135,8 @@ try {
  await test('reports retain removed/cancelled rows, bounded range, read-only sheet access',async()=>{
   const rows=await call('nfc_session_report',[today,today]);assert.equal(rows.length,3);
   await assert.rejects(()=>call('nfc_session_report',['2026-01-01','2026-12-31']),/62일/);
-  const secret='e'.repeat(48);await q("insert into sync_config(id,secret_hash) values(1,encode(extensions.digest($1,'sha256'),'hex')) on conflict(id) do update set secret_hash=excluded.secret_hash",[secret]);
+  const otp=await call('nfc_sheet_issue',[year]);
+  const secret=(await call('nfc_sheet_claim',[otp.ticket])).credential;
   await db.exec("select set_config('request.jwt.claim.sub','',false);set role anon;");
   assert.equal((await call('sync_pull_sessions',[secret,today,today])).rows.length,3);
   await assert.rejects(()=>call('sync_pull_sessions',['wrong',today,today]),/권한/);

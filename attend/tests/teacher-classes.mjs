@@ -31,8 +31,10 @@ try {
   const plan=await call('nfc_roster_preview',[year,[{student_id:'30101',name:'가학생'},{student_id:'30201',name:'나학생'}]]);
   await call('nfc_roster_apply',[plan.preview_id]);
   const both=await call('nfc_roster',[year]);
-  const sheetKey=(await call('create_sync_secret')).secret;
-  assert.equal((await call('sync_pull',[sheetKey,today,today])).students.length,2);
+  const ticket=await call('nfc_sheet_issue',[year]);
+  const sheetKey=(await call('nfc_sheet_claim',[ticket.ticket])).credential;
+  assert.equal((await call('nfc_sheet_roster',[year,sheetKey])).students.length,2);
+  assert.equal((await call('sync_pull',[sheetKey,today,today])).attendance.length,2);
   assert.equal((await call('sync_pull_sessions',[sheetKey,today,today])).ok,true);
   const session=crypto.randomUUID();
   await query('reset role');
@@ -58,8 +60,9 @@ try {
     await assert.rejects(()=>call('nfc_session_detail',[session]),/교사 권한/);
     await assert.rejects(()=>assign('one',2),/교사 권한/);
     await assert.rejects(()=>call('add_teacher',['one@example.invalid']),/permission denied/);
-    assert.equal((await call('create_sync_secret')).ok,false);
-    assert.equal((await call('sync_pull',['',today,today])).ok,false);
+    await assert.rejects(()=>call('create_sync_secret'),/permission denied/);
+    await assert.rejects(()=>call('nfc_sheet_issue',[year]),/교사 권한/);
+    await assert.rejects(()=>call('sync_pull',['',today,today]),/연결 권한/);
     assert.equal((await query('select student_uid from enrollments')).length,0);
     await assert.rejects(()=>query('select * from nfc_teacher_classes'),/permission denied/);
   }
