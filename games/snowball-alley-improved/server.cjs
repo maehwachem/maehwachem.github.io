@@ -805,6 +805,8 @@ function winterServer(server,publicOrigin){
  return (req,s,head)=>{
   const port=server.address().port;
   const origins=publicOrigin?['https://kjelab.kr','https://maehwachem.github.io',publicOrigin]:['http://127.0.0.1:'+port,'http://localhost:'+port];
+  const gameOrigin = process.env.WINTER_GAME_ORIGIN;
+  if (publicOrigin && gameOrigin?.startsWith('https://')) origins.push(gameOrigin);
   if(!origins.includes(req.headers.origin)||io.clients.size>=160)return s.destroy();
   io.handleUpgrade(req,s,head,c=>io.emit('connection',c))
  }
