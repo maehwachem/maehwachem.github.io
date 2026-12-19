@@ -34,7 +34,7 @@
     {
       "key": "acid",
       "label": "산·염기 가상 실험실",
-      "path": "/lesson-pause/"
+      "path": "/science-tools/acid-base/virtual.html"
     },
     {
       "key": "redox",
@@ -114,17 +114,17 @@
     {
       "key": "molarity",
       "label": "몰 농도 슬라이드",
-      "path": "/lesson-pause/"
+      "path": "/science-tools/lectures/molarity.html"
     },
     {
       "key": "molarity-sheet",
       "label": "몰 농도 학습지",
-      "path": "/lesson-pause/"
+      "path": "/science-tools/worksheets/molarity.html"
     },
     {
       "key": "neutral",
       "label": "산·염기 중화 반응 슬라이드",
-      "path": "/lesson-pause/"
+      "path": "/science-tools/lectures/neutralization.html"
     },
     {
       "key": "elnino",
