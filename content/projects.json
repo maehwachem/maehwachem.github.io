@@ -961,6 +961,10 @@
           {
             "label": "슬라이드 열기",
             "url": "https://maehwachem.github.io/science-tools/lectures/neutralization.html"
+          },
+          {
+            "label": "학생용 학습지 PDF",
+            "url": "https://maehwachem.github.io/science-tools/worksheets/neutralization.pdf"
           }
         ],
         "kind": "lesson"
