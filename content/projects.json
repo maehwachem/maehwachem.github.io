@@ -9,7 +9,7 @@
         "date": "2026-12-20",
         "desc": "망원경을 조립하고 낮에 파인더를 맞춘 뒤, 밤하늘의 달과 행성, 별을 찾아보세요. 배율에 따라 시야와 밝기가 어떻게 달라지는지 비교하고 관측 일지에 남깁니다.",
         "tag": "지구과학 · 망원경과 천체 관측",
-        "level": "중학교 과학",
+        "level": "천체 관측 입문자",
         "cover": "/sky/cover-series-byeolmaru.webp",
         "poster": "note",
         "words": "별마루\n천문대",
@@ -17,6 +17,14 @@
           {
             "label": "천문대 열기",
             "url": "/sky/byeolmaru.html"
+          },
+          {
+            "label": "학생 활동지",
+            "url": "/sky/byeolmaru-student.pdf"
+          },
+          {
+            "label": "조립 영상",
+            "url": "/sky/byeolmaru-assembly.mp4"
           }
         ],
         "kind": "lab"
