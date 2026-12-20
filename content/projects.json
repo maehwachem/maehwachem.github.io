@@ -4,6 +4,50 @@
   "groups": {
     "lab": [
       {
+        "title": "현미경 사용법",
+        "subject": "biology",
+        "date": "2026-12-20",
+        "desc": "저배율에서 초점을 맞추고 글자 F가 움직이는 방향을 확인하세요. 열린 기공과 닫힌 기공, 양파 뿌리 끝의 세포분열, 혈액 표본을 비교하고 실체현미경으로 식물의 눈을 살펴봅니다.",
+        "tag": "생명과학 · 현미경과 세포 관찰",
+        "level": "현미경을 처음 사용하는 학습자",
+        "cover": "/labs/microscope-cover.webp",
+        "poster": "note",
+        "words": "현미경\n사용법",
+        "links": [
+          {
+            "label": "실습 열기",
+            "url": "/labs/microscope.html"
+          },
+          {
+            "label": "학생 학습지",
+            "url": "/labs/microscope-student.pdf"
+          }
+        ],
+        "kind": "lab"
+      },
+      {
+        "title": "프레파라트 만들기",
+        "subject": "biology",
+        "date": "2026-12-20",
+        "desc": "양파 표피를 한 겹으로 펴고 덮개유리를 천천히 내려 보세요. 덮는 각도만 바꾼 두 시야를 제작 일지에 남기고 기포가 생긴 자리를 찾아봅니다.",
+        "tag": "생명과학 · 표본 제작과 기포 비교",
+        "level": "프레파라트를 처음 만드는 학습자",
+        "cover": "/labs/slide-making-cover.webp",
+        "poster": "note",
+        "words": "프레파라트\n만들기",
+        "links": [
+          {
+            "label": "실습 열기",
+            "url": "/labs/slide-making.html"
+          },
+          {
+            "label": "학생 학습지",
+            "url": "/labs/slide-making-student.pdf"
+          }
+        ],
+        "kind": "lab"
+      },
+      {
         "title": "별마루 천문대",
         "subject": "earth",
         "date": "2026-12-20",
