@@ -41,7 +41,7 @@ const NFCClassAccess = (() => {
       $("assignedRows").innerHTML = "<table><thead><tr>"+headers.map(h=>"<th scope='col'>"+esc(h)+"</th>").join("")+
         "</tr></thead><tbody>"+cells.map(row=>"<tr>"+row.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
     } catch (error) {
-      if (sequence === requestNumber) $("assignedStatus").textContent = error.message;
+      if (sequence === requestNumber) $("assignedStatus").textContent = typeof attendanceNotice === "function" ? attendanceNotice(error) : "조회하지 못했습니다. 담당 학급과 로그인 상태를 확인하세요.";
     }
   }
   function showClassLabels(classes) {

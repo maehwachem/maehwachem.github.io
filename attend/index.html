@@ -333,9 +333,15 @@
     </div>
 
     <script src="config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
       const CFG = window.ATTEND_CONFIG;
+      if (!window.supabase?.createClient) {
+        document.querySelector('#vLoading h1').textContent = '출결 화면을 열지 못했어요';
+        document.querySelector('#vLoading .spinner').hidden = true;
+        document.getElementById('loadingHint').textContent = '출석이 기록되지 않았어요. 연결을 확인하고 다시 열거나 선생님께 알려 주세요.';
+        throw new Error('출결 모듈을 불러오지 못했습니다.');
+      }
       const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
         auth: { persistSession: false },
       });

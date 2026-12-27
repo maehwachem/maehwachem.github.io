@@ -1,5 +1,10 @@
 "use strict";
 const CFG = window.ATTEND_CONFIG;
+if (!window.supabase?.createClient) {
+  document.getElementById("btnLogin").disabled = true;
+  document.getElementById("loginMsg").textContent = "연결에 필요한 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.";
+  throw new Error("출결 모듈을 불러오지 못했습니다.");
+}
 const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -66,9 +71,109 @@ function newCode() {
   crypto.getRandomValues(a);
   return String(a[0] % 1000000).padStart(6, "0");
 }
+// Only fixed, reviewed messages are suitable for the classroom display.
+const attendanceNotices = new Set([
+  "같은 날의 복귀 예정 시각을 입력하세요",
+  "거절 사유를 입력하세요",
+  "교사 권한이 필요합니다",
+  "교사 이메일을 확인하세요.",
+  "기간·학년을 확인하세요 (최대 371일)",
+  "날짜는 바꿀 수 없습니다. 새 회차로 만드세요",
+  "날짜를 먼저 선택하세요.",
+  "날짜를 확인하세요",
+  "다른 변경이 있습니다. 새로고침 후 다시 처리하세요",
+  "다른 재적 또는 출석 이력이 있어 거절할 수 없습니다. 명단 수정을 사용하세요",
+  "다른 출석 변경이 있습니다. 다시 불러오세요",
+  "담당 학급 배정이 필요합니다.",
+  "담당 학급이 배정되지 않은 계정입니다.",
+  "등교 시각 이후의 이동을 입력하세요",
+  "등록 QR의 정보가 올바르지 않아요. 선생님께 새 QR을 요청하거나 직접 입력해 주세요.",
+  "먼저 이 이메일의 교사 로그인 계정을 만들어 주세요.",
+  "먼저 출석 또는 지각을 확인하세요",
+  "명단 버전이 다릅니다. 새로고침하세요",
+  "명단 형식을 확인하세요",
+  "명단을 입력하세요",
+  "명단이 바뀌었거나 미리보기가 만료되었습니다. 다시 확인하세요",
+  "미래 날짜는 처리할 수 없습니다",
+  "미리보기를 다시 실행하세요",
+  "미리보기를 만든 계정으로 적용하세요",
+  "사유를 입력하세요",
+  "상태와 사유를 확인하세요",
+  "상태와 정정 사유를 확인하세요",
+  "새 화면에서 출석 시작일과 사유를 확인해 명단을 확정하세요",
+  "수강 기간은 시간표 적용 기간 안이어야 합니다",
+  "수강생을 1명 이상 선택하세요",
+  "수강생을 1명 이상 선택하세요.",
+  "수강생을 선택하세요",
+  "수강생이 중복되었습니다",
+  "수업 날짜에 재적 중인 승인된 학생을 선택하세요",
+  "수업 명단에 없는 학생입니다",
+  "수업 조회 기간은 최대 62일입니다",
+  "수업 회차가 없습니다",
+  "수업을 다시 선택하세요",
+  "수업이 바뀌었습니다. 다시 불러오세요",
+  "승인 대기 학생이 아닙니다. 명단을 새로고침하세요",
+  "승인된 학생 명단에서 수강생을 선택하세요",
+  "시간표가 바뀌었습니다. 다시 불러오세요",
+  "연결 권한을 확인하세요",
+  "오늘까지 최대 62일 이내로 조회 기간을 선택하세요.",
+  "올해 또는 다음 학년도를 선택하세요.",
+  "외출 복귀를 먼저 확인하세요",
+  "외출 중일 때만 복귀할 수 있습니다",
+  "외출일 때만 복귀 예정 시각을 입력하세요",
+  "요일을 선택하세요.",
+  "요청 식별자 충돌",
+  "요청 식별자가 필요합니다",
+  "이 날짜의 출석 대상 학생이 아닙니다",
+  "이 회차의 대상 학생이 아닙니다",
+  "이동 기록이 있는 날은 출석 또는 지각을 유지하세요",
+  "이동 날짜와 시각을 확인하세요",
+  "이동 상태가 바뀌었습니다. 새로고침하세요",
+  "이동 종류와 사유를 확인하세요",
+  "이메일 또는 비밀번호를 확인하세요",
+  "이미 외출 또는 조퇴 상태입니다",
+  "이미 조퇴 상태입니다",
+  "이전 이동 이후 시각을 입력하세요",
+  "인쇄할 학생이 없습니다",
+  "자가가입 승인 대기 학생만 거절할 수 있습니다",
+  "접수 시작 ≤ 지각 시작 < 접수 마감 순서로 설정하세요.",
+  "조퇴·하교 이후에는 교사가 직전 이동을 취소한 뒤 다시 처리하세요",
+  "조회 종류를 확인하세요.",
+  "지원하지 않는 처리입니다",
+  "최대 371일 범위를 지정하세요",
+  "출석 대상일이 아닙니다",
+  "출석 대상일이 아닙니다. 휴업일 수업 허용을 확인하세요",
+  "출석 상태와 사유를 입력하세요",
+  "출석 시작일을 확인하세요",
+  "출석 처리된 회차는 시간을 바꿀 수 없습니다. 휴강 후 별도 회차를 만드세요",
+  "취소할 이동 기록이 없습니다",
+  "학교 관리자는 담당 반을 배정할 필요가 없습니다.",
+  "학년도·학년·반을 확인하세요.",
+  "학년도가 다른 시간표는 새로 만드세요",
+  "학생을 찾을 수 없습니다",
+  "확정 사유를 입력하세요",
+  "휴강 회차는 출석을 정정할 수 없습니다",
+  "휴강을 해제한 뒤 명단을 조정하세요",
+]);
+function attendanceNotice(error) {
+  const message = typeof error?.message === "string" ? error.message : "";
+  if (attendanceNotices.has(message)) return message;
+  if (/^[0-9]{1,6}번째 줄의 학번과 이름을 확인하세요$/.test(message)) return message;
+  if (/^(중복 학번|같은 학번|명단 버전|승인 대기 학생의|재적 상태|재적 종료일)/.test(message))
+    return "학번 중복, 재적 기간과 명단 변경 여부를 확인하고 미리보기를 다시 실행하세요.";
+  if (error?.status === 429 || /too many requests/i.test(message))
+    return "요청이 많습니다. 잠시 후 다시 시도하세요.";
+  if (error?.code === "42501" || /permission denied|row.level security|권한|배정/.test(message))
+    return "이 작업을 할 권한이 없습니다. 담당 학급과 계정을 확인하세요.";
+  if (error?.status === 401 || /jwt|session expired/i.test(message))
+    return "로그인 상태를 확인한 뒤 다시 로그인하세요.";
+  if (/failed to fetch|networkerror|timeout/i.test(message))
+    return "인터넷 연결을 확인하고 새로고침한 뒤 기록 상태를 확인하세요.";
+  return "처리 결과를 확인할 수 없습니다. 새로고침 후 기록을 확인하세요.";
+}
 async function rpc(name, args) {
   const { data, error } = await sb.rpc(name, args);
-  if (error) throw new Error(error.message);
+  if (error) throw error;
   if (data?.ok === false) throw new Error(data.message || data.error);
   return data;
 }
@@ -77,7 +182,7 @@ async function run(button, fn) {
   try {
     return await fn();
   } catch (e) {
-    toast(e.message || "처리에 실패했습니다");
+    toast(attendanceNotice(e));
   } finally {
     if (button) button.disabled = false;
   }
@@ -334,7 +439,7 @@ $("editForm").onsubmit = async (e) => {
     await editSubmit();
     $("editor").close();
   } catch (e) {
-    $("editError").textContent = e.message;
+    $("editError").textContent = attendanceNotice(e);
   } finally {
     $("editSave").disabled = false;
   }
@@ -840,7 +945,7 @@ $("btnSaveSettings").onclick = async () => {
     })
     .eq("id", 1);
   if (!error) {schoolName = $("sSchool").value.trim();await loadDashboardTiming();}
-  toast(error ? "저장 실패: " + error.message : "설정을 저장했어요");
+  toast(error ? attendanceNotice(error) : "설정을 저장했어요");
 };
 $("btnGenSignup").onclick = () => {
   $("sSignupCode").value = newCode();
@@ -882,7 +987,7 @@ $("btnWriteNfc").onclick = async () => {
     });
     toast("스티커에 기록했어요! 다음 스티커는 버튼을 다시 누르세요");
   } catch (e) {
-    toast("기록 실패: " + e.message);
+    toast("스티커에 기록하지 못했습니다. NFC 권한과 스티커 위치를 확인하세요.");
   }
 };
 const fmtDT = (v) =>
