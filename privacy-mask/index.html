@@ -2,10 +2,10 @@
 <html lang="ko" data-engine="browser">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-mdGBefHYnD1ObrE0g/qMICqwQHQwG+k2ub0iGe/vWv8=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-uY1IXacoss26mZpBKPNg0+ZsBAdiVFxaWbwJIyt8g/4=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>개인정보 가리기 · 콩연구소</title>
+<title>개인정보 가리기 · 엑셀 검토판 | 콩연구소</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:light;--pine:#116452;--deep:#104c41;--ink:#192f2b;--muted:#5a6e68;--border:#d7e2db;--paper:#fff;--wash:#e7f4ec;--back:#f5f7f4;--teal:#085e4c;--blue:#385f94;--amber:#8a5410}
 body,button,input,textarea{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-size:14px;color:var(--ink);letter-spacing:-.025em}
@@ -147,6 +147,19 @@ dialog .tip{font-size:12px;margin:13px 0 0}
 .endButtons{flex-wrap:wrap}
 @media(max-width:760px){.xlBanner{gap:8px;padding:14px}.bookBadge{display:none}.xlBanner>div:nth-child(2){width:100%}.xlBanner .grow{display:none}.xlBanner button{flex:1}.xlBanner p{font-size:13px}#bookSummary{font-size:13px;width:100%;order:5}#sheetNote{font-size:12px}.bookBar{gap:5px}.picks{gap:7px}.picks label{font-size:13px}#sheetMode #sheetPick{max-width:54%}#sheetMode .picks select{font-size:13px;padding:5px}#sheetTable{max-height:370px}#sheetTable th,#sheetTable td{padding:8px 7px;min-width:114px}.paging{justify-content:space-between}.paging button{font-size:13px}#xlReview{width:100%}#saveBook{width:100%;font-size:14px}}
 
+
+.xlPlan{padding:12px 15px;margin:12px 0;background:#fff8e9;color:#594323;border:1px solid #e6d6ad;border-radius:12px;font-size:13.5px;line-height:1.65}
+.xlPlan div+div,.xlPlan details{margin:4px 0 0}
+.xlPlan .caution{font-weight:700;color:#784315}
+.xlPlan details{max-height:165px;overflow:auto}
+.xlPlan summary{cursor:pointer;font-weight:600;color:var(--pine)}
+.xlPlan details p{margin:6px 0 4px;padding-left:7px;border-left:2px solid #d8c093;color:#554627;font-size:13px;white-space:pre-wrap}
+#sheetTable td.affected{background:#fff3da;color:#7d4914}
+#sheetTable td.formula{overflow-wrap:anywhere}
+#finalDialog{overscroll-behavior:contain}
+#formulaRow{color:#80490c;font-weight:600}
+@media(max-width:560px){dialog{padding:16px}.xlPlan{padding:10px 12px}.endButtons button{min-height:40px}.bookBar.picks label{max-width:100%}}
+
 </style>
 </head>
 <body>
@@ -175,16 +188,16 @@ dialog .tip{font-size:12px;margin:13px 0 0}
 <section class="hero">
 <div><h1>개인정보 가리기</h1>
 <p>기록을 공유하기 전에 이름과 학번을 가명으로 바꾸고, 남은 단서를 확인하세요.</p></div>
-<div class="engine"><i></i><span id="engineName">브라우저 규칙 검사</span></div>
+<div class="engine"><i></i><span id="engineName">브라우저 규칙 검사 · 엑셀 검토판</span></div>
 </section>
 <noscript>이 파일을 최신 Chrome 또는 Edge 브라우저에서 열어 주세요.</noscript>
 <div id="alert" role="alert" hidden></div>
 <div class="xlBanner" id="xlBanner"><div class="bookBadge"><svg><use href="#folder"/></svg></div>
-<div><b>엑셀 명단 한 번에 가리기</b><p>여러 시트의 학번과 이름을 연결해 가리고, 표와 수식을 유지한 XLSX 사본을 만듭니다.</p></div>
+<div><b>엑셀 명단 한 번에 가리기</b><p>여러 시트의 학번과 이름을 연결해 가리고, 서식과 수식 변경 내역을 확인한 뒤 XLSX 사본을 저장해요.</p></div>
 <div class="grow"></div><button class="outline" id="demoExcel">30명 예시</button><button class="primary" id="openExcel">엑셀 열기</button></div>
 <section class="panel sheetMode" id="sheetMode" hidden>
 <div class="bookBar"><h2>엑셀 일괄 처리</h2><span id="bookSummary" aria-live="polite"></span><div class="grow"></div><button class="bare under" id="xlNew">새로 입력</button><button class="soft" id="xlOpen">다른 파일</button></div>
-<p id="sheetNote"></p><details id="bookIssues" hidden></details>
+<p id="sheetNote"></p><div id="bookPlan" class="xlPlan" hidden></div><details id="bookIssues" hidden></details>
 <div class="bookBar picks"><select id="sheetPick" aria-label="시트 선택"></select><label>제목 행 <select id="headerPick" aria-label="열 제목이 있는 행"></select></label>
 <div class="grow"></div><button class="bare" id="hideAll">원문 숨기기</button><button class="outline" id="xlSwitch">원문 비교</button></div>
 <div id="sheetTable" tabindex="0" translate="no"></div>
@@ -235,10 +248,11 @@ dialog .tip{font-size:12px;margin:13px 0 0}
 <div class="line"><span class="step">03</span><h2 id="titleFinal">내보내기 전 확인</h2><div class="grow"></div>
 <button class="bare closer" aria-label="닫기"><svg><use href="#cross"/></svg></button></div>
 <p id="findings" role="status"></p>
-<p id="xlCheck" hidden></p><div id="finalText" translate="no" tabindex="0"></div>
+<p id="xlCheck" hidden></p><div id="planFinal" class="xlPlan" hidden></div><div id="finalText" translate="no" tabindex="0"></div>
 <div class="confirm"><label id="overrideRow" hidden><input id="override" type="checkbox"><span>표시된 부분이 개인정보가 아님을 원문과 대조했어요.</span></label>
 <label><input id="confirm" type="checkbox"><span>가린 결과를 직접 읽고, 빠진 이름이나 개인을 알아볼 만한 단서가 없는지 확인했어요.</span></label>
-<label id="confirmBook" hidden><input id="checkStructure" type="checkbox"><span>시트 이름·숨긴 셀과 수식 안의 정보도 확인했어요. 엑셀 사본은 다시 계산되며, 학번으로 계산하는 수식은 결과가 달라질 수 있어요.</span></label></div>
+<label id="confirmBook" hidden><input id="checkStructure" type="checkbox"><span>시트 이름과 숨긴 셀, 수식, 남겨 둔 숫자를 확인했어요.</span></label>
+<label id="formulaRow" hidden><input id="confirmFormulas" type="checkbox"><span id="formulaConsent"></span></label></div>
 <div class="endButtons">
 <button class="bare closer">돌아가기</button><div class="grow"></div>
 <button class="outline" id="save" disabled><svg><use href="#down"/></svg>TXT 저장</button>
@@ -255,7 +269,9 @@ dialog .tip{font-size:12px;margin:13px 0 0}
 <p>결과를 다시 검사해요. 검사에서 빠진 이름, 별칭, 가족 관계, 희귀한 활동이나 사건 등으로도 학생을 알아볼 수 있어요. 직접 검토한 뒤 필요한 부분만 사용하세요. 가명 처리만으로 익명성이 보장되지는 않아요.</p>
 <h3>여러 학생의 엑셀 명단 처리</h3>
 <p>‘엑셀 열기’로 XLSX 한 개를 선택하면 모든 시트를 함께 읽어요. 제목 행과 각 열의 설정을 확인하세요. ‘학생’과 ‘학번’ 열을 지정하면 같은 학번끼리 같은 가명 번호를 씁니다. 학년·반·번호가 따로 적힌 경우에도 조합해 봅니다. 학번이 없거나 한 학번에 여러 이름이 있으면 연결 안내를 확인하세요. 원래 행 순서만으로 알아볼 수 있는지도 살펴보세요.</p>
-<p>표에서 ‘원문 비교’로 바뀐 셀을 확인하고 ‘전체 시트 확인 · 저장’을 누르세요. 숨긴 행·열·시트의 값도 검사합니다. 표의 위치, 셀 서식, 병합, 열 너비, 수식은 유지하되 수식의 저장된 결과·문서 속성·링크·필터 조건을 비웁니다. 바뀐 셀 안의 부분 글꼴이나 줄바꿈은 달라질 수 있어요. 학번으로 조회·계산하는 식은 재계산 결과를 직접 확인하세요.</p>
+<p>표의 위치, 셀 서식, 병합과 열 너비를 유지하고 가명에도 기존 부분 글꼴을 적용해요. 문자 경계를 맞출 수 없는 셀은 기본 글꼴로 바뀔 수 있어요. 사본에서는 이전 수식 결과와 작성자 등 문서 속성, 링크, 필터 조건을 지워요.</p>
+<p>수식 변경 목록에서 영향을 받는 셀을 확인하세요. 직접 참조와 일치 여부를 확인한 학번 조회는 유지해요. 숫자 학번만 세던 COUNT는 COUNTA로 바꿔요. 가린 값으로 연산하거나 참조를 확인할 수 없는 수식은 동의한 경우에만 사본에서 [계산 제외]로 바꿔요. 수식의 실제 결과는 사본을 엑셀에서 열어 다시 확인하세요. TXT에는 수식과 결과가 포함되지 않아요.</p>
+<p>학번과 같은 숫자라도 명확한 점수 열이나 단위가 있는 측정값이면 남길 수 있어요. 실제 학번이라면 ‘직접 추가’로 가려 주세요. 원문 순서와 점수로 학생을 유추할 수 있으니 필요한 열만 공유하세요. 시트명과 숨긴 셀도 직접 확인하세요. 특히 명단에 없는 사람의 이름은 놓칠 수 있어요.</p>
 <p>시트명·수식·머리말을 자동으로 바꾸지는 않아요. 가릴 값이 남거나 그림, 메모, 피벗, 외부 연결, 편집 보호 등 지원하지 않는 요소가 있으면 엑셀 저장을 중단합니다. XLSX 한도는 12 MB, 압축 해제한 XML 24 MB, 40개 시트, 6만 셀, 80만 자, 탐지 구간 12,000곳입니다. 구형 XLS·XLSM은 지원하지 않아요.</p>
 <h3>그 밖의 파일과 보관 범위</h3>
 <p>HWP 5 일반 문서와 HWPX·DOCX의 본문, PDF 문자층(최대 80쪽)을 읽어요. 복잡한 표나 특수 글꼴은 순서가 바뀌거나 빠질 수 있어요. 사진·스캔·주석·수식·숨은 정보는 검사 범위에서 빠질 수 있어요. 출처를 신뢰할 수 있는 자료만 여세요. 암호나 배포용 설정이 있는 문서는 지원하지 않아요.</p>
@@ -947,7 +963,7 @@ async function loadExcel(a){
         safe(ci>=0&&ci<512&&!row.cells.has(ci),'512열 이내의 일반 표를 사용해 주세요.');
         safe(ref===abc(ci)+ri,'셀 주소가 없는 문서는 엑셀에서 XLSX로 다시 저장한 뒤 열어 주세요.');
         const normalized=normalize(xDecode(v)),flat=normalized.replace(/[\n\t]/g,' ');
-        const cell={ci,ref,row,tab,flat,original:normalized,isFormula:!!f,hidden:tab.hidden||isHidden(r)||hidden.has(ci),hits:[]};
+        const cell={ci,ref,row,tab,flat,original:normalized,isFormula:!!f,formula:f?.textContent||'',specialFormula:!!f&&(!!f.getAttribute('ref')||!!f.getAttribute('si')||!['normal',null].includes(f.getAttribute('t'))),numeric:!f&&(!type||type==='n')&&Number.isFinite(Number(value)),hidden:tab.hidden||isHidden(r)||hidden.has(ci),hits:[]};
         if(cell.hidden)b.hidden++;
         row.cells.set(ci,cell);tab.cols.add(ci);
       }
@@ -991,6 +1007,9 @@ function roster(b){
       for(const c of r.cells.values()){
         c.hits=[];c.role=r.ri>tab.header&&!c.isFormula?tab.types.get(c.ci):'';
         const val=c.flat.trim();
+        if((c.role==='SID'||c.role==='STUDENT')&&summaryLabel(val))c.role='';
+        if(/^(?:-|없음|해당없음|미기재)$/.test(val))c.role='';
+        c.quantity=plainNumber(c,c.flat);
         if(!val||!c.role)continue;
         const h=headKey(tab.labels.get(c.ci));
         values[h]=val;
@@ -1029,6 +1048,13 @@ function roster(b){
   const phrases=new Map();
   for(const [m,persons] of byName)if(m.length>=2&&m.length<=100)phrases.set(m,{kind:'STUDENT',persons});
   for(const [id,persons] of ids)if(id.length>=4&&id.length<=40)phrases.set(id,{kind:'SID',persons});
+  // A visitor may appear once with a role, then again in a different sheet without it.
+  for(const c of b.cells)if(!c.role&&!c.isFormula){
+    for(const h of contextualPeople(c.flat)){
+      const name=c.flat.slice(h.s,h.e);
+      if(name.length>=3&&!phrases.has(name))phrases.set(name,{kind:'PERSON',persons:new Set()});
+    }
+  }
   const sorted=[...phrases.keys()].sort((u,v)=>v.length-u.length);
   safe(sorted.length<=5000,'명단이 너무 길어요. 통합 문서를 나누어 주세요.');
   const match=sorted.length?new RegExp(sorted.map(v=>v.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('|'),'g'):null;
@@ -1053,7 +1079,9 @@ async function excelScan(b,manual,ver){
   for(const c of b.cells){
     if(!c.flat.trim())continue;
     const {row:r,flat:v}=c,subject=v.trim();
-    const local=[];
+    const local=contextualPeople(v);
+    const numericView=!c.role&&!c.quantity?measurementView(v):v;
+    c.mixedMeasurement=numericView!==v;
     while(j<pcHits.length&&pcHits[j].s<c.e){
       const h=pcHits[j++];if(h.s>=c.s&&h.e<=c.e)local.push({s:h.s-c.s,e:h.e-c.s,k:h.k});
     }
@@ -1061,19 +1089,21 @@ async function excelScan(b,manual,ver){
       const start=v.indexOf(subject);
       c.hits=[{s:start,e:start+subject.length,k:c.role}];
     }else{
-      if(match)for(const m of v.matchAll(match)){
+      if(c.quantity&&manual.some(w=>v.includes(w)))c.quantity=false;
+      if(match&&!c.quantity)for(const m of v.matchAll(match)){
         const {kind}=phrases.get(m[0]);
         if(kind==='SID'&&(/[\d.]/.test(v[m.index-1]||'')||/^(?:\d| *(?:ppm|mL|원|mol|명|회))/.test(v.slice(m.index+m[0].length))))continue;
         local.push({s:m.index,e:m.index+m[0].length,k:kind});
       }
-      c.hits=subjectSpans(v,manual,local);
+      c.hits=subjectSpans(v,manual,local).filter(h=>!(h.k==='SID'&&(c.quantity||numericView.slice(h.s,h.e)==='•••••')&&!manual.some(w=>v.includes(w))));
     }
     for(const h of c.hits){
       const val=v.slice(h.s,h.e),record=phrases.get(val);
       h.s+=c.s;h.e+=c.s;h.cell=c;h.person=0;
       if((h.k==='STUDENT'||h.k==='SID')&&c.role===h.k&&(val===r.name||val===r.sid))h.person=r.person;
       else if(record&&!['GUARDIAN','TEACHER','SCHOOL','PHONE','EMAIL','ADDRESS','BIRTH'].includes(c.role)){
-        if(record.persons.has(r.person))h.person=r.person;
+        if(record.kind==='PERSON')h.k='PERSON';
+        else if(record.persons.has(r.person))h.person=r.person;
         else if(record.persons.size===1)h.person=[...record.persons][0];
         else issue(r,'본문의 이름이나 학번이 모호해 별도 가명을 썼어요.');
         h.k=h.person?record.kind:record.kind==='SID'?'CUSTOM':'PERSON';
@@ -1110,14 +1140,15 @@ function cellText(c,original=false){
 }
 async function excelCheck(b,ver){
   const risks=[];let n=0,y=0,sawHigh=false;
-  const high=new Set(['KR_RRN','KR_FRN','KR_DRIVER_LICENSE','KR_BRN','KR_PASSPORT','PHONE','EMAIL','ACCOUNT']);
+  const high=strongXL;
   const tokens=new Set(groups.filter(g=>g.on).map(g=>g.token));
   for(const c of b.cells){
     const v=cellText(c),start=c.s+y;
     y+=v.length-c.flat.length;
     const chk=v.replace(/\[[가-힣]+\d{2,5}\]/g,t=>tokens.has(t)?'•'.repeat(t.length):t);
     if(c.hits.some(h=>!h.group.on)){risks.push({s:start,e:start+v.length});if(c.hits.some(h=>!h.group.on&&high.has(h.k)))sawHigh=true;}
-    const others=chk.trim()&&!/^[• ]+$/.test(chk)?subjectSpans(chk,manual):[];
+    const numericView=c.mixedMeasurement?measurementView(chk):chk;
+    const others=chk.trim()&&!/^[• ]+$/.test(chk)?subjectSpans(chk,manual,contextualPeople(chk)).filter(h=>!(h.k==='SID'&&(c.quantity||numericView.slice(h.s,h.e)==='•••••'))):[];
     for(const h of others){risks.push({s:start+h.s,e:start+h.e});if(high.has(h.k))sawHigh=true;}
     if(++n%2000===0){await new Promise(r=>setTimeout(r,0));safe(ver===revision,'검사가 취소되었어요.');}
   }
@@ -1167,39 +1198,332 @@ async function excelZip(parts){
   ee.setUint16(8,parts.size,true);ee.setUint16(10,parts.size,true);ee.setUint32(12,cdlen,true);ee.setUint32(16,offset,true);
   return concatBytes([...files,...directory,end],offset+cdlen+22);
 }
-function changeCell(cell,value,source=null){
-  const doc=cell.ownerDocument;
-  for(const ch of Array.from(cell.children))if(['is','v','f'].includes(ch.localName))ch.remove();
-  const root=doc.createElementNS(cell.namespaceURI,'is');
-  if(source){
-    for(const child of Array.from(source.children)){
-      if(['r','t'].includes(child.localName))root.append(doc.importNode(child,true));
-    }
-  }else{
-    const t=doc.createElementNS(cell.namespaceURI,'t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
-    t.textContent=value.replace(/_x[0-9A-Fa-f]{4}_/g,s=>'_x005F_'+s.slice(1));root.append(t);
+function changeCell(cell,value,source=null,record=null){
+  const doc=cell.ownerDocument,make=tag=>doc.createElementNS(cell.namespaceURI,tag);
+  const root=make('is'),input=source||all(cell,'is')[0];
+  function write(parent,text){
+    const t=make('t');
+    t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+    t.textContent=text.replace(/_x[0-9A-Fa-f]{4}_/g,s=>'_x005F_'+s.slice(1))
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,s=>'_x'+s.charCodeAt(0).toString(16).padStart(4,'0')+'_');
+    parent.append(t);
   }
+  if(source&&!record){
+    // Shared strings without edits can retain their original run boundaries.
+    for(const child of source.children)if(['r','t'].includes(child.localName))root.append(doc.importNode(child,true));
+  }else{
+    const runs=record&&input?Array.from(input.children).filter(n=>n.localName==='r'):[];
+    const texts=runs.map(r=>normalize(xDecode(all(r,'t').map(t=>t.textContent).join(''))));
+    // Use only the approved string for output. Never copy a replaced text node.
+    if(runs.length&&texts.join('')===record.original&&value===cellText(record,true)){
+      const edits=record.hits.filter(h=>h.group.on);
+      let pos=0,shift=0,j=0,prev=0;
+      for(let i=0;i<runs.length;i++){
+        pos+=texts[i].length;
+        while(j<edits.length&&edits[j].e-record.s<=pos){
+          const h=edits[j++];shift+=h.group.token.length-(h.e-h.s);
+        }
+        // A replacement spanning multiple runs keeps their relative style lengths.
+        let end=pos+shift;
+        const hit=edits[j];
+        if(hit&&hit.s-record.s<pos){
+          const start=hit.s-record.s;
+          end=start+shift+Math.round((pos-start)*hit.group.token.length/(hit.e-hit.s));
+        }
+        if(end<=prev)continue;
+        if(/[\uDC00-\uDFFF]/.test(value.charAt(end)))end++;
+        const run=make('r'),style=Array.from(runs[i].children).find(n=>n.localName==='rPr');
+        if(style&&!style.textContent.trim()&&!all(style,'t').length)run.append(doc.importNode(style,true));
+        write(run,value.slice(prev,end));root.append(run);prev=end;
+      }
+    }
+    // Cross-run Unicode composition or split Excel escapes may invalidate offsets.
+    if(!root.firstChild||xDecode(stringsOf(root))!==value){root.replaceChildren();write(root,value);}
+    safe(xDecode(stringsOf(root))===value,'셀 서식을 적용한 결과가 검토한 값과 달라 저장을 중단했어요.');
+  }
+  for(const ch of Array.from(cell.children))if(['is','v','f'].includes(ch.localName))ch.remove();
   cell.setAttribute('t','inlineStr');cell.insertBefore(root,cell.firstChild);
 }
-function checkLeftovers(parts,groups){
-  const words=[...new Set(groups.filter(g=>g.on&&g.k!=='CLASS'&&g.value.trim().length>=2).map(g=>g.value.trim()))];
-  const wordsOnly=words.filter(w=>!(/^\d{1,4}$/.test(w)));
-  const rules=[];
-  for(let i=0;i<wordsOnly.length;i+=500)rules.push(new RegExp(wordsOnly.slice(i,i+500).map(w=>w.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('|')));
+
+// Build a conservative dependency plan. Never evaluate workbook code or trust cached results.
+function planFormulas(b){
+  const clear=new Map(),rewrite=new Map(),blocked=[],plan={clear,rewrite,blocked};
+  const sheets=new Map(),deps=new Map(),aliases=new Set(),changed=new Set(),queue=[];
+  const fail=msg=>reason(blocked,msg);
+  function flag(c,why){
+    if(why&&!clear.has(c)){clear.set(c,why);queue.push(c);}
+    if(!why&&!changed.has(c)){changed.add(c);queue.push(c);}
+  }
+  function watch(input,output){
+    if(!input||(!input.isFormula&&!changed.has(input)))return;
+    if(!deps.has(input))deps.set(input,new Set());
+    deps.get(input).add(output);
+  }
+  for(const tab of b.sheets)sheets.set(tab.name.toUpperCase(),new Map());
+  for(const c of b.cells){
+    sheets.get(c.tab.name.toUpperCase()).set(c.ref,c);
+    if(c.hits.some(h=>h.group.on))flag(c);
+  }
+  // Check literal data separately from sheet qualifiers and row addresses.
+  const labels=new Set('정상 합격 불합격 미제출 제출 완료 미완료 인정 미인정 합계 평균 우수 양호 보통 미흡 결석 출석 지각 조퇴 결시 결측 학번 성명 이름 연락처 전화번호 미입력 해당없음 없음 확인 확인필요 이수 미이수 재시험 통과 미통과 성공 실패 이동 상 중 하'.split(' '));
+  const known=compileWords(groups);
+  function sensitive(q){
+    const strings=Array.from(q.matchAll(/"((?:[^"]|"")*)"/g),m=>m[1].replace(/""/g,'"'));
+    const body=q.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'!/g,' ');
+    if(/(?<![\w$])\d{5,}(?!\w)/.test(body)||/01[016789][ .-]?\d{3,4}[ .-]?\d{4}/.test(body))return true;
+    if(!strings.length)return false;
+    const text=normalize(xDecode(strings.join('\n')));
+    if(known(text)||/\d{5,}/.test(text)||subjectSpans(text).some(h=>!labels.has(text.slice(h.s,h.e))))return true;
+    // Keep separate alternatives separate. Also check adjacent literal fragments joined with &.
+    const joined=normalize(xDecode(q.replace(/"\s*&\s*"/g,'')));
+    if(/"[^"]*\d{5,}[^"]*"/.test(joined)&&q.includes('&'))return true;
+    return [...joined.matchAll(/"((?:[^"]|"")*)"/g)].some(m=>
+      (m[1].match(/[가-힣]{2,4}/g)||[]).some(w=>commonLast.includes(w[0])&&!boring.has(w)&&!labels.has(w)));
+  }
+  const inspected=new Set();
+  function inspect(q,where){
+    if(inspected.has(q))return;
+    inspected.add(q);
+    if(q.length>16384){fail('분석 범위를 넘는 수식');return;}
+    if(/(?:WEBSERVICE|HYPERLINK|RTD|DDE|IMAGE|STOCKHISTORY|IMPORTXML)\s*\(|\[[0-9]+\]|(?:https?|file):\/\/|\|.*!/i.test(q)){
+      fail('외부 참조 수식');return;
+    }
+    if(sensitive(q))fail(where+'에 이름·학번·연락처 후보가 있어요. 원본에서 제거해 주세요.');
+  }
+  for(const doc of b.cache.values()){
+    for(const tag of ['definedName','formula','formula1','formula2','calculatedColumnFormula','totalsRowFormula']){
+      for(const n of all(doc,tag))inspect(n.textContent,'이름 정의 또는 표·유효성 수식');
+    }
+  }
+  // Supported references are ordinary cells and bounded rectangles in this workbook.
+  const ref=/(?:(?:'((?:[^']|'')+)'|([\w가-힣.]+))!)?\$?([A-Z]{1,3})\$?([1-9]\d{0,6})(?:\s*:\s*\$?([A-Z]{1,3})\$?([1-9]\d{0,6}))?(?![\w.(])/iy;
+  const token=/"(?:[^"]|"")*"|[a-z_][a-z_0-9.]*|(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?|[\s(),+\-*/^%&=<>]/iy;
+  const allowed=/^(?:ABS|AND|AVERAGEA?|AVERAGEIFS?|CEILING|CHAR|CHOOSE|CLEAN|CONCAT(?:ENATE)?|COUNTA?|COUNTBLANK|COUNTIFS?|DATE|DAY|EXACT|FALSE|FIND|FLOOR|HLOOKUP|IF|IFERROR|IFNA|IFS|INDEX|INT|IS(?:BLANK|ERROR|ERR|NA|NUMBER|TEXT)|LARGE|LEFT|LEN|LOOKUP|LOWER|MATCH|MAX|MEDIAN|MID|MIN|MOD|MONTH|NOT|OR|POWER|PRODUCT|RANK(?:\.EQ)?|REPLACE|RIGHT|ROUND(?:DOWN|UP)?|ROW|ROWS|SEARCH|SMALL|SQRT|STDEV(?:\.[PS])?|SUBSTITUTE|SUBTOTAL|SUM|SUMIFS?|SUMPRODUCT|TEXT|TEXTJOIN|TODAY|TRIM|TRUE|UPPER|VALUE|VLOOKUP|YEAR)$/;
+  let budget=1500000;
+  function parse(c){
+    const q=c.formula,refs=[];let shape='';
+    for(let pos=0;pos<q.length;){
+      ref.lastIndex=token.lastIndex=pos;
+      const m=ref.exec(q);
+      if(m){
+        const sheet=sheets.get((m[1]?.replace(/''/g,"'")||m[2]||c.tab.name).toUpperCase());
+        const a=xCol(m[3].toUpperCase()),z=m[5]?xCol(m[5].toUpperCase()):a,r=+m[4],t=+(m[6]||m[4]);
+        if(!sheet||a>z||r>t||z>=512)return null;
+        shape+='@'+refs.length;refs.push({sheet,a,z,r,t});
+        pos=ref.lastIndex;continue;
+      }
+      const part=token.exec(q);if(!part)return null;
+      const v=part[0].toUpperCase();
+      if(/^[A-Z_]/.test(v)&&(!allowed.test(v)||(!/^(TRUE|FALSE)$/.test(v)&&q[token.lastIndex]!=='(')))return null;
+      shape+=v[0]==='"'?'~':v.trim();
+      pos=token.lastIndex;
+    }
+    return {refs,shape};
+  }
+  function collect(range){
+    const {sheet,a,z,r,t}=range,out=[];
+    budget-=(t-r+1)*(z-a+1);
+    if(budget<0){fail('수식 참조 범위가 너무 커서 확인할 수 없어요.');return out;}
+    for(let row=r;row<=t;row++)for(let col=a;col<=z;col++){
+      const v=sheet.get(abc(col)+row);if(v)out.push(v);
+    }
+    return out;
+  }
+  const sid=v=>v&&v.role==='SID'&&v.hits.length===1&&v.hits[0].group.on&&v.hits[0].person&&v.hits[0].group.token===cellText(v);
+  function lookup(c,refs,col){
+    const [key,tab]=refs;
+    if(key.a!==key.z||key.r!==key.t||col<1||col>tab.z-tab.a+1)return false;
+    const [k]=collect(key);if(!sid(k))return false;
+    const keys=collect({...tab,z:tab.a});
+    // Preserve exact matching only when the transformed key selects the same unique source row.
+    if(keys[0]&&keys[0].row.ri===keys[0].tab.header&&colType(keys[0].flat)==='SID')keys.shift();
+    if(!keys.every(sid))return false;
+    const hits=keys.filter(v=>cellText(v)===cellText(k)||v.flat===k.flat);
+    if(hits.length!==1||hits[0].flat!==k.flat||hits[0].numeric!==k.numeric||cellText(hits[0])!==cellText(k))return false;
+    aliases.add(c);watch(tab.sheet.get(abc(tab.a+col-1)+hits[0].row.ri),c);return true;
+  }
+  for(const c of b.cells){
+    if(!c.isFormula)continue;
+    inspect(c.formula,'시트 '+(c.tab.index+1)+' '+c.ref+' 수식');
+    if(c.specialFormula||!c.formula.trim())fail('공유·배열 또는 특수 수식은 일반 수식으로 바꿔 주세요.');
+    if(blocked.length)return plan;
+    const parsed=parse(c);
+    if(!parsed){flag(c,'참조 범위를 확인할 수 없는 수식');continue;}
+    const {shape,refs}=parsed;
+    if(shape==='COUNT(@0)'){
+      const values=collect(refs[0]);
+      if(values.length&&values.every(v=>v.numeric&&sid(v))){
+        rewrite.set(c,c.formula.replace(/^\s*COUNT/i,'COUNTA'));continue;
+      }
+    }
+    const match=shape.match(/^VLOOKUP\(@0,@1,(\d+),(?:FALSE(?:\(\))?|0)\)$/);
+    if(match&&lookup(c,refs,+match[1]))continue;
+    if(shape==='@0'&&refs[0].a===refs[0].z&&refs[0].r===refs[0].t)aliases.add(c);
+    for(const range of refs)for(const input of collect(range))watch(input,c);
+    if(blocked.length)return plan;
+  }
+  // Direct references may display the new label. Numeric/text operations on that label cannot be trusted.
+  let cursor=0;
+  function propagate(){
+    while(cursor<queue.length){
+      const input=queue[cursor++];
+      for(const c of deps.get(input)||[]){
+        if(clear.has(input))flag(c,'제외된 수식 참조');
+        else if(aliases.has(c))flag(c);
+        else flag(c,'가려진 값으로 계산');
+      }
+    }
+  }
+  propagate();
+  // A formula can itself generate an identifier without reading a marked input.
+  for(const c of b.cells)if(c.isFormula&&c.row.ri>c.tab.header&&c.tab.types.get(c.ci)&&
+    !rewrite.has(c)&&!changed.has(c))flag(c,'개인정보 열에서 값을 생성하는 수식');
+  propagate();
+  return plan;
+}
+
+// Keep numeric exceptions local to the original cell, with the same policy in all passes.
+const summaryLabel=v=>/^(?:(?:학번|학생|응시자|제출자|참가자|등록자|대상자|출석|재적|결시|합격자|인원|남학생|여학생)(?:수|인원|합계|총계|개수)|합계|총계|소계|누계|평균|최고점|최저점|총인원|인원수|표준편차|최댓값|최솟값|중앙값|총점|전체인원|총학생수|학번|성명|이름|학생명|학생이름)$/.test(headKey(v));
+const numericalColumn=s=>/^(?:(?:과제|실험|발표|수행평가|중간|기말|평가|환산|원|가산|최종|총)?(?:점수|득점|성적|점)|총점|합계|합산|평균|금액|단가|수량|가격|횟수|개수|측정값|부피|질량|무게|온도|농도|거리|금액원|수량개|부피ml|용량ml|질량g)$/.test(headKey(s));
+function plainNumber(c,v){
+  if(c.isFormula||c.role||c.row.ri<=c.tab.header)return false;
+  if(c.numeric && /^\d{5}$/.test(v)&&numericalColumn(c.tab.labels.get(c.ci)))return true;
+  // A quantity must occupy the entire cell. Never waive a five-digit number in a narrative.
+  return /^(?:(?:측정값|측정량|부피|질량|무게|농도|온도|가격|금액|거리|길이|실험값|용량)\s*[:=]?\s*)?\d{5}\s*(?:mL|ml|㎖|L|mg|kg|g|mol|ppm|k?Pa|원|㎎|km|mm|cm|m|℃|°C)$/.test(v.trim());
+}
+function measurementView(v){
+  // In a mixed sentence exclude only a specifically labelled measurement, not its other numbers.
+  return v.replace(/((?:^|[^가-힣A-Za-z0-9])(?:측정값|측정량|부피|질량|무게|농도|온도|가격|금액|거리|길이|실험값|용량)\s*[:=]?\s*)\d{5}(?=\s*(?:mL|ml|㎖|L|mg|kg|g|mol|ppm|k?Pa|원|㎎|km|mm|cm|m|℃|°C)(?![a-zA-Z\d]))/g,'$1•••••');
+}
+function contextualPeople(v){
+  const hits=[];
+  for(const m of v.matchAll(/(?:외부\s*(?:강사|위원|전문가|평가자)|참관인|참관자|입회인|참석자|동행자|인솔자|신청인|신청자|방문자|보조자|강사|담당자|인솔\s*교사|심사위원|면접관|멘토|위원장|상담자|보호자|학부모|수령인|대리인|친구|형제|자매|조부|조모)(?:\s*(?:성명|이름))?[\s:=·(（/，,：-]+([가-힣]{3}|[가-힣]{2,4})(?:씨|님|에게|께서|과|와|이|가|은|는|의|을|를|도)?(?=[^가-힣]|$)/gu)){
+    let name=m[1];
+    if(!boring.has(name)&&!['정보','확인','참석','결석','서명','연락처','입력','동의','양식','참관','기록','성함','전화','사항','추가','기재','번호','연락','여부','역할','작성','안내','없이','미정','없음','모집','미기재','해당없음'].includes(name)){
+      const s=m.index+m[0].lastIndexOf(name);hits.push({s,e:s+name.length,k:'PERSON'});
+    }
+  }
+  return hits;
+}
+const strongXL=new Set(['KR_RRN','KR_FRN','KR_DRIVER_LICENSE','KR_BRN','KR_PASSPORT','PHONE','EMAIL','ACCOUNT','STUDENT','SID','PERSON','GUARDIAN','TEACHER','ADDRESS','BIRTH','CLASS','SCHOOL','CUSTOM','MIXED','LINK']);
+const metaGeneric=new Set(('종합평가 성적표 통합과학 통합사회 과학탐구 과학실 과학과 수행평가 기말고사 중간고사 출석부 성적처리 집계표 결과표 시간표 학생부 관찰기록 실험결과 실험기록 실험수업 보고서 개인정보 개인별 기록지 자료집 학생별 교사용 학생용 정리표 연락망 학습지 제출용 신청서 명단표 명렬표 학급별 학년별 학급명 학기말 수강생 평가표 점수표 과제물 과제점수 점수합계 과학수업 발급일 일련번호 인원수 교과목 인쇄영역 기본값 유효성 입력값 목록표 통계표 요약표 과목별 학생명단 학생정보 학생목록 학급명단 학급정보 학번순 학년반 인적사항 비상연락망 학번수 목록보기 입력자료 합계점수').split(' '));
+function suspectMeta(v){
+  const s=normalize(xDecode(v||''));
+  if(!s)return false;
+  if(/(?:[가-힣A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?:\+?82[ .()-]?1[016789]|01[016789]|0(?:2|[3-6][1-5]|70))[ .()-]*\d{3,4}[ .-]?\d{4}|(?:^|[^\d])\d{6}[- ]?[1-8]\d{6}(?!\d)|(?<!\d)\d{5}(?!\d)|(?:학번|학생번호|수험번호)\s*[:#-]?\s*\d{3,})/i.test(s))return true;
+  if(contextualPeople(s).length)return true;
+  for(const m of s.matchAll(/[가-힣]+/g)){
+    let w=m[0];if(metaGeneric.has(w)||boring.has(w))continue;
+    if(w.length>3)w=w.replace(/(?:선생님|학생|교사|개인별|성적표|성적|평가|자료|기록|명단|점수|담임|시트|보고서|보호자|학부모|학번|님)$/,'');
+    if(w.length>=2&&w.length<=4&&commonLast.includes(w[0])&&!metaGeneric.has(w)&&!boring.has(w)&&!['명단','평가','탐구','전체','문항','서식','서명','자료','합계','정리','정보','성적','소계','요약','조별','공통','목록','성명','원본','학급','기록','인쇄','순번','학기','점수','관리','공개','제출','인원','이름','기본','수업','이전','유형','그룹','교과','통계','학생','활동','진로','이수','연락','검토','출석','관찰','결과','예시'].includes(w))return true;
+  }
+  return false;
+}
+const printFields=new Set(['oddHeader','oddFooter','evenHeader','evenFooter','firstHeader','firstFooter']);
+const metaAttrs=new Set(['promptTitle','prompt','errorTitle','error','tooltip','caption','comment','author','displayName','description','help','statusBar','shortcutKey','location','text','display']);
+function inspectLabels(b,groups){
+  const denies=new Set(),known=compileWords(groups);
+  function test(v,location){
+    if(v&&(suspectMeta(v)||known(normalize(xDecode(v)))))denies.add(location+'에 개인정보 후보가 있어요.');
+  }
+  b.sheets.forEach(t=>test(t.name,'시트 '+(t.index+1)+'의 이름'));
+  for(const [path,doc] of b.cache){
+    if(!/^xl\/(?:workbook|worksheets\/sheet\d+|tables\/table\d+|styles)\.xml$/i.test(path))continue;
+    const tab=b.sheets.find(s=>s.path===path),place=tab?'시트 '+(tab.index+1):'통합 문서';
+    for(const tag of printFields)for(const n of all(doc,tag))test(n.textContent,place+' 인쇄 머리말·꼬리말');
+    for(const tag of ['definedName','table','tableColumn','dataValidation','customSheetView','customWorkbookView','sheetPr','workbookPr','cellStyle','numFmt','scenario','inputCells','webPublishItem']){
+      for(const node of all(doc,tag)){
+        for(const a of node.attributes){
+          if(a.localName==='name'||a.localName==='codeName'||metaAttrs.has(a.localName))test(a.value,place+' 이름·설명');
+          if(a.localName==='formatCode')for(const literal of a.value.matchAll(/"([^"]+)"/g))test(literal[1],place+' 표시 형식');
+        }
+      }
+    }
+  }
+  return [...denies];
+}
+function compileWords(groups){
+  const words=new Set(groups.filter(g=>g.on&&g.k!=='CLASS'&&g.value.trim().length>=2&&!/^\d{1,4}$/.test(g.value.trim())).map(g=>g.value.trim()));
+  const list=[...words],rules=[];
+  for(let i=0;i<list.length;i+=500)rules.push(new RegExp(list.slice(i,i+500).map(w=>w.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g,'\\$&')).join('|')));
+  return value=>rules.some(re=>re.test(value));
+}
+const formulaRemoved='[계산 제외]';
+function planWorkbook(b){
+  const plan=planFormulas(b);
+  plan.stops=[...new Set([...b.blocked,...inspectLabels(b,groups),...plan.blocked])];
+  plan.numbers=b.cells.filter(c=>{
+    if(c.quantity&&!c.hits.length)return b.ids.has(c.flat.match(/\d{5}/)?.[0]);
+    if(!c.mixedMeasurement)return false;
+    const v=cellText(c),test=measurementView(v);
+    return Array.from(v.matchAll(/\d{5}/g)).some(m=>test[m.index]==='•'&&b.ids.has(m[0]));
+  });
+  plan.hiddenText=b.cells.filter(c=>c.hidden&&!c.isFormula&&c.row.ri>c.tab.header&&!c.role&&!c.numeric&&!c.quantity&&cellText(c).replace(/\[[가-힣]+\d{2,5}\]|[\s/·,.-]/g,'').length);
+  b.plan=plan;
+}
+function describePlan(b,host,finalView){
+  host.replaceChildren();host.hidden=true;
+  const p=b.plan;if(!p)return;
+  function line(txt,warning=false){host.hidden=false;host.append(el('div',txt,warning?'caution':''));}
+  if(p.stops.length){
+    line('엑셀 저장 중단 · 아래 항목을 원본의 복사본에서 정리한 뒤 다시 여세요.',true);
+    for(const msg of p.stops.slice(0,8))line(msg);
+    if(p.stops.length>8)line('그 밖의 제한 사항 '+(p.stops.length-8)+'건');
+  }
+  if(!p.stops.length&&(p.clear.size||p.rewrite.size)){
+    const retained=b.formulas-p.clear.size-p.rewrite.size;
+    line('사본 수식 변경  ·  그대로 유지 '+retained+'개'+(p.rewrite.size?'  /  개수 계산 조정 '+p.rewrite.size+'개':'')+(p.clear.size?'  /  계산 제외 '+p.clear.size+'개':''),true);
+    if(p.clear.size)line('가린 값에 의존하거나 결과를 확인하기 어려운 수식은 사본에서 ‘'+formulaRemoved+'’로 바꿔요. 이전 계산값은 복사하지 않아요.');
+    if(p.rewrite.size)line('숫자 학번만 세던 COUNT는 가명도 세도록 COUNTA로 바꿔요.');
+    const details=el('details');details.append(el('summary','변경할 셀과 이유 보기'));
+    const items=new Map();
+    for(const [c,reason] of [...p.clear,...p.rewrite]){
+      const why='시트 '+(c.tab.index+1)+' · '+(p.rewrite.has(c)?'개수 계산 변경':reason);
+      if(!items.has(why))items.set(why,[]);items.get(why).push(c.ref);
+    }
+    for(const [k,v] of items)details.append(el('p',k+' — '+v.join(', ')));
+    host.append(details);
+  }
+  if(p.numbers.length){
+    line('학번과 숫자가 같은 점수·측정값 '+p.numbers.length+'개를 유지해요. 실제 학번이면 열 설정이나 ‘직접 추가’로 가리세요.',true);
+    line(p.numbers.map(c=>'시트 '+(c.tab.index+1)+' '+c.ref).slice(0,20).join(' · '));
+  }
+  if(p.hiddenText.length){
+    line('숨긴 셀 '+p.hiddenText.length+'곳에 글이 남아 있어요. 개인을 알아볼 단서가 있는지 확인하세요.',true);
+    const d=el('details');d.append(el('summary',masked?'숨긴 셀 위치 보기':'숨긴 셀의 처리 결과 보기'));
+    for(const c of p.hiddenText.slice(0,100))d.append(el('p','시트 '+(c.tab.index+1)+' '+c.ref+(masked?'':'　'+cellText(c).slice(0,250))));
+    if(p.hiddenText.length>100)d.append(el('p','나머지 '+(p.hiddenText.length-100)+'곳은 시트별 미리보기에서 확인해 주세요.'));
+    host.append(d);
+  }
+  if(finalView&&b.formulas)line('TXT와 복사 결과에서는 수식 셀이 비어 있어요.');
+}
+
+function checkLeftovers(parts,groups,b){
+  const known=compileWords(groups);
+  const exceptions=new Map();
+  for(const c of b.cells)if(c.mixedMeasurement||(c.quantity&&!c.hits.length))exceptions.set(c.tab.path+'!'+c.ref,c);
+  const generated=new Set(groups.filter(g=>g.on).map(g=>g.token));
   function check(value,where){
     if(!value)return;
-    const v=normalize(xDecode(value)).replace(/\[[가-힣]+\d{2,5}\]/g,'');
-    safe(!rules.some(re=>re.test(v)),where+'에 가리려던 값이 남아 엑셀 저장을 중단했어요. 원본의 시트명·수식·다른 셀을 확인하세요.');
+    const v=normalize(xDecode(value)).replace(/\[[가-힣]+\d{2,5}\]/g,s=>generated.has(s)?'•':s);
+    safe(!known(v),where+'에 가리려던 값이 남아 엑셀 저장을 중단했어요. 원본의 시트명·수식·다른 셀을 확인하세요.');
   }
   for(const [path,doc] of parts){
     const walker=doc.createTreeWalker(doc,NodeFilter.SHOW_ELEMENT);
     while(walker.nextNode()){
       const n=walker.currentNode;
-      if(n.localName==='is'){check(stringsOf(n),'셀');continue;}
+      if(n.localName==='t'&&(n.parentElement?.localName==='is'||(n.parentElement?.localName==='r'&&n.parentElement.parentElement?.localName==='is')))continue;
+      if(n.localName==='is'||(n.localName==='v'&&n.parentElement?.localName==='c')){
+        const cell=n.parentElement,source=n.localName==='is'?stringsOf(n):n.textContent;
+        const ex=exceptions.get(path+'!'+cell.getAttribute('r')),where='셀 '+(cell.getAttribute('r')||'');
+        if(!ex||cellText(ex,true)!==normalize(xDecode(source)))check(source,where);
+        else if(ex.mixedMeasurement)check(measurementView(normalize(xDecode(source))),where);
+        continue;
+      }
       if(!n.childElementCount&&n.textContent&&n.localName!=='t')check(n.textContent,n.localName==='f'?'수식':'통합 문서');
       if(n.localName==='t')check(n.textContent,'문자열');
       for(const a of n.attributes){
-        if(['name','val','text','title','value','prompt','displayName','refersTo','formatCode','tooltip','author','error','comment','caption'].includes(a.localName))check(a.value,'시트명 또는 속성');
+        if(metaAttrs.has(a.localName)||['name','val','text','title','value','prompt','displayName','refersTo','formatCode','tooltip','author','error','comment','caption'].includes(a.localName))check(a.value,'시트명 또는 속성');
       }
       if(['f','definedName','formula','formula1','formula2','oddHeader','oddFooter','evenHeader','evenFooter','firstHeader','firstFooter'].includes(n.localName)){
         const q=n.textContent;
@@ -1209,10 +1533,11 @@ function checkLeftovers(parts,groups){
   }
 }
 async function saveExcelBytes(b,ver){
+  const plan=b.plan;safe(plan&&!plan.stops.length&&(!hasFormulaChange(b)||$('confirmFormulas').checked),'엑셀 변경 내용을 확인해 주세요.');
   safe(!b.blocked.length,'사본에 정보가 남을 수 있어 저장을 중단했어요. '+b.blocked.join(', '));
   const parts=new Map(),lookup=new Map(b.sheets.map(t=>[t.path,t]));
   for(const name of b.names){
-    if(name.endsWith('/'))continue;
+    if(name.endsWith('/')||name.toLowerCase()==='xl/calcchain.xml')continue;
     const x=(await b.doc(name)).cloneNode(true);
     safe(revision===ver,'이전 작업이 취소되었어요.');
     const root=x.documentElement;
@@ -1226,14 +1551,16 @@ async function saveExcelBytes(b,ver){
           continue;
         }
         if(c.isFormula){
-          // Preserve formula text, clear its cached value and request a full recalculation on open.
+          if(plan.clear.has(c)){changeCell(xcell,formulaRemoved);continue;}
+          if(plan.rewrite.has(c))all(xcell,'f')[0].textContent=plan.rewrite.get(c);
+          // Never reuse pre-mask formula results.
           for(const attr of Array.from(xcell.children))if(['v','is'].includes(attr.localName))attr.remove();
           xcell.removeAttribute('t');continue;
         }
         if(c.hits.some(h=>h.group.on)){
           const val=cellText(c,true);
           safe(val.length<=32767,'가린 뒤 한 셀이 엑셀의 글자 수 한도를 넘었어요.');
-          changeCell(xcell,val);
+          changeCell(xcell,val,type==='s'?b.strings[Number(all(xcell,'v')[0].textContent)]:null,c);
         }else if(type==='s'){
           changeCell(xcell,'',b.strings[Number(all(xcell,'v')[0].textContent)]);
         }
@@ -1241,14 +1568,25 @@ async function saveExcelBytes(b,ver){
       }
       for(const tag of ['hyperlinks','filterColumn','sortState'])for(const n of all(x,tag))n.remove();
     }else if(name==='xl/workbook.xml'){
-      const calc=all(x,'calcPr')[0];if(calc){calc.setAttribute('fullCalcOnLoad','1');calc.setAttribute('forceFullCalc','1');}
+      let calc=all(x,'calcPr')[0];
+      if(!calc&&b.formulas){
+        calc=x.createElementNS(root.namespaceURI,'calcPr');
+        const later=['oleSize','customWorkbookViews','pivotCaches','smartTagPr','smartTagTypes','webPublishing','fileRecoveryPr','webPublishObjects','extLst'];
+        root.insertBefore(calc,Array.from(root.children).find(n=>later.includes(n.localName))||null);
+      }
+      if(calc){
+        calc.setAttribute('fullCalcOnLoad','1');calc.setAttribute('forceFullCalc','1');
+        if(calc.getAttribute('calcMode')==='manual')calc.setAttribute('calcMode','auto');
+      }
       for(const n of all(x,'fileSharing'))n.removeAttribute('userName');
     }else if(name==='xl/sharedStrings.xml'){
       root.replaceChildren();root.setAttribute('count','0');root.setAttribute('uniqueCount','0');
     }else if(/^docProps\/(core|app|custom)\.xml$/.test(name)){
       root.replaceChildren();
+    }else if(name==='[Content_Types].xml'){
+      for(const n of all(x,'Override'))if(n.getAttribute('PartName')?.toLowerCase()==='/xl/calcchain.xml')n.remove();
     }else if(name.endsWith('.rels')){
-      for(const r of all(x,'Relationship'))if(r.getAttribute('Type')?.endsWith('/hyperlink'))r.remove();
+      for(const r of all(x,'Relationship'))if(/\/(?:hyperlink|calcChain)$/i.test(r.getAttribute('Type')||''))r.remove();
     }else if(name.startsWith('xl/tables/')){
       for(const tag of ['filterColumn','sortState'])for(const n of all(x,tag))n.remove();
     }
@@ -1256,14 +1594,25 @@ async function saveExcelBytes(b,ver){
     const junk=[];while(walk.nextNode())junk.push(walk.currentNode);junk.forEach(x=>x.remove());
     parts.set(name,x);
   }
-  checkLeftovers(parts,groups);
+  checkLeftovers(parts,groups,b);
   const bytes=await excelZip(new Map([...parts].map(([name,doc])=>[name,xmlToStr(doc)])));
   safe(ver===revision);
   const verify=(await loadExcel(bytes)).book;
-  safe(verify.sheets.length===b.sheets.length&&verify.cells.length===b.cells.length&&verify.formulas===b.formulas,'사본의 표 구조가 달라져 저장을 중단했어요.');
+  safe(verify.sheets.length===b.sheets.length&&verify.cells.length===b.cells.length&&verify.formulas===b.formulas-plan.clear.size&&!verify.blocked.length,'사본의 표 구조가 달라져 저장을 중단했어요.');
   for(const [i,c] of b.cells.entries()){
     const v=verify.cells[i];
-    safe(c.ref===v.ref&&c.tab.path===v.tab.path&&cellText(c)===v.flat&&c.isFormula===v.isFormula,'사본을 다시 읽은 결과가 미리보기와 달라 엑셀 저장을 중단했어요.');
+    const removed=plan.clear.has(c);
+    const matches=removed?(!v.isFormula&&v.original===formulaRemoved):
+      c.isFormula?(v.isFormula&&v.formula===(plan.rewrite.get(c)||c.formula)):
+      (!v.isFormula&&cellText(c,true)===v.original);
+    safe(c.ref===v.ref&&c.tab.path===v.tab.path&&matches&&c.hidden===v.hidden,'사본을 다시 읽은 결과가 미리보기와 달라 엑셀 저장을 중단했어요.');
+  }
+  for(const [i,t] of b.sheets.entries()){
+    const vt=verify.sheets[i],merges=(wb,tab)=>all(wb.cache.get(tab.path),'mergeCell').map(m=>m.getAttribute('ref')).join('|');
+    safe(t.name===vt.name&&t.hidden===vt.hidden&&merges(b,t)===merges(verify,vt),'시트 또는 병합 구조가 달라져 저장을 중단했어요.');
+    const styles=(wb,tab)=>all(wb.cache.get(tab.path),'c').map(c=>c.getAttribute('r')+'='+(c.getAttribute('s')||'0')).join('|');
+    safe(styles(b,t)===styles(verify,vt),'셀 서식이 달라져 저장을 중단했어요.');
+    for(const f of all(verify.cache.get(vt.path),'f'))safe(!all(f.parentElement,'v').length,'수식의 이전 값이 남아 저장을 중단했어요.');
   }
   safe(verify.strings.length===0,'문자열 목록을 비우지 못했어요.');
   return bytes;
@@ -1298,12 +1647,16 @@ async function callLocal(route,payload){
     return await r.json();
   }catch{throw Error('이 PC에서 Presidio 검사를 마치지 못했어요. PC용 실행 창이 열려 있는지 확인하고 문서를 나누어 다시 시도해 주세요.');}
 }
+const hasFormulaChange=b=>!!(b?.plan&&(b.plan.clear.size||b.plan.rewrite.size));
+const allowBook=()=>!!(book?.plan&&!book.plan.stops.length&&$('checkStructure').checked&&(!hasFormulaChange(book)||$('confirmFormulas').checked));
 function flags(){
   const enabled=final.open&&!blocked&&$('confirm').checked&&(!requiredException||$('override').checked)&&!!approved;
-  $('copy').disabled=$('save').disabled=!enabled;$('saveBook').disabled=!enabled||!book||!$('checkStructure').checked||!!book.blocked.length;
+  $('copy').disabled=$('save').disabled=!enabled;$('saveBook').disabled=!enabled||!allowBook();
 }
 function revoke(){
   approved='';requiredException=blocked=false;
+  $('planFinal').replaceChildren();$('planFinal').hidden=true;$('formulaRow').hidden=true;$('confirmFormulas').checked=false;
+  $('formulaConsent').textContent='';
   $('confirm').checked=$('override').checked=$('checkStructure').checked=false;
   $('findings').textContent=$('finalText').textContent='';$('delivery').textContent=deliveryNote;
   if(final.open)final.close();flags();
@@ -1312,6 +1665,7 @@ function resetPreview(){
   revision++;revoke();spans=[];groups=[];input='';
   $('items').replaceChildren();$('out').textContent='검사하면 가린 결과가 여기에 나타나요.';$('out').className='empty';
   $('count').textContent='검사 전';$('num').textContent='0개';
+  if(book){book.plan=null;$('bookPlan').replaceChildren();$('sheetTable').replaceChildren();$('bookIssues').replaceChildren();}
   $('xlReview').disabled=true;$('review').disabled=true;$('analyze').disabled=$('fileBtn').disabled=false;
   $('except').textContent='같은 표기는 같은 가명으로 바꿔요.';$('except').className='small';
   $('chars').textContent=raw.value.length.toLocaleString('ko')+'자';$('selectAll').disabled=true;warn();
@@ -1350,7 +1704,7 @@ function matches(){
 function refresh(){
   revision++;revoke();warn();const out=$('out');out.className='';out.replaceChildren();
   let cursor=0,n=0,except=0;
-  if(book){n=spans.filter(h=>h.group.on).length;except=spans.length-n;drawBook();}else for(const {s,e,k,group:g} of spans){
+  if(book){planWorkbook(book);n=spans.filter(h=>h.group.on).length;except=spans.length-n;drawBook();}else for(const {s,e,k,group:g} of spans){
     out.append(input.slice(cursor,s));
     if(g.on){out.append(el('mark',g.token,category(k)));n++;}
     else{out.append(el('mark',masked?'••••':input.slice(s,e),'other'));except++;}
@@ -1458,13 +1812,18 @@ async function review(){
     for(const h of left.sort((a,b)=>a.s-b.s)){
       if(h.e<=start)continue;
       if(start<h.s)body.append(out.slice(start,h.s));
-      body.append(el('mark',out.slice(Math.max(h.s,start),h.e)));start=h.e;
+      body.append(el('mark',masked?'••••':out.slice(Math.max(h.s,start),h.e)));start=h.e;
     }
     body.append(out.slice(start));approved=out;
     const note=$('findings');
     note.className=left.length?'warn':'';
-    note.textContent=blocked?'연락처나 고유번호가 남아 있어요. 돌아가서 가린 뒤 다시 확인하세요.':
+    note.textContent=blocked?'개인정보 후보가 남아 있어요. 돌아가서 가린 뒤 다시 확인하세요.':
       left.length?'원문이 남은 후보가 '+left.length+'곳이에요. 표시된 부분을 확인하세요.':'재검사에서 추가 후보가 발견되지 않았어요. 문맥으로 드러나는 단서도 확인하세요.';
+    if(book&&!left.length){
+      const stopped=book.plan.stops.length;
+      note.className=stopped?'warn':'';
+      note.textContent=stopped?'엑셀 사본은 저장할 수 없어요. 아래 사유와 텍스트 결과를 확인하세요.':'셀 내용 재검사를 마쳤어요. 명단에 없는 사람과 문맥상의 단서를 확인하세요.';
+    }
     $('overrideRow').hidden=!requiredException||blocked;
     $('confirm').disabled=blocked;
     showXLCheck();flags();final.showModal();body.scrollTop=0;
@@ -1524,18 +1883,21 @@ window.addEventListener('pagehide',clearSession);
 
 function option(value,label){const o=el('option',label);o.value=value;return o;}
 function toggleWorkbook(b){
+  $('bookPlan').replaceChildren();$('bookPlan').hidden=true;
   book=b||null;$('sheetMode').hidden=!book;$('textMode').hidden=!!book;$('xlBanner').hidden=!!book;
   $('saveBook').hidden=!book;$('confirmBook').hidden=!book;
+  $('headerPick').replaceChildren();$('sheetPick').replaceChildren();
   $('bookSummary').textContent=$('bookIssues').textContent=$('sheetTable').textContent=$('sheetNote').textContent=$('xlCheck').textContent='';
   $('sheetPick').replaceChildren();$('headerPick').replaceChildren();$('checkStructure').checked=false;
   raw.readOnly=!!book;
   if(book){book.originalView=false;book.offset=0;book.refreshed=false;}
 }
 function drawBook(newTab=false){
-  if(!book||!input)return;
+  if(!book||!input||!book.plan)return;
   const b=book,t=b.sheets[b.at],show=b.originalView&&!masked;
   const changed=b.cells.filter(c=>c.hits.some(h=>h.group.on)).length;
-  $('bookSummary').textContent=[b.sheets.length+'개 시트',b.total?'학생 가명 '+b.total+'개':'학번·이름 열을 지정해 주세요',changed.toLocaleString('ko')+'셀 가림','수식 '+b.formulas+'개 유지'].join('  ·  ');
+  $('bookSummary').textContent=[b.sheets.length+'개 시트',b.total?'학생 가명 '+b.total+'개':'학번·이름 열을 지정해 주세요',changed.toLocaleString('ko')+'셀 가림','원본 수식 '+b.formulas+'개'].join('  ·  ');
+  describePlan(b,$('bookPlan'),false);
   const notes=[];
   if(!t.header)notes.push('제목을 자동으로 찾지 못했어요. 첫 행이 열 제목이라면 제목 행에서 1행을 선택하세요.');
   if(isDemo)notes.push('30명 예시입니다. 명단 5행과 11행의 동명이인, 두 번째 시트에서 같은 학생의 가명을 비교해 보세요.');
@@ -1580,9 +1942,11 @@ function drawBook(newTab=false){
       const c=row.cells.get(i),td=el('td');
       if(c){
         const on=c.hits.some(h=>h.group.on);
-        const value=c.isFormula?'ƒx 수식 유지':show?c.original:cellText(c,true);
+        const changedFormula=b.plan.clear.has(c)||b.plan.rewrite.has(c);
+        const value=c.isFormula?(show?'='+c.formula:b.plan.clear.has(c)?formulaRemoved:b.plan.rewrite.has(c)?'ƒx COUNTA로 변경':'ƒx 수식'):
+          masked&&c.hits.some(h=>!h.group.on)?'••••':show?c.original:cellText(c,true);
         td.textContent=value;
-        if(c.isFormula)td.className='formula';
+        if(c.isFormula)td.className='formula'+(changedFormula?' affected':'');
         else if(on)td.className=show?'before':'after';
         else if(c.hits.length)td.className='before';
         if(c.hidden)td.append(el('small','숨김'));
@@ -1595,7 +1959,7 @@ function drawBook(newTab=false){
   $('pageLabel').textContent=(shown.length?(b.offset+1)+'–'+(b.offset+shown.length):'0')+' / '+t.rows.length+'행';
   $('prevRows').disabled=!b.offset;$('nextRows').disabled=b.offset+80>=t.rows.length;
   $('xlReview').disabled=false;
-  $('xlReview').textContent=b.blocked.length?'텍스트 최종 확인':'전체 시트 확인 · 저장';
+  $('xlReview').textContent=b.plan.stops.length?'텍스트 최종 확인':'전체 시트 확인 · 저장';
 }
 function initExcelUI(){
   $('openExcel').onclick=()=>$('file').click();
@@ -1607,30 +1971,37 @@ function initExcelUI(){
   $('hideAll').onclick=()=>{book.originalView=false;book.refreshed=false;$('hideSource').click();};
   $('xlReview').onclick=review;$('xlOpen').onclick=()=>$('file').click();
   $('xlNew').onclick=()=>$('empty').click();
-  $('checkStructure').onchange=flags;
+  $('checkStructure').onchange=$('confirmFormulas').onchange=flags;
   $('demoExcel').onclick=async()=>{
     const file=new File([base64Bytes($('sampleXLSX').textContent.trim())],'명단_가상예시.xlsx');
     await readFile(file,true);
   };
   $('saveBook').onclick=async()=>{
-    if(!exportable()||!book||!$('checkStructure').checked||book.blocked.length)return;
+    if(!exportable()||!allowBook())return;
     const ver=revision,btn=$('saveBook');btn.disabled=true;
     $('delivery').textContent='사본을 다시 열어 셀 값과 시트 구조를 확인하고 있어요…';
     try{
       const data=await saveExcelBytes(book,ver);
-      if(ver!==revision||!exportable()||!$('checkStructure').checked)return;
+      if(ver!==revision||!exportable()||!allowBook())return;
       const url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
       const a=el('a');a.href=url;a.download='가명처리_검토본.xlsx';final.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-      $('delivery').textContent='사본의 구조와 셀 값을 확인하고 엑셀 저장을 요청했어요. 공유 전 수식 결과와 시트 이름도 확인하세요.';
+      $('delivery').textContent='사본의 셀과 수식, 병합을 대조하고 엑셀 저장을 요청했어요. 사본을 열어 계산 결과를 확인하세요.';
     }catch(e){if(ver===revision&&final.open)$('delivery').textContent=/[가-힣]/.test(e.message)?e.message:'엑셀 파일을 확인하지 못해 사본 저장을 중단했어요.';}
     finally{flags();}
   };
 }
 function showXLCheck(){
-  $('confirmBook').hidden=!book||!!book.blocked.length;$('saveBook').hidden=!book||!!book.blocked.length;
+  const restricted=!book||!!book.plan.stops.length;
+  $('confirmBook').hidden=restricted;$('saveBook').hidden=restricted;
   $('xlCheck').hidden=!book;
   if(!book)return;
-  $('xlCheck').textContent=$('bookSummary').textContent+(book.issues.size?' · 연결 확인 '+book.issues.size+'건':'')+(book.blocked.length?' · '+book.blocked.join(', ')+' 포함, 텍스트만 저장':'')+'.';
+  $('xlCheck').textContent=$('bookSummary').textContent+(book.issues.size?' · 연결 확인 '+book.issues.size+'건':'');
+  describePlan(book,$('planFinal'),true);
+  $('formulaRow').hidden=restricted||!hasFormulaChange(book);
+  const p=book.plan,items=[];
+  if(p.clear.size)items.push(p.clear.size+'개를 ‘'+formulaRemoved+'’로 표시');
+  if(p.rewrite.size)items.push(p.rewrite.size+'개를 COUNTA로 변경');
+  $('formulaConsent').textContent='사본에 수식 변경을 적용할게요. '+items.join(' · ');
 }
 initExcelUI();
 
