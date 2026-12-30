@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'sha256-liITM9F6pe/3aZef5suzmOSrL/YZ0/L2j1o2E44EzwU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob:; worker-src blob:; media-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'sha256-6Z1JoDUTGrMXHDQiULZ/H8sNv9kNOduqZqrz9GUKB+w=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob:; worker-src blob:; media-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8cdff6">
 <title>몸으로 놀자!  ·  풍선 터뜨리기</title>
@@ -117,9 +117,9 @@ h1{width:calc(var(--unit)*56);height:calc(var(--unit)*15.5)}
 #message strong{line-height:1.1;font-size:clamp(40px,8vmin,100px);color:#ffdf40;paint-order:stroke;-webkit-text-stroke:.13em var(--ink);text-shadow:0 .08em var(--ink)}
 #message[data-count=yes] strong{font-size:clamp(80px,25vmin,212px)}
 #message span{background:#fffaf0;color:var(--ink);border:3px solid var(--ink);border-radius:26px;padding:.48em 1em;box-shadow:0 4px var(--ink);font-size:clamp(16px,3.8vmin,31px)}
-#preview{width:min(100%,54vh);aspect-ratio:16/9;background:#28233c;position:relative;overflow:hidden;border-radius:16px;border:3px solid var(--ink);margin:auto}
+#preview{width:min(100%,54vh);aspect-ratio:16/9;background:#28233c;position:relative;overflow:hidden;border-radius:4%;border:0;box-shadow:0 0 0 3px var(--ink);margin:auto}
 #preview video,#bones{position:absolute;width:100%;height:100%;object-fit:fill;top:0;left:0}
-#preview video{transform:scaleX(-1)}
+#preview video{transform:scaleX(-1);object-fit:cover;object-position:center}
 #preview.split:after{content:'';position:absolute;inset:0 50% 0 auto;border-left:3px dashed white}
 .marks{gap:10px;margin:.68em 0}
 .marks span,.key{flex:1;display:block;border-radius:12px;padding:.49em .24em;background:#eae3d3}
@@ -175,7 +175,7 @@ body:has(#arena:not([hidden])) #effects{display:none}
 #steps .now{background:#ffdd55}
 #steps .done{background:#94ebc5}
 #screen #preview{width:min(100%,44vh)}
-#screen #preview,#holder #preview{max-height:49vh}
+#screen #preview,#holder #preview{max-width:calc(46vh * var(--camRatio,1.3333));max-width:calc(46dvh * var(--camRatio,1.3333));height:auto;max-height:none}
 #loading{min-height:1.65em}
 @media(max-height:500px) and (min-width:570px){
 .panel.loading{display:grid;grid-template-columns:44% 1fr;column-gap:12px}
@@ -195,7 +195,7 @@ body:has(#arena:not([hidden])) #effects{display:none}
 .setupLinks button{display:flex;align-items:center;gap:.23em}
 #privacy[aria-pressed=true]{color:#05705a}
 #monitor{position:absolute;right:8px;bottom:9px;z-index:1;overflow:hidden;background:var(--ink);padding:3px;border-radius:15px;box-shadow:0 3px 10px #1c183c42;cursor:move;touch-action:none}
-#monitor #preview{width:100%;max-width:none!important;border:0;border-radius:12px;margin:auto}
+#monitor #preview{width:100%;max-width:none!important;box-shadow:none;border:0;margin:auto}
 .masked #live,.masked #bones{opacity:0}
 .masked #preview:before{content:'카메라 영상 가림';color:white;position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:#342e51;font-size:clamp(12px,3.5vmin,19px)}
 #signals{display:flex;gap:3px;color:white;text-align:center;font-size:clamp(12px,1.72vmin,17px);padding-top:3px;line-height:1.65}
@@ -204,7 +204,7 @@ body:has(#arena:not([hidden])) #effects{display:none}
 #monitor.large{inset:0!important;width:100%!important;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:0;cursor:default;padding:6px}
 #monitor.large #signals{width:min(95%,780px);font-size:clamp(16px,3vmin,25px);gap:8px;padding-top:6px}
 #monitor.large #signals span{border:2px solid #fff5;border-radius:22px}
-#monitor.large #preview{border:2px solid #fff9}
+#monitor.large #preview{box-shadow:0 0 0 2px #fff9}
 #monitor.large #feed{max-width:100%}
 #monitor.hiddenFeed{padding:2px;min-width:120px;display:flex;align-items:center;flex-direction:row;gap:2px;border-radius:14px}
 .hiddenFeed #feed,.hiddenFeed #zoom{display:none}
@@ -240,6 +240,18 @@ body:has(#arena:not([hidden])) #effects{display:none}
  #monitor.large:after{content:'초록색 원이 표시된 손으로 풍선을 터뜨려 봐.';position:absolute;bottom:32px;left:0;right:0;text-align:center;color:#fffbea;font-size:clamp(14px,4vw,22px)}
 }
 .masked #live,.masked #bones{visibility:hidden}
+
+#monitor:not(.hiddenFeed):not(.large){display:grid;grid-template-columns:1fr auto;gap:3px}
+#monitor:not(.large) #feed{grid-column:1/-1;min-width:0}
+#monitor:not(.large) .tools{position:static;gap:2px;align-items:center}
+#monitor:not(.large) #signals{font-size:clamp(11px,1.6vmin,16px);padding-top:0;align-items:stretch}
+#monitor:not(.large) #signals span{display:grid;place-items:center;line-height:1.12;white-space:normal;padding:1px 2px}
+#monitor:not(.large) button{width:26px;height:26px}
+.androidHelp{display:flex;gap:.68em;align-items:center;justify-content:center;flex-wrap:wrap;margin:.75em auto .12em;padding-top:.55em;border-top:1px solid #dfd4b6;color:#66596d;font-size:clamp(13px,3.6vw,16px);grid-column:1/-1}
+.androidHelp a,.androidHelp button{color:#235990;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.androidHelp input{width:100%;padding:.4em;user-select:text;-webkit-user-select:text}
+@media(max-width:365px){.androidHelp{font-size:12px;gap:.5em}}
+@media(max-height:560px) and (min-width:570px){.androidHelp{margin-top:.15em;padding:0;font-size:14px}.setupLinks{margin-top:0}}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -501,8 +513,9 @@ jsQR by Cozmo / https://github.com/cozmo/jsQR
 </template>
 <script>'use strict';
 const $=id=>document.getElementById(id),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)), TAU=2*Math.PI, ink='#39284c',font='Jua, sans-serif';
+const compact=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fit(el,w,h,ratio=Math.min(devicePixelRatio||1,2)){
+function fit(el,w,h,ratio=Math.min(devicePixelRatio||1,compact?1.35:2)){
  el.width=Math.max(1,Math.round(w*ratio));el.height=Math.max(1,Math.round(h*ratio));const g=el.getContext('2d');g.setTransform(el.width/w,0,0,el.height/h,0,0);g.lineCap='round';g.lineJoin='round';return g
 }
 function paint(g,f,s,b=2){
@@ -566,7 +579,7 @@ function balloon(g,x,y,r,col,kind='smile',rot=0,string=0,outline=3.3){
 }
 function cards(){
  for(const [n,node] of [...document.querySelectorAll('.mode canvas')].entries()){
- const g=fit(node,260,168,2);
+ const g=fit(node,260,168,compact?1.45:2);
  for(let i=0;i<2;i++){shine(g,i?223:31,i?102:55,12,'#fff9bf',ink,1.8);shine(g,i?211:45,i?84:39,5,'white')}
  if(!n){balloon(g,127,78,60,1,'wink',-.12,38);star(g,189,56,20,'#ffdd44',ink,3,.27);path(g,'M65 38L54 22M77 29L73 15',null,'#118a7b',4)}
  if(n===1){balloon(g,79,80,44,0,'bear',-.2,26,4);balloon(g,179,81,43,2,'cat',.18,22,4);at(g,129,118,1,-.12,()=>{label(g,'VS',0,2,42,ink,ink,10);label(g,'VS',0,-2,42,'#fff',ink,7)})}
@@ -574,7 +587,7 @@ function cards(){
  }
 }
 function logo(){
- const g=fit($('logo'),860,238,2);
+ const g=fit($('logo'),860,238,compact?1.2:2);
  const glyphs=[...'풍선터뜨리기'],xs=[117,235,389,505,622,738],ys=[127,113,104,104,113,127],angles=[-.16,-.076,-.03,.045,.11,.16];
  function type(offset,sw,c,kind=0){for(let i=0;i<6;i++)at(g,xs[i],ys[i]+offset,1,angles[i],()=>{
  const shade=kind===1?(i<2?'#d33a3f':'#de842b'):kind===2?(i<2?grad(g,-62,58,'#ff9585','#ff5b53','#fb475d'):grad(g,-65,48,'#fff998','#ffe453','#ffc729')):c;
@@ -702,8 +715,8 @@ async function onScreenEngine(valid,n){
  const [core,loader,wasm,model]=await getAssets(valid);
  if(!valid())throw Error('cancelled');
  const js=urlFor(loader),binary=urlFor(wasm,'application/wasm');
- const models=[],crops=[];
- function close(){for(const m of models.splice(0)){try{m.close()}catch{}}crops.length=0}
+ const models=[];
+ function close(){for(const m of models.splice(0)){try{m.close()}catch{}}}
  try{
   if(!window.localPoseAPI){
    const script=document.createElement('script'),lib=urlFor(['(()=>{const exports={};\n',core,'\nwindow.localPoseAPI=exports.PoseLandmarker;})();']);
@@ -718,23 +731,121 @@ async function onScreenEngine(valid,n){
     canvas,baseOptions:{modelAssetBuffer:new Uint8Array(model),delegate:'CPU'},runningMode:'VIDEO',numPoses:1,
     minPoseDetectionConfidence:.43,minPosePresenceConfidence:.44,minTrackingConfidence:.45,outputSegmentationMasks:false
    });
-   models.push(detector);crops.push(document.createElement('canvas'));
+   models.push(detector);
    if(!valid())throw Error('cancelled')
   }
-  return {terminate:close,read(source,stamp){
-   const w=Math.floor(source.videoWidth/n),h=source.videoHeight;
+  return {terminate:close,read(frames,stamp){
    return models.map((m,i)=>{
-    let frame=source;
-    if(n===2){
-     frame=crops[i];if(frame.width!==w||frame.height!==h){frame.width=w;frame.height=h}
-     frame.getContext('2d',{alpha:false}).drawImage(source,(n-1-i)*w,0,w,h,0,0,w,h)
-    }
-    const result=m.detectForVideo(frame,stamp).landmarks[0];
+    const result=m.detectForVideo(frames[i],stamp).landmarks[0];
     return result?result.map(a=>[1-a.x,a.y,a.visibility]):null
    })
   }}
  }catch(e){close();throw e}
  finally{URL.revokeObjectURL(js);URL.revokeObjectURL(binary)}
+}
+
+// One scratch canvas per active camera session. Never retain a queue of frames.
+let frameCanvas=null,frameContext=null,framing=0;
+// A single centered frame is shared by setup, game, both trackers and the enlarged preview.
+// Preserve the initial field of view on a stream size change, except on a 90° turn.
+function viewBounds(vw,vh){
+ const r=framing||vw/vh;
+ const width=Math.min(vw,vh*r),height=Math.min(vh,vw/r);
+ return {x:(vw-width)/2,y:(vh-height)/2,width,height}
+}
+function sizePreview(){
+ const w=live.videoWidth,h=live.videoHeight;
+ if(!w||!h)return;
+ const ratio=w/h;
+ if(!framing||!camera||(ratio-1)*(framing-1)<0)framing=ratio;
+ preview.style.aspectRatio=String(framing);
+ preview.style.setProperty('--camRatio',String(framing));
+ const b=$('bones'),bw=Math.round(720*Math.min(1,framing)),bh=Math.round(720/Math.max(1,framing));
+ if(b.width!==bw||b.height!==bh){b.width=bw;b.height=bh}
+ layoutMonitor()
+}
+function freeFrames(){
+ if(frameCanvas)frameCanvas.width=frameCanvas.height=1;
+ pixelBuffer?.fill(0);pixelBuffer=null;readPath='auto';framing=0;frameContext=frameCanvas=null
+}
+function prepareFrames(source,n){
+ const box=viewBounds(source.videoWidth,source.videoHeight);
+ const sw=box.width/n,sh=box.height;
+ const longest=compact?320:416;
+ const scale=Math.min(1,longest/Math.max(sw,sh));
+ const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+ if(!frameCanvas){
+  frameCanvas=document.createElement('canvas');
+  frameContext=frameCanvas.getContext('2d',{alpha:false,willReadFrequently:true})
+ }
+ if(frameCanvas.width!==w||frameCanvas.height!==h){
+  frameCanvas.width=w;frameCanvas.height=h
+ }
+ const frames=[];
+ try{
+  for(let i=0;i<n;i++){
+   frameContext.drawImage(source,box.x+(n-1-i)*sw,box.y,sw,sh,0,0,w,h);
+   frames.push(frameContext.getImageData(0,0,w,h))
+  }
+  return frames
+ }finally{frameContext.clearRect(0,0,w,h)}
+}
+
+// Use the visible camera rectangle, not the padded, coded frame.
+// Only one capture and one recognition request may be in flight at a time.
+let pixelBuffer=null,readPath='auto';
+const rgbaOptions={format:'RGBA'};
+function sampleView(data,sw,sh,angle,flip,vw,vh,n){
+ const turn=angle===90||angle===270;
+ const uw=turn?sh:sw,uh=turn?sw:sh;
+ const box=viewBounds(vw,vh);
+ const ratio=Math.min(1,(compact?320:416)/Math.max(box.width/n,box.height));
+ const w=Math.max(1,Math.round(box.width/n*ratio)),h=Math.max(1,Math.round(box.height*ratio));
+ const pixels=new Uint32Array(data.buffer,data.byteOffset,sw*sh);
+ const left=box.x*uw/vw,top=box.y*uh/vh;
+ const dx=box.width*uw/(vw*n*w),dy=box.height*uh/(vh*h),frames=[];
+ for(let i=0;i<n;i++){
+  const pic=new ImageData(w,h),out=new Uint32Array(pic.data.buffer);
+  const start=(n-1-i)*w,indices=new Int32Array(w);
+  for(let j=0;j<w;j++){
+   const x=Math.min(uw-1,Math.floor(left+(start+j+.5)*dx));
+   const u=flip?uw-1-x:x;
+   indices[j]=angle===90?(sh-1-u)*sw:angle===180?sw-1-u:angle===270?u*sw:u
+  }
+  for(let k=0;k<h;k++){
+   const v=Math.min(uh-1,Math.floor(top+(k+.5)*dy));
+   const row=angle===90?v:angle===180?(sh-1-v)*sw:angle===270?sw-1-v:v*sw;
+   for(let j=0;j<w;j++)out[k*w+j]=pixels[row+indices[j]]
+  }
+  frames.push(pic)
+ }
+ return frames
+}
+async function readCamera(source,n,valid){
+ if(readPath!=='canvas'&&typeof VideoFrame==='function'){
+  let frame,bytes;
+  try{
+   frame=new VideoFrame(source);
+   const {width:w,height:h}=frame.visibleRect;
+   const vw=source.videoWidth,vh=source.videoHeight;
+   const size=frame.allocationSize(rgbaOptions);
+   if(size!==w*h*4||!size||size>12*1024*1024)throw Error('unsupported frame layout');
+   if(!pixelBuffer||pixelBuffer.length!==size)pixelBuffer=new Uint8Array(size);
+   bytes=pixelBuffer;
+   const planes=await frame.copyTo(bytes,rgbaOptions);
+   if(!valid())return null;
+   if(planes.length!==1||planes[0].offset!==0||planes[0].stride!==w*4)throw Error('unsupported pixel format');
+   const angle=frame.rotation||0;
+   if((angle===90||angle===270)?(h-w)*(vw-vh)<0:(w-h)*(vw-vh)<0)throw Error('unexpected orientation');
+   readPath='frame';
+   return sampleView(bytes,w,h,angle,!!frame.flip,vw,vh,n)
+  }catch{
+   if(!valid())return null;
+   readPath='canvas'
+  }finally{frame?.close();bytes?.fill(0)}
+ }
+ readPath='canvas';
+ return prepareFrames(source,n)
 }
 
 const titles={solo:'혼자 도전',duel:'2인 대결',team:'2인 협동'};
@@ -788,6 +899,24 @@ function choice(key,title,opts){return '<div class="config"><span>'+title+'</spa
 function rule(){
  return mode==='team'?'둘이서 <b>'+target()+'점</b>에 도전! 하트 풍선은 동시에, 왕풍선은 각자 다섯 번씩 터치해.':mode==='duel'?'같은 풍선이 양쪽에 떠올라. 각자 자기 쪽에서 더 높은 점수를 얻으면 승리!':'목표는 <b>'+target()+'점</b>! 풍선을 놓치지 않고 터뜨려서 연속 기록도 높여 봐.'
 }
+function phoneHelp(){
+ if(!/Android/i.test(navigator.userAgent)||location.protocol!=='https:')return '';
+ if(location.port||(location.hostname!=='kjelab.kr'&&!/^[a-z0-9-]+\.[a-z0-9-]+\.chatgpt\.site$/.test(location.hostname)))return '';
+ return '<div class="androidHelp"><span>앱에서 창이 닫히면</span><a id="chromeLink">Chrome으로 열기</a><button id="copyLink">주소 복사</button><input hidden readonly aria-label="게임 주소" id="safeLink"></div>'
+}
+function setPhoneLink(){
+ if(!$('chromeLink'))return;
+ // Do not include the incoming query string, external display code, or fragment.
+ const route=location.hostname==='kjelab.kr'?'kjelab.kr/games/balloon-motion-test/':location.hostname+'/';
+ const url='https://'+route;
+ $('safeLink').value=url;
+ $('chromeLink').href='intent://'+route+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+}
+async function copyGameLink(){
+ const box=$('safeLink');if(!box)return;
+ try{await navigator.clipboard.writeText(box.value);say('주소를 복사했어. Chrome 주소창에 붙여 넣어 줘.')}
+ catch{if(box.isConnected){box.hidden=false;box.focus();box.select();say('선택된 게임 주소를 복사해 줘.')}}
+}
 function setup(id){
  home();mode=id;count=multi()?2:1;state='setup';
  modal(titles[mode],'<div class="intro" id="explain">'+rule()+'</div>'+
@@ -796,7 +925,7 @@ function setup(id){
  row(btn('camera','카메라로 시작','cam','button main'),btn('touch','터치 · 키보드','pad'))+
  para('카메라 영상은 이 기기에서만 처리하며 저장하지 않아.','tiny')+
  (multi()?para('두 사람은 서로 팔이 닿지 않게 거리를 두고 서 줘.','tiny'):'')+
- '<div class="setupLinks">'+btn('privacy',masked?'영상 가림 중':'카메라 영상 가리기',masked?'cam':'hide','sub')+btn('see','풍선별 규칙 보기','','sub')+'</div>');coverVideo(masked)
+ '<div class="setupLinks">'+btn('privacy',masked?'영상 가림 중':'카메라 영상 가리기',masked?'cam':'hide','sub')+btn('see','풍선별 규칙 보기','','sub')+'</div>'+phoneHelp());coverVideo(masked);setPhoneLink()
 }
 function hint(){return '일반 +1점　황금 +5점'+(config.bomb?'　폭탄 −3점':'')+'<br><span class="tiny">'+(multi()?'왼쪽 1P는 WASD · 오른쪽 2P는 방향키':'마우스 · 화면 터치 · WASD 또는 방향키')+'</span>'}
 function guide(){
@@ -1049,7 +1178,7 @@ const spriteCache=new Map();
 function sprite(g,x,y,r,col,style,ang,tail=true){
  let key=[col,style,tail].join(':');
  if(!spriteCache.has(key)){
-  let sheet=document.createElement('canvas'),b=fit(sheet,120,tail?224:162,2.6);balloon(b,60,80,50,col,style,0,tail?36:0,3.4);spriteCache.set(key,sheet)
+  let sheet=document.createElement('canvas'),b=fit(sheet,120,tail?224:162,compact?1.5:2.6);balloon(b,60,80,50,col,style,0,tail?36:0,3.4);spriteCache.set(key,sheet)
  }
  at(g,x,y,r/50,ang,()=>g.drawImage(spriteCache.get(key),-60,-80,120,tail?224:162))
 }
@@ -1122,8 +1251,8 @@ let camPhase='',retryVideo=null,camCode='',engineMode='',startStage=0;
 function stopCam(){
  $('monitor').hidden=true;zoomed=false;session++;clearTimeout(responseLimit);clearTimeout(frameTimer);cancelInit?.();pending=false;camera=false;track=[];camPhase='';retryVideo=null;
  if(stream){for(const tr of stream.getTracks()){tr.onended=null;tr.stop()}stream=null}
- live.pause();live.srcObject=null;worker?.terminate();worker=null;preview.hidden=true;
- $('bones').getContext('2d').clearRect(0,0,800,450)
+ live.pause();live.srcObject=null;worker?.terminate();worker=null;freeFrames();preview.hidden=true;
+ $('bones').getContext('2d').clearRect(0,0,$('bones').width,$('bones').height)
 }
 function cameraError(code){
  if(!camera&&!pending)return;
@@ -1173,8 +1302,8 @@ async function openCamera(compat=false){
  const deadline=(sec,code)=>{clearTimeout(responseLimit);responseLimit=setTimeout(()=>{if(valid())cameraError(code)},sec*1000)};
  deadline(50,'P03');
  try{
-  const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-  const req={video:{width:{ideal:mobile?640:960},height:{ideal:mobile?480:540},frameRate:{ideal:mobile?20:24,max:30},facingMode:{ideal:'user'}},audio:false};
+  const mobile=compact;
+  const req={video:{width:{ideal:mobile?(multi()?640:480):960},height:{ideal:mobile?(multi()?480:360):540},frameRate:{ideal:mobile?15:24,max:mobile?18:30},facingMode:{ideal:'user'}},audio:false};
   let tracks;
   try{tracks=await navigator.mediaDevices.getUserMedia(req)}
   catch(err){
@@ -1203,11 +1332,9 @@ async function openCamera(compat=false){
   while(valid()&&(live.readyState<2||!live.videoWidth||!live.videoHeight)){await new Promise(r=>setTimeout(r,55))}
   if(!valid())return;
   if(document.hidden){cameraError('hidden');return}
-  const ratio=live.videoWidth/live.videoHeight;
-  preview.style.aspectRatio=live.videoWidth+' / '+live.videoHeight;
-  preview.style.maxWidth=Math.max(100,Math.round(innerHeight*.48*ratio))+'px';
+  sizePreview();
   camPhase='model';deadline(55,'M03');updateStep(2,'영상이 들어왔어. '+count+'인용 동작 인식기를 준비하고 있어.');
-  let engine,failover=compat||!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap;
+  let engine,failover=compat||!window.Worker||!window.OffscreenCanvas;
   if(!failover){
    try{engine=await makeWorker(valid,count)}catch{failover=true}
   }
@@ -1239,11 +1366,13 @@ async function openCamera(compat=false){
    if(!valid()||switching)return;
    clearTimeout(responseLimit);
    if(!started){
-    started=true;camPhase='play';pending=false;camera=true;ready();
+    started=true;camPhase='play';pending=false;sizePreview();camera=true;ready();
     if(live.paused)live.play().catch(()=>{if(valid())cameraError('V03')})
    }
    onPose(points,performance.now());
-   schedule(state==='paused'?280:engineMode==='direct'?35:18)
+   const cost=performance.now()-stall;
+   const step=mobile?(multi()?86:72):45;
+   schedule(Math.max(engineMode==='direct'?18:8,step-cost))
   }
   if(!engine.read){
    engine.onerror=()=>{if(worker===engine)fallback('M04')};
@@ -1255,17 +1384,18 @@ async function openCamera(compat=false){
   }
   async function nextFrame(){
    if(!valid()||switching)return;
+   if(state==='paused'){stall=performance.now();schedule(180);return}
    if(live.readyState<2||live.currentTime===before){
     if(performance.now()-stall>7200){cameraError('V04');return}
-    schedule(46);return
+    schedule(18);return
    }
    before=live.currentTime;stall=performance.now();clearTimeout(responseLimit);
    responseLimit=setTimeout(()=>fallback('M03'),started?9200:14800);
    try{
-    if(worker.read){result(worker.read(live,performance.now()));return}
-    const pic=await createImageBitmap(live);
-    if(!valid()||switching||worker!==engine){pic.close();return}
-    worker.postMessage({op:'run',split:multi(),pic,time:performance.now()},[pic])
+    const frames=await readCamera(live,count,valid);
+    if(!valid()||switching||!frames||!worker)return;
+    if(worker.read){result(worker.read(frames,stall));return}
+    worker.postMessage({op:'run',frames,time:stall},frames.map(f=>f.data.buffer))
    }catch{if(valid())fallback('M04')}
   }
   nextFrame()
@@ -1286,8 +1416,8 @@ function ready(){
 function onPose(raw,now){
  if(!camera||document.hidden||state==='paused')return;
  const prep=state==='ready',g=$('bones').getContext('2d');
- g.clearRect(0,0,800,450);
- const ar=(live.videoWidth||960)/(live.videoHeight||540)/count;
+ const bw=g.canvas.width,bh=g.canvas.height;g.clearRect(0,0,bw,bh);
+ const ar=(framing||(live.videoWidth||960)/(live.videoHeight||540))/count;
  for(let i=0;i<count;i++){
   const t=track[i],p=raw[i],gap=now-t.frame;t.frame=now;
   const ok=k=>p?.[k]?.[2]>.42&&p[k][0]>.005&&p[k][0]<.995&&p[k][1]>.005&&p[k][1]<.995;
@@ -1303,7 +1433,7 @@ function onPose(raw,now){
   if(valid)t.seen=now;
   if(!masked){
    if(p){
-    const xy=k=>[(i+p[k][0])*800/count,p[k][1]*450],col=i?'#ff93b5':'#5beeff';
+    const xy=k=>[(i+p[k][0])*bw/count,p[k][1]*bh],col=i?'#ff93b5':'#5beeff';
     g.strokeStyle=col;g.lineWidth=6;g.lineCap='round';
     for(const [a,b] of [[11,12],[11,13],[12,14],[13,15],[14,16]]){
      if(!ok(a)||!ok(b))continue;g.beginPath();g.moveTo(...xy(a));g.lineTo(...xy(b));g.stroke()
@@ -1391,6 +1521,7 @@ document.addEventListener('click',e=>{
   case 'guide':case 'guide2':case 'see':guide();break;
   case 'pause':pause();break;
   case 'resume':if(!camera||worker)countdown();break;
+  case 'copyLink':copyGameLink();break;
   case 'camera':openCamera();break;
   case 'simple':openCamera(true);break;
   case 'playLive':retryVideo?.();break;
@@ -1431,7 +1562,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(camera|
 addEventListener('pagehide',()=>{disconnect();stopCam();release()});
 addEventListener('pageshow',e=>{if(e.persisted)home()});
 addEventListener('resize',()=>{arts();if(game)resizeGame();layoutMonitor()});
-let lastDraw=-100;
+let lastDraw=-100,lastPaint=-100;
 function loop(t){
  let dt=clamp((t-stopwatch)/1000,0,.18);stopwatch=t;
  if(state==='home'&&t-lastDraw>65&&!reduce){decor(t);lastDraw=t}
@@ -1450,7 +1581,7 @@ function loop(t){
     if(game.wait<=0){message('');state='play';tone(750,1200,.22,.1)}else counter()
    }else tick(dt)
   }
-  if(state!=='result')render()
+  if(state!=='result'&&(!compact||t-lastPaint>=31)){render();lastPaint=t}
  }
  if(connected&&!isViewer)publish(t);
  requestAnimationFrame(loop)
@@ -1478,9 +1609,9 @@ function layoutMonitor(){
  if(mon.hidden)return;
  const big=zoomed&&!masked;
  mon.classList.toggle('large',big);mon.classList.toggle('hiddenFeed',masked);
- const ratio=(live.videoWidth||16)/(live.videoHeight||9);
+ const ratio=framing||(live.videoWidth||16)/(live.videoHeight||9);
  const height=field.clientHeight,width=field.clientWidth;
- let size=Math.min(width-12,Math.max(multi()?125:103,Math.min(216,width*.3,(height*.34-25)*ratio)));
+ let size=Math.min(width-12,Math.max(multi()?139:116,Math.min(216,width*.32,(height*.34-28)*ratio)));
  mon.style.width=masked?'auto':size+'px';
  $('feed').style.width=big?Math.max(1,Math.min(width-14,(height-24-$('signals').offsetHeight)*ratio))+'px':'100%';
  if(!big&&mon.style.left){
@@ -1504,10 +1635,7 @@ mon.addEventListener('pointermove',e=>{
  mon.style.right=mon.style.bottom='auto';mon.style.left=e.clientX-drag[1]+'px';mon.style.top=e.clientY-drag[2]+'px';layoutMonitor()
 });
 mon.addEventListener('lostpointercapture',()=>drag=null);
-live.addEventListener('resize',()=>{
- if(!live.videoWidth)return;
- preview.style.aspectRatio=live.videoWidth+' / '+live.videoHeight;layoutMonitor()
-});
+live.addEventListener('resize',sizePreview);
 
 // Only a closed set of game graphics and numbers crosses the display connection.
 const faces=['smile','happy','wink','gold','bomb','ice','clock'];
@@ -14529,16 +14657,13 @@ self.onmessage=async({data:d})=>{
   finally{for(const url of [lib,js,wasm])URL.revokeObjectURL(url)}
  }else if(d.op==='run'){
   try{
-   const n=d.split?2:1,w=Math.floor(d.pic.width/n),h=d.pic.height,points=[];
-   for(let i=0;i<n;i++){
-    const half=n===1?d.pic:await createImageBitmap(d.pic,(n-1-i)*w,0,w,h);
-    try{
-     const v=pair[i].detectForVideo(half,d.time).landmarks[0];
-     points.push(v?v.map(a=>[1-a.x,a.y,a.visibility]):null)
-    }finally{if(n>1)half.close()}
-   }
+   // The main thread transfers just one reduced, cropped image per player.
+   const points=pair.map((detector,i)=>{
+    const v=detector.detectForVideo(d.frames[i],d.time).landmarks[0];
+    return v?v.map(a=>[1-a.x,a.y,a.visibility]):null
+   });
    postMessage({op:'result',points})
-  }catch(e){postMessage({op:'failed',info:String(e.message||e)})}finally{d.pic.close()}
+  }catch{postMessage({op:'failed'})}
  }
 };
 </script>
