@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'sha256-wJ052FsRrulLry28YV3f64EvtllaDLWpQNVZxxNIFaI=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob:; worker-src blob:; media-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'sha256-liITM9F6pe/3aZef5suzmOSrL/YZ0/L2j1o2E44EzwU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob:; worker-src blob:; media-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8cdff6">
 <title>몸으로 놀자!  ·  풍선 터뜨리기</title>
@@ -265,7 +265,7 @@ body:has(#arena:not([hidden])) #effects{display:none}
 <div id="field"><canvas id="game"></canvas><div id="split"></div>
  <section id="monitor" hidden><div id="feed"></div><div id="signals" role="status"></div>
  <div class="tools"><button id="zoom" aria-label="카메라 창 크기 전환" data-ico="full"></button><button id="cover" aria-label="카메라 영상 가리기" data-ico="hide"></button></div></section>
- <div id="watchTools" hidden><button id="wideTV" aria-label="외부 화면 전체 화면" data-ico="full"></button><button id="hang" aria-label="연결 종료" data-ico="close"></button></div></div>
+ <div id="watchTools" hidden><button id="wideTV" aria-label="외부 화면 전체 화면" data-ico="full"></button><button id="hangViewer" aria-label="연결 종료" data-ico="close"></button></div></div>
 <div id="foot"><div id="status"></div><div id="bar"><i></i></div><div id="total"></div></div>
 <div id="message" hidden><strong></strong><span></span></div>
 </main>
@@ -1835,7 +1835,7 @@ function displayAction(id){
   case 'acceptLink':if(verifyTransport&&channel?.readyState==='open'){
    ownOK=true;verifyTransport.send('agree');$('acceptLink').disabled=true;pairStatus('다른 화면에서도 번호를 확인해 줘.');tryAccept()
   }break;
-  case 'hang':case 'hang2':{
+  case 'hangViewer':case 'hang':case 'hang2':{
    const paused=state==='paused';disconnect();if(paused)$('hang')?.remove();else home();say('외부 화면 연결을 종료했어.');break
   }
   case 'wideTV':case 'wideTV2':if(document.fullscreenEnabled)(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('전체 화면을 열 수 없어.'));else say('브라우저의 전체 화면 기능을 이용해 줘.');break;
