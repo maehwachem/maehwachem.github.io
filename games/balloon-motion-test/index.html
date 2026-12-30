@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'sha256-6Z1JoDUTGrMXHDQiULZ/H8sNv9kNOduqZqrz9GUKB+w=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob:; worker-src blob:; media-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'sha256-VpF+eJ8lHraWepmoeDqYdPzNXirJG0y5qRXLl+phSFM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob:; worker-src blob:; media-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8cdff6">
 <title>몸으로 놀자!  ·  풍선 터뜨리기</title>
@@ -873,7 +873,7 @@ function popSfx(type,n=1){
  if(type!=='normal'&&type!=='tap'){tone(725,1490,.19,.073,'sine',.045);tone(1700,2100,.22,.055,'sine',.1)}
 }
 function say(txt,ms=2000){clearTimeout(noticeTo);$('notice').textContent=txt;$('notice').hidden=false;noticeTo=setTimeout(()=>$('notice').hidden=true,ms)}
-const btn=(id,title,pic='',cl='button')=>'<button id="'+id+'" class="'+cl+'">'+(pic?icon(pic):'')+title+'</button>';
+const btn=(id,title,pic='',cl='button')=>'<button type="button" id="'+id+'" class="'+cl+'">'+(pic?icon(pic):'')+title+'</button>';
 const row=(...buttons)=>'<div class="line">'+buttons.join('')+'</div>';
 const para=(s,cls='')=>'<p class="'+cls+'">'+s+'</p>';
 const closeBtn=()=>btn('back','', 'close','round');
@@ -998,7 +998,7 @@ function counter(){
 }
 function pause(caption='잠깐 쉬기'){
  if(!game||!['play','count'].includes(state))return;
- release();state='paused';message('');$('monitor').hidden=true;
+ poseEpoch++;release();state='paused';message('');$('monitor').hidden=true;
  modal(caption,para('점수와 남은 시간을 그대로 유지하고 있어.')+
  row(btn('resume','계속하기','play','button main'),btn('again','처음부터','redo'))+
  row(btn('ruleChange','설정 변경','','sbtn'),btn('quiet',sound?'소리 끄기':'소리 켜기',sound?'sound':'mute','sbtn'),btn('exit','처음으로','home','sbtn'))+
@@ -1006,7 +1006,7 @@ function pause(caption='잠깐 쉬기'){
  idleAt=performance.now()
 }
 function finish(){
- state='result';message('');release();stopCam();const a=game.p[0],b=game.p[1],score=mode==='duel'?Math.max(a.score,b.score):sum(),old=game.old;
+ state='result';message('');release();stopCam(input==='cam');const a=game.p[0],b=game.p[1],score=mode==='duel'?Math.max(a.score,b.score):sum(),old=game.old;
  if(score>old){storeScores[group()]=score;save()}
  const title=mode==='duel'?(a.score===b.score?'무승부!':(a.score>b.score?'1P':'2P')+' 승리!'):(score>=target()?(multi()?'팀 목표 달성!':'목표 달성!'):'도전 완료!');
  const compare=old===0?'':score>old?'최고 기록 경신! 지난 기록보다 '+(score-old)+'점 더 높아.':score===old?'최고 기록과 동점!':(old-score+1)+'점 더 얻으면 최고 기록을 깰 수 있어.';
@@ -1015,7 +1015,9 @@ function finish(){
  modal(title,'<div class="tiny">'+info(group())+'</div>'+ (mode!=='duel'?'<p class="totalScore" style="margin:.14em 0">'+(multi()?'팀 ':'')+score+'점</p>':'')+cells+
  (mode==='team'?'<div class="rule">협동 보너스 +'+game.bonus+'점<br><span class="tiny">쌍둥이 '+game.twins+'회 · 왕풍선 '+game.boss+'회 성공</span></div>':'')+
  para(feedback,'intro')+(compare?para(compare):'')+
- row(btn('again','다시 도전','redo','button main'),btn('exit','처음으로','home'))+btn('ruleChange','설정 변경','','sub'),false);
+ row(btn('again','다시 도전','redo','button main'),btn('exit','처음으로','home'))+btn('ruleChange','설정 변경','','sub')+
+ (input==='cam'?para('카메라 꺼짐 · 다시 도전하면 켜져.','tiny')+phoneHelp():''),false);
+ setPhoneLink();
  tone(480,1120,.35,.16,'triangle');tone(1600,2000,.4,.06,'sine',.13)
 }
 function text(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value}
@@ -1248,10 +1250,61 @@ function render(){
 }
 let worker=null,stream=null,pending=false,camera=false,session=0,responseLimit,frameTimer,idleAt=0,track=[],resuming=false;
 let camPhase='',retryVideo=null,camCode='',engineMode='',startStage=0;
-function stopCam(){
+// Retain only a single detector for a quick replay. No stream or pose queue.
+const replayTTL=30000;
+let standby=null,stoppedAt=-Infinity,lastPoseStamp=0,poseEpoch=0;
+function poseStamp(){
+ lastPoseStamp=Math.max(lastPoseStamp+1,Math.ceil(performance.now()));
+ return lastPoseStamp
+}
+function clearStandby(keep=false){
+ const item=standby;if(!item)return;
+ standby=null;clearTimeout(item.limit);clearTimeout(item.drainLimit);
+ if(!item.engine.read)item.engine.onmessage=item.engine.onerror=null;
+ item.resolve(false);
+ if(!keep)item.engine.terminate()
+}
+function restEngine(engine){
+ let resolve;
+ const drained=new Promise(r=>{resolve=r});
+ const item=standby={engine,people:count,until:performance.now()+replayTTL,drained,resolve};
+ const expire=()=>{if(standby===item)clearStandby()};
+ const done=()=>{if(standby===item){clearTimeout(item.drainLimit);resolve(true)}};
+ item.limit=setTimeout(expire,replayTTL);
+ // Process a blank image after the last frame to break temporal tracking.
+ // A FIFO acknowledgement separates old detections from the next round.
+ try{
+  if(engine.read){
+   engine.read(people(()=>new ImageData(160,120)),poseStamp());
+   done()
+  }else{
+   item.drainLimit=setTimeout(expire,3000);
+   engine.onmessage=e=>{
+    if(e.data.op==='rested')done();
+    if(e.data.op==='failed')expire()
+   };
+   engine.onerror=expire;
+   engine.postMessage({op:'rest',time:poseStamp()})
+  }
+ }catch{expire()}
+}
+async function takeEngine(valid,compat){
+ const item=standby;
+ if(!item)return null;
+ if(item.people!==count||compat&&!item.engine.read){clearStandby();return null}
+ if(!await item.drained||!valid()||standby!==item)return null;
+ if(document.hidden||performance.now()>=item.until){clearStandby();return null}
+ clearStandby(true);return item.engine
+}
+function stopCam(allowReplay=false){
+ clearStandby();
+ const keep=allowReplay&&camera&&worker&&!document.hidden;
+ if(stream)stoppedAt=performance.now();
  $('monitor').hidden=true;zoomed=false;session++;clearTimeout(responseLimit);clearTimeout(frameTimer);cancelInit?.();pending=false;camera=false;track=[];camPhase='';retryVideo=null;
  if(stream){for(const tr of stream.getTracks()){tr.onended=null;tr.stop()}stream=null}
- live.pause();live.srcObject=null;worker?.terminate();worker=null;freeFrames();preview.hidden=true;
+ live.pause();live.srcObject=null;
+ const previous=worker;worker=null;freeFrames();preview.hidden=true;
+ if(keep)restEngine(previous);else previous?.terminate();
  $('bones').getContext('2d').clearRect(0,0,$('bones').width,$('bones').height)
 }
 function cameraError(code){
@@ -1293,7 +1346,7 @@ function loadingPanel(){
  $('screen').append(preview);preview.className=multi()?'split':'';
 }
 async function openCamera(compat=false){
- if(pending||camera)return;
+ if(pending||camera||document.hidden)return;
  pending=true;state='loading';resuming=!!game;camCode='';camPhase='permission';engineMode='';
  const ticket=++session,valid=()=>session===ticket;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||(document.permissionsPolicy||document.featurePolicy)?.allowsFeature?.('camera')===false){cameraError('P01');return}
@@ -1304,6 +1357,11 @@ async function openCamera(compat=false){
  try{
   const mobile=compact;
   const req={video:{width:{ideal:mobile?(multi()?640:480):960},height:{ideal:mobile?(multi()?480:360):540},frameRate:{ideal:mobile?15:24,max:mobile?18:30},facingMode:{ideal:'user'}},audio:false};
+  // Give the camera a short release interval after a rapid replay tap.
+  const delay=450-(performance.now()-stoppedAt);
+  if(delay>0)await new Promise(r=>setTimeout(r,delay));
+  if(!valid())return;
+  if(document.hidden){cameraError('hidden');return}
   let tracks;
   try{tracks=await navigator.mediaDevices.getUserMedia(req)}
   catch(err){
@@ -1334,8 +1392,10 @@ async function openCamera(compat=false){
   if(document.hidden){cameraError('hidden');return}
   sizePreview();
   camPhase='model';deadline(55,'M03');updateStep(2,'영상이 들어왔어. '+count+'인용 동작 인식기를 준비하고 있어.');
-  let engine,failover=compat||!window.Worker||!window.OffscreenCanvas;
-  if(!failover){
+  let engine=await takeEngine(valid,compat);
+  if(!valid()){engine?.terminate();return}
+  let failover=!engine&&(compat||!window.Worker||!window.OffscreenCanvas);
+  if(!engine&&!failover){
    try{engine=await makeWorker(valid,count)}catch{failover=true}
   }
   if(!valid()){engine?.terminate();return}
@@ -1345,19 +1405,19 @@ async function openCamera(compat=false){
   }
   if(!valid()){engine.terminate();return}
   worker=engine;engineMode=engine.read?'direct':'worker';
-  let before=-1,stall=performance.now(),switching=false,started=false;
+  let before=-1,stall=performance.now(),switching=false,started=false,seq=0,awaiting=0,frameEpoch=0;
   function schedule(delay){if(valid()){clearTimeout(frameTimer);frameTimer=setTimeout(nextFrame,delay)}}
   async function fallback(code){
    if(!valid()||switching)return;
    if(engineMode==='direct'){cameraError(code);return}
-   switching=true;clearTimeout(frameTimer);deadline(30,'M03');
+   switching=true;awaiting=0;clearTimeout(frameTimer);deadline(30,'M03');
    if(!started)updateStep(2,'호환 모드로 영상 분석을 다시 시도하고 있어.');
    if(started&&game&&['count','play'].includes(state))pause('호환 모드 준비 중');
    worker?.terminate();worker=null;
    try{
     const simple=await onScreenEngine(valid,count);
     if(!valid()){simple.terminate();return}
-    worker=simple;engineMode='direct';switching=false;stall=performance.now();before=-1;
+    clearTimeout(responseLimit);worker=simple;engineMode='direct';switching=false;stall=performance.now();before=-1;
     if(state==='paused'&&$('heading'))text('heading','호환 모드 준비 완료');
     schedule(10)
    }catch{if(valid())cameraError('M02')}
@@ -1377,7 +1437,9 @@ async function openCamera(compat=false){
   if(!engine.read){
    engine.onerror=()=>{if(worker===engine)fallback('M04')};
    engine.onmessage=e=>{
-    if(!valid()||switching||worker!==engine)return;
+    if(!valid()||switching||worker!==engine||!awaiting||e.data.ticket!==ticket||e.data.seq!==awaiting)return;
+    awaiting=0;
+    if(frameEpoch!==poseEpoch){clearTimeout(responseLimit);schedule(15);return}
     if(e.data.op!=='result'){fallback('M04');return}
     result(e.data.points)
    }
@@ -1391,12 +1453,19 @@ async function openCamera(compat=false){
    }
    before=live.currentTime;stall=performance.now();clearTimeout(responseLimit);
    responseLimit=setTimeout(()=>fallback('M03'),started?9200:14800);
+   frameEpoch=poseEpoch;
+   const active=worker;
+   const current=()=>valid()&&!switching&&worker===active;
+   let frames;
    try{
-    const frames=await readCamera(live,count,valid);
-    if(!valid()||switching||!frames||!worker)return;
-    if(worker.read){result(worker.read(frames,stall));return}
-    worker.postMessage({op:'run',frames,time:stall},frames.map(f=>f.data.buffer))
-   }catch{if(valid())fallback('M04')}
+    frames=await readCamera(live,count,current);
+    if(!current()||!frames||!active)return;
+    if(state==='paused'||frameEpoch!==poseEpoch){clearTimeout(responseLimit);schedule(30);return}
+    if(active.read){result(active.read(frames,poseStamp()));return}
+    awaiting=++seq;
+    active.postMessage({op:'run',ticket,seq:awaiting,frames,time:poseStamp()},frames.map(f=>f.data.buffer))
+   }catch{if(current())fallback('M04')}
+   finally{for(const f of frames||[])if(f.data.byteLength)f.data.fill(0)}
   }
   nextFrame()
  }catch(e){
@@ -1479,9 +1548,10 @@ function onPose(raw,now){
  }
 }
 function again(){
+ if(!['result','paused'].includes(state)||pending||document.hidden)return;
  if(input==='cam'){
   game=null;
-  if(camera){resuming=false;ready()}else openCamera()
+  if(camera){poseEpoch++;resuming=false;ready()}else openCamera()
  }else start('touch')
 }
 function back(){
@@ -1558,7 +1628,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keyDown.delete(e.code));
 addEventListener('blur',()=>{release();if(!camera&&['play','count'].includes(state))pause('화면을 벗어났어')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(camera||(pending&&camPhase!=='permission'))cameraError('hidden');else if(['play','count'].includes(state))pause()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearStandby();if(camera||(pending&&camPhase!=='permission'))cameraError('hidden');else if(['play','count'].includes(state))pause()}});
 addEventListener('pagehide',()=>{disconnect();stopCam();release()});
 addEventListener('pageshow',e=>{if(e.persisted)home()});
 addEventListener('resize',()=>{arts();if(game)resizeGame();layoutMonitor()});
@@ -1624,7 +1694,8 @@ function mountMonitor(){
  $('feed').append(preview);preview.hidden=false;mon.hidden=false;zoomed=connected;
  $('signals').innerHTML=htmlPeople(i=>'<span id="hand'+i+'"></span>');
  track.forEach((p,i)=>setSignal(i,0));coverVideo(masked);
- if(live.srcObject&&live.paused)live.play().catch(()=>{if(camera)cameraError('V03')})
+ const activeSession=session;
+ if(live.srcObject&&live.paused)live.play().catch(()=>{if(session===activeSession&&camera)cameraError('V03')})
 }
 mon.addEventListener('pointerdown',e=>{
  if(e.target.closest('button')||mon.classList.contains('large'))return;
@@ -1699,6 +1770,7 @@ function viewFrame(d){
  else message('')
 }
 function disconnect(notify=true){
+ clearStandby();
  const viewer=isViewer,was=connected;
  ++attempt;localCode='';verifyTransport=null;clearTimeout(timeoutID);clearInterval(beat);stopScan();
  if(transport&&notify)try{transport.send('bye')}catch{}
@@ -14655,15 +14727,23 @@ self.onmessage=async({data:d})=>{
    postMessage({op:'ok'});
   }catch(e){postMessage({op:'failed',info:String(e.message||e)})}
   finally{for(const url of [lib,js,wasm])URL.revokeObjectURL(url)}
+ }else if(d.op==='rest'){
+  try{
+   const blank=new ImageData(160,120);
+   for(const detector of pair)detector.detectForVideo(blank,d.time);
+   postMessage({op:'rested'})
+  }catch{postMessage({op:'failed'})}
  }else if(d.op==='run'){
+  const {ticket,seq}=d;
   try{
    // The main thread transfers just one reduced, cropped image per player.
    const points=pair.map((detector,i)=>{
     const v=detector.detectForVideo(d.frames[i],d.time).landmarks[0];
     return v?v.map(a=>[1-a.x,a.y,a.visibility]):null
    });
-   postMessage({op:'result',points})
-  }catch{postMessage({op:'failed'})}
+   postMessage({op:'result',ticket,seq,points})
+  }catch{postMessage({op:'failed',ticket,seq})}
+  finally{for(const f of d.frames)f.data.fill(0)}
  }
 };
 </script>
