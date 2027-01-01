@@ -42,8 +42,8 @@ header{padding:11px 0}#intro{margin:21px 0 15px}#intro p{font-size:14px;margin-t
 #study[data-which=polar-scope]:not([hidden]){display:flex;align-items:center;gap:15px}
 #study #petro{position:static;width:32%;max-width:148px;aspect-ratio:1;flex-shrink:0;height:auto;cursor:default;touch-action:auto}
 #study small{color:#526962;font-size:11px;display:block}#plots svg{width:100%;display:block;margin:6px auto}#study .modes{display:flex;gap:7px}#study button{font-size:13px;flex:1;padding:6px 12px}#study button[aria-pressed=true]{color:white;background:#00776b}#study summary{font-weight:600;cursor:pointer}#ref{color:#09705d;font-size:12px}#study[data-which=tlc-plate] details{margin:4px 0 0}#study[hidden]{display:none}
-#topics{margin:11px 0 0;display:flex;gap:7px}#topics button{font-size:13px;padding:7px 13px;border-radius:9px;border-color:#badcd2;background:#e7f4ee;color:#156351}#topics button[aria-pressed=true],#topics button:hover{background:#076b58;color:white}#initial{margin-top:8px}#initial button{padding:5px 9px}#intro{margin:14px 0}#categories{max-width:160px}
-@media(max-width:730px){#topics{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}#topics button{padding:7px 0;font-size:12px}#topics button:nth-child(n){grid-column:auto}#initial button{padding:4px 7px}#intro{margin:10px 0}#topics button:last-child{font-size:11px}#topics button{min-width:0}}
+#initial{margin-top:8px}#initial button{padding:5px 9px}#intro{margin:14px 0}#categories{max-width:160px}
+@media(max-width:730px){#initial button{padding:4px 7px}#intro{margin:10px 0}}
 #view.contrast{background:#35474c!important}
 #revBar{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:9px 14px 0}
 #revBar button,#editionDialog button{font-size:13px;padding:7px 12px}
@@ -60,8 +60,8 @@ header{padding:11px 0}#intro{margin:21px 0 15px}#intro p{font-size:14px;margin-t
 #groups{flex-wrap:wrap}#groups button{white-space:nowrap}#groups button[aria-pressed=true]{background:#087565;color:white}
 @media(max-width:550px){.popFrame{padding:13px}.revTop h2{font-size:17px}.revImages{gap:5px}.revImages img{height:158px}.revImages figcaption{font-size:11px;left:4px;top:4px}#groups{gap:4px}#groups button{font-size:12px;padding:7px 9px}#editionDialog button{padding:7px 9px}#histInfo{font-size:14px}}
 #vinegar{border:1px solid #e4d2b2;border-radius:18px;padding:14px 18px;background:#fffcf4;margin:12px 0 0;color:#553718;font-size:14px;line-height:1.55;word-break:keep-all}
-#vhead{display:flex;align-items:center;justify-content:space-between;font-size:18px}#vbody{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin:12px 0 8px}#vinegar p{margin:4px 0 6px;color:#51493d}#vinegar a,#vinegar small{color:#735d3e}#vinegar summary{cursor:pointer;color:#784706;font-weight:bold;line-height:1.6}#vinegar details{margin:0 0 9px}#eq{font-size:17px;color:#93550e}#vinegar button,#topics #vlink{border-color:#dbc6a4;background:white;color:#77420c;padding:6px 10px;font-size:13px}#stages{display:flex;gap:6px;margin:7px 0}#vinegar button[aria-pressed=true],#vinegar button:hover,#topics #vlink{background:#874812;color:white}#topics{flex-wrap:wrap}#vinegar #quiz{padding:0}
-@media(max-width:730px){#topics{grid-template-columns:repeat(3,1fr)}#vbody{grid-template-columns:1fr;gap:8px}#stages{display:grid;grid-template-columns:repeat(2,1fr)}#vinegar{padding:9px 12px}#vhead{font-size:16px}#vinegar button{padding:5px 6px;font-size:12px}#eq{font-size:15px}}
+#vhead{display:flex;align-items:center;justify-content:space-between;font-size:18px}#vbody{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin:12px 0 8px}#vinegar p{margin:4px 0 6px;color:#51493d}#vinegar a,#vinegar small{color:#735d3e}#vinegar summary{cursor:pointer;color:#784706;font-weight:bold;line-height:1.6}#vinegar details{margin:0 0 9px}#eq{font-size:17px;color:#93550e}#vinegar button{border-color:#dbc6a4;background:white;color:#77420c;padding:6px 10px;font-size:13px}#stages{display:flex;gap:6px;margin:7px 0}#vinegar button[aria-pressed=true],#vinegar button:hover{background:#874812;color:white}#vinegar #quiz{padding:0}
+@media(max-width:730px){#vbody{grid-template-columns:1fr;gap:8px}#stages{display:grid;grid-template-columns:repeat(2,1fr)}#vinegar{padding:9px 12px}#vhead{font-size:16px}#vinegar button{padding:5px 6px;font-size:12px}#eq{font-size:15px}}
 
 #groups{flex-wrap:wrap}.tile.refined img{background:radial-gradient(ellipse at 50% 40%,#e9efec,#c5d6d6 110%)}.tile.refined i{background:#fff9ed;color:#825025}.tile.refined b{color:#173c3b}
 #view.beaker.refined:not(.contrast){background:radial-gradient(ellipse at 50% 36%,#f5f7f490,#bdcccc66),radial-gradient(circle,#a8bcbd 1px,transparent 1.2px),#e3eceb;background-size:100% 100%,20px 20px,auto}
@@ -97,7 +97,7 @@ header{padding:11px 0}#intro{margin:21px 0 15px}#intro p{font-size:14px;margin-t
 <header><div><a href="/#projects-tool" style="text-decoration:none;color:inherit;font-weight:700">‹ KJE 포트폴리오</a><button id="help">사용법과 출처</button></div></header>
 <main><div class="flex" id="intro"><div><h1>과학 기구 사전 <em>312종</em></h1><p>기구를 선택해 돌려 보세요. ‘담기’로 수업에 필요한 기구를 모을 수 있어요.</p></div><div class="finder"><select id="experiment" aria-label="실험별 기구 보기"><option value="">실험별 보기</option><option>과일 식초 만들기</option><option>전통 양조 기구</option><option>당도와 비중 비교</option><option>식초 산도 측정</option><option>식물 조직배양 기구</option><option>식물 조직과 형태</option><option>파종과 육묘</option><option>수경 재배 관찰</option><option>작물의 생장과 빛</option><option>토양과 물 관리</option><option>수확물 품질 비교</option><option>하천 수질과 유속</option><option>지하수와 토양 침투</option><option>대기와 생활 환경</option><option>식품의 당도와 산도</option><option>수분 함량과 수분활성도</option><option>식감과 흐름성</option><option>식품의 성분과 색</option><option>기체 크로마토그래피와 질량 분석</option><option>박층 크로마토그래피</option><option>종이 크로마토그래피</option><option>고성능 액체 크로마토그래피</option><option>융점 측정</option><option>분광 분석</option><option>고체 시료 칭량</option><option>암석 채취와 표본</option><option>암석 박편 제작과 관찰</option><option>광물 감별</option><option>밀도와 부력</option><option>기체의 압력과 부피</option><option>충돌과 운동량</option><option>회전 운동</option><option>자석의 인력과 척력</option><option>빛과 색</option><option>거울과 상</option><option>용액과 빛의 흡수</option><option>시료 분리와 비교</option><option>분자 구조와 결합</option><option>용액 혼합과 보관</option><option>수질 조사</option><option>토양 조사</option><option>전자 회로 제어</option><option>기상 관측</option><option>천체 관측</option><option>지질 조사</option><option>길이와 각도</option><option>온도와 시간</option><option>증류</option><option>감압 여과</option><option>가열과 건조</option><option>혼합물 분리</option><option>지레와 빗면</option><option>힘의 평형</option><option>파동과 소리</option><option>에너지 전환</option><option>전기와 자기</option><option>빛과 렌즈</option><option>전기 회로</option><option>보드 비교</option><option>온습도와 기압</option><option>힘과 무게</option><option>운동 관찰</option><option>자석과 나침반</option><option>현미경 관찰</option><option>야외 생태 조사</option><option>식물 관찰</option><option>거름</option><option>증발</option><option>기체 포집</option><option>액체 분리</option><option>중화 적정</option><option>용액 만들기</option><option>소량 반응</option></select><input type="search" id="q" aria-label="기구 검색" placeholder="이름 · 초성 · 영문 · 쓰임새"></div></div>
 <div class="filters"><nav id="groups" aria-label="기구 분류"></nav><select id="category" aria-label="분야 선택"></select><select id="order" aria-label="목록 순서"><option>기본순</option><option>가나다순</option><option>영문순</option></select><button id="clear">초기화</button><button id="jumpGrid">목록 ↓</button><button id="up" hidden>↑ 검색</button><b id="count" aria-live="polite"></b></div>
-<nav id="topics" aria-label="분야 바로가기"></nav><nav id="initial" aria-label="첫 글자로 찾기"></nav>
+<nav id="initial" aria-label="첫 글자로 찾기"></nav>
 
 <section id="vinegar" hidden aria-label="식초 만들기">
 <div id="vhead"><strong>과일 식초가 만들어지는 과정</strong><button id="endLesson">접기</button></div>
@@ -4401,13 +4401,6 @@ function startLesson(){
 
 const fields=['양조과학','농업과학','환경과학','식품과학','식물 조직배양'];
 function Co(){
- let topics=Y('topics');topics.replaceChildren();
- for(let label of fields){
-  let k=makeEl('button',label);
-  Ln(k,Y('category').value===label);
-  k.onclick=()=>{let reset=Y('category').value===label;clearFilter();if(!reset)Y('category').value=label;Co();Io(true)};
-  topics.append(k);if(label==='양조과학'){let a=makeEl('button','식초 만들기');a.id='vlink';a.onclick=startLesson;topics.append(a)}
- }
  let g=Y('groups');g.replaceChildren();
  for(let v of ['전체','담은 기구']){
   let k=makeEl('button',v+(v==='담은 기구'?' '+picked.size:''));Ln(k,Pn===v);k.onclick=()=>{clearFilter();Pn=v;Co();Io(true)};g.append(k)
