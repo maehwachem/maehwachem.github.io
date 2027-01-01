@@ -83,6 +83,7 @@ header{padding:11px 0}#intro{margin:21px 0 15px}#intro p{font-size:14px;margin-t
 #embStage button:hover,#embStage button[aria-pressed=true]{color:#123b33;background:#c7f4e3;border-color:#87cbb3}
 #embStage button:hover span,#embStage button[aria-pressed=true] span{color:#256651}
 #view.embryo:not(.contrast) #message{color:#d7ebe7;background:none}
+#view.embryo .tools button:disabled{opacity:.45;cursor:default}
 #view.embryo .tools button{background:#f1faf8;color:#153d34}
 #view.embryo:has(.tools[hidden]) #message{left:50%;transform:translateX(-50%);white-space:nowrap}
 #embAll{position:absolute;left:10px;top:8px;padding:5px 10px;background:#f7fcfb;color:#19544d;font-size:12px}
@@ -4297,7 +4298,7 @@ let embryoStep=0;
 function prepareEmbryos(e){
  const active=e.id===embryoKey,view=Y('view');
  view.classList.toggle('embryo',active);bgName(active);
- if(!active){Y('embAll').hidden=true;Y('embStage').hidden=true;Y('embHint').hidden=true;return}
+ if(!active){Y('in').disabled=false;Y('embAll').hidden=true;Y('embStage').hidden=true;Y('embHint').hidden=true;return}
  Y('embStage').hidden=false;Y('embHint').hidden=false;
  if(Pe!==e||!bt){embryoStep=0;embryoBar()}
 }
@@ -4315,12 +4316,28 @@ function selectEmbryoStep(to){
 }
 Y('embStage').querySelectorAll('button').forEach((b,n)=>{b.onclick=()=>selectEmbryoStep(n+1)});
 Y('embAll').onclick=()=>selectEmbryoStep(0);
+// Measure the silhouette after rotation in the orthographic comparison view.
+function fitEmbryoColumn(mesh,scale,field,w,h){
+ mesh.scale.setScalar(1);
+ mesh.updateMatrix();
+ const m=mesh.matrix.elements,p=mesh.geometry.attributes.position;
+ let xExtent=0,yExtent=0;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  xExtent=Math.max(xExtent,Math.abs(m[0]*x+m[4]*y+m[8]*z));
+  yExtent=Math.max(yExtent,Math.abs(m[1]*x+m[5]*y+m[9]*z));
+ }
+ const padding=Math.min(w*.036,Math.max(10,w*.027));
+ return Math.min(scale,field*(w/6-padding)/(w*xExtent),field*(h*.5-7)/(w*yExtent));
+}
 function drawEmbryos(stage,cam){
  let scene=stage.asset.group.children[0];
  scene.position.set(0,0,0);
  stage.pivot.rotation.set(0,0,0);
  let w=stage.w,h=stage.h;
  const large=embryoStep!==0;
+ if(!large)stage.zoom=Math.min(stage.zoom,1.19*1.19);
+ Y('in').disabled=!large&&stage.zoom>=1.19*1.19-1e-6;
  const field=large?Math.max(.156,.144*w/h):Math.max(.26,.138*w/h);
  cam.left=-field*.5;cam.right=field*.5;cam.top=field*.5*h/w;cam.bottom=-cam.top;
  cam.position.x=cam.position.y=0;cam.updateProjectionMatrix();
@@ -4332,7 +4349,8 @@ function drawEmbryos(stage,cam){
   const size=[.052,.068,.12][n];
   const fit=large?Math.min(field*h/w*.86,field*.83)/size:Math.min(field*(n===2?.497:.292),field*h/w*.877)/Math.max(size,[.050,.058,.097][n]);
   const base=large?fit:Math.min(fit,[1.09,1.28,1.02][n]);
-  mesh.scale.setScalar(stage.zoom*base);
+  const scale=stage.zoom*base;
+  mesh.scale.setScalar(large?scale:fitEmbryoColumn(mesh,scale,field,w,h));
  });
 }
 
